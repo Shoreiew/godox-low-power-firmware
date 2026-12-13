@@ -1,16 +1,16 @@
-# V100 五卡口 RC9 实体 MENU 键修正版
+# V100 RC9 四卡口界面同步测试版 1（预发布）
 
-按灯体铭牌上的卡口字母选取 BIN。原有的五个直链已更新至本版，设备显示的版本号沿用原厂编号，请比对下表的 SHA-256 确认下载版本。[五口固件合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-menu-fix/V100-RC9-Menu-Fix.zip) · [独立版本与资产](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-menu-fix) · [SHA256SUMS.txt](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-menu-fix/SHA256SUMS.txt) · [源码与验证](source/rc9-menu-fix/)
+C、F、O、S 基于实体 MENU 键修正版，同步 N 口八槽预设界面、字体和菜单交互。已做中英文界面及菜单释放仿真，实机待测。N 口仍为 [原 MENU 修正版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-menu-fix)。
 
-本版修正机顶和从属模式的菜单请求地址。主控、触屏和热靴逻辑保持不变。五口按键回调仿真通过，实机冷启动待复测。
+请按灯体卡口选择，勿跨卡口刷写。设备版本号沿用原厂编号，请核对 SHA-256。[四口合集与截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-n-ui-test1/V100-RC9-N-UI-Test1.zip) · [独立附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-n-ui-test1) · [四口校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-n-ui-test1/SHA256SUMS.txt) · [源码与验证](source/rc9-n-ui-test1/)
 
 | 卡口 | 固件下载 | SHA-256 |
 | --- | --- | --- |
-| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `8786adbb2636a81421e0d0a3e3fbe860e57e7dff50a65c56f461adf15e8f0b95` |
+| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `52809e8fca445017b646d977a1d985bb0a7ff859d620e5868be251aa32129649` |
 | N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `962c7f826fbd198ab46064de14f00305941da2201db866158d34b3d5ca627da2` |
-| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `691665f0ff79f55aa045a1d2389452d75ab8ca8b7e265f61775cfba4e3b168a1` |
-| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `c86cf8b479c0dd1b75eec12e2bc1a1dd5965ebf18b9ab70b05356f43df3a4f9d` |
-| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `b28890960de20dae6dc384765aa8071c521350b3032479d1b64475f2057667cd` |
+| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `1f0e0a2bc6c9c4c2338ec86ac3d87365b6692fbd7826657a3af4241fe69ab171` |
+| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `14dd14c9214e540211a247ea17a92a519d9ead3b8b710ec0967ac31e0ab50262` |
+| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `d74a21fb8351db36a757edde1a7a7ae7d123cf1387d731012845bde850f07282` |
 
 ## 主控操作
 

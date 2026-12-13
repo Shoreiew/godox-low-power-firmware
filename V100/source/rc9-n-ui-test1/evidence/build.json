@@ -1,0 +1,34 @@
+{
+  "F": {
+    "sha256": "14dd14c9214e540211a247ea17a92a519d9ead3b8b710ec0967ac31e0ab50262",
+    "bytes": 1002732,
+    "image_offset": "0x7e3e8",
+    "image_code": "0x867d8",
+    "end": "0x8aad0",
+    "unused": 18392
+  },
+  "C": {
+    "sha256": "52809e8fca445017b646d977a1d985bb0a7ff859d620e5868be251aa32129649",
+    "bytes": 1007224,
+    "image_offset": "0x7e3fc",
+    "image_code": "0x867ec",
+    "end": "0x8aae4",
+    "unused": 18392
+  },
+  "S": {
+    "sha256": "1f0e0a2bc6c9c4c2338ec86ac3d87365b6692fbd7826657a3af4241fe69ab171",
+    "bytes": 1013192,
+    "image_offset": "0x7e378",
+    "image_code": "0x86768",
+    "end": "0x8aa60",
+    "unused": 18392
+  },
+  "O": {
+    "sha256": "d74a21fb8351db36a757edde1a7a7ae7d123cf1387d731012845bde850f07282",
+    "bytes": 999956,
+    "image_offset": "0x7d6a4",
+    "image_code": "0x85a94",
+    "end": "0x89d8c",
+    "unused": 18392
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "transitions": [
+    {
+      "action": "enter",
+      "first_frame_ms": 40,
+      "flushes": 1,
+      "unlocked_ms": 80
+    },
+    {
+      "action": "leave",
+      "first_frame_ms": 60,
+      "flushes": 3,
+      "unlocked_ms": 80
+    }
+  ],
+  "idle_5s_flushes": 6,
+  "physical_key": [
+    {
+      "source": "Drawer",
+      "actual_page": "Drawer",
+      "heap": [
+        1457,
+        49160,
+        6912
+      ],
+      "release_to_last_frame_first_seen_ms": 40,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 3
+    },
+    {
+      "source": "Zoom",
+      "actual_page": "Zoom",
+      "heap": [
+        1457,
+        49160,
+        6912
+      ],
+      "release_to_last_frame_first_seen_ms": 40,
+      "release_to_unlock_ms": 20,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Link Pick",
+      "actual_page": "Link Pick",
+      "heap": [
+        1458,
+        49368,
+        6164
+      ],
+      "release_to_last_frame_first_seen_ms": 60,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Link Value",
+      "actual_page": "Link Value",
+      "heap": [
+        1458,
+        49496,
+        6460
+      ],
+      "release_to_last_frame_first_seen_ms": 80,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 3
+    },
+    {
+      "source": "Settings",
+      "actual_page": "Settings",
+      "heap": [
+        1458,
+        48808,
+        8132
+      ],
+      "release_to_last_frame_first_seen_ms": 60,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Radio",
+      "actual_page": "Radio",
+      "heap": [
+        1458,
+        48992,
+        8292
+      ],
+      "release_to_last_frame_first_seen_ms": 100,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 3
+    },
+    {
+      "source": "Lamp Quick",
+      "actual_page": "Lamp Quick",
+      "heap": [
+        1458,
+        49108,
+        6480
+      ],
+      "release_to_last_frame_first_seen_ms": 60,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Lamp Power1",
+      "actual_page": "Lamp Power1",
+      "heap": [
+        1458,
+        49304,
+        6784
+      ],
+      "release_to_last_frame_first_seen_ms": 80,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 3
+    },
+    {
+      "source": "Lamp Power2",
+      "actual_page": "Lamp Power2",
+      "heap": [
+        1458,
+        49308,
+        6660
+      ],
+      "release_to_last_frame_first_seen_ms": 80,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 3
+    },
+    {
+      "source": "Picker",
+      "actual_page": "Picker",
+      "heap": [
+        1458,
+        49300,
+        6180
+      ],
+      "release_to_last_frame_first_seen_ms": 60,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Preset",
+      "actual_page": "Preset",
+      "heap": [
+        1458,
+        49412,
+        6224
+      ],
+      "release_to_last_frame_first_seen_ms": 60,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Step",
+      "actual_page": "Step",
+      "heap": [
+        1458,
+        49188,
+        7752
+      ],
+      "release_to_last_frame_first_seen_ms": 60,
+      "release_to_unlock_ms": 100,
+      "page": "Gr",
+      "flushes": 2
+    },
+    {
+      "source": "Gr",
+      "actual_page": "Gr",
+      "heap": [
+        1458,
+        49188,
+        7752
+      ],
+      "release_to_last_frame_first_seen_ms": 260,
+      "release_to_unlock_ms": 20,
+      "page": "Gr",
+      "flushes": 1
+    }
+  ]
+}

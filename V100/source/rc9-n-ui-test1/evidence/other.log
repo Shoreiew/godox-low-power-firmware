@@ -1,0 +1,40 @@
+N 0 Link None
+N 0 Select None
+N 0 Lamp None
+N 0 Shoot None
+F 0 Link None
+F 0 Select None
+F 0 Lamp None
+F 0 Shoot None
+C 0 Link (47, 31, 447, 61)
+C 0 Select (12, 52, 122, 106)
+C 0 Lamp None
+C 0 Shoot None
+S 0 Link None
+S 0 Select None
+S 0 Lamp None
+S 0 Shoot None
+O 0 Link None
+O 0 Select None
+O 0 Lamp None
+O 0 Shoot None
+N 1 Link None
+N 1 Select None
+N 1 Lamp None
+N 1 Shoot None
+F 1 Link None
+F 1 Select None
+F 1 Lamp None
+F 1 Shoot None
+C 1 Link (47, 31, 447, 61)
+C 1 Select (12, 52, 122, 106)
+C 1 Lamp None
+C 1 Shoot None
+S 1 Link None
+S 1 Select None
+S 1 Lamp None
+S 1 Shoot None
+O 1 Link None
+O 1 Select None
+O 1 Lamp None
+O 1 Shoot None
