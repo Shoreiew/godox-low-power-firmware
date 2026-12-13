@@ -1,20 +1,24 @@
-# V100 RC9 四卡口界面同步测试版 1（预发布）
+# V100 RC9 五卡口休眠计时修正测试版 1（预发布）
 
-C、F、O、S 基于实体 MENU 键修正版，同步 N 口八槽预设界面、字体和菜单交互。已做中英文界面及菜单释放仿真，实机待测。N 口仍为 [原 MENU 修正版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-menu-fix)。
+本版包含装机主控切换、选灯、短按主页键、滑动和快门亮屏调整。S、F、O 另修正休眠时外部中断可能加快自动关机计时的问题。C、N 与 Wake-Swipe Test1 相同，已刷该测试版的 C、N 无需重复刷写。
 
-请按灯体卡口选择，勿跨卡口刷写。设备版本号沿用原厂编号，请核对 SHA-256。[四口合集与截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-n-ui-test1/V100-RC9-N-UI-Test1.zip) · [独立附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-n-ui-test1) · [四口校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-n-ui-test1/SHA256SUMS.txt) · [源码与验证](source/rc9-n-ui-test1/)
+五口均已通过固件仿真，尚未实机验证。索尼口在模拟有效输入下可恢复背光。唤醒与时钟事件同时到达时，首次唤醒仍可能被忽略。实际半按快门唤醒和首拍请装机复测。
+
+按灯体卡口下载，勿跨卡口刷写。请先记录重要设置和预设，保留原固件。设备版本号沿用原厂编号，请核对 SHA-256。
+
+[五口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-rtc-standby-test1/V100-RC9-RTC-Standby-Test1.zip) · [独立附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [SHA-256](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-rtc-standby-test1/SHA256SUMS.txt) · [源码与验证](source/rc9-rtc-standby-test1/)
 
 | 卡口 | 固件下载 | SHA-256 |
 | --- | --- | --- |
-| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `52809e8fca445017b646d977a1d985bb0a7ff859d620e5868be251aa32129649` |
-| N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `962c7f826fbd198ab46064de14f00305941da2201db866158d34b3d5ca627da2` |
-| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `1f0e0a2bc6c9c4c2338ec86ac3d87365b6692fbd7826657a3af4241fe69ab171` |
-| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `14dd14c9214e540211a247ea17a92a519d9ead3b8b710ec0967ac31e0ab50262` |
-| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `d74a21fb8351db36a757edde1a7a7ae7d123cf1387d731012845bde850f07282` |
+| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `5f6ee1fb09aed68c7b561f88d109a9414e0594d0796b4c5a40f7107a374eb36c` |
+| N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `9500d136b2b34f0fe721605006f469d5668abe80d6e92becba6ffd735c3562de` |
+| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `7c84b1a1ae490a5dd8d65e96886b4df10645c4620f01ffe7451df9886885527a` |
+| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `b989ea5c1cabcc2e9efb1ae717883d8289e68af476348f7ad38270254ec92018` |
+| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `297992a16f56e28c121ca613b051e563816ea8f742e8685906b9b2f44164bf25` |
 
 ## 主控操作
 
-主控右滑打开聚合菜单。从焦距、联调、造型灯、设置等子页短按实体开机键返回主控。点主控左下角变焦按钮直接进入分组焦距控制，也可以从主控右边缘左滑进入、再右滑返回。五个卡口的 AUTO 已统一为居中的大号粗体。
+主界面短按开机键打开聚合菜单，普通子页短按回当前模式主页。主控也可从左缘右滑打开聚合菜单。从焦距、联调、造型灯、设置等子页短按实体开机键返回主控。点主控左下角变焦按钮直接进入分组焦距控制，也可以从主控右边缘左滑进入、再右滑返回。五个卡口的 AUTO 已统一为居中的大号粗体。
 
 上一版导航预览五口均完成固件指令仿真和原生 LCD 回放，覆盖连续滑动、实体按键返回、输入解锁和回主控后的再操作。N 口以 10 或 17 ms 节拍回放时，从确认右滑到聚合菜单稳定由 250–306 ms 降至 40–68 ms。实机触感、射频与电池电流待复测。[各卡口性能与验证范围](experimental/rc9-navigation-preview/)
 

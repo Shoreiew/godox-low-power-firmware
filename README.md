@@ -4,7 +4,7 @@
 
 ## 下载
 
-**V100 RC9 四卡口界面同步测试版 1（预发布）**。C、F、O、S 同步 N 口预设页和菜单，N 口保留 MENU 修正版。已做仿真，实机待测。[按卡口选固件](V100/) · [发布附件与校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-n-ui-test1) · [源码与验证](V100/source/rc9-n-ui-test1/)
+**V100 RC9 五卡口休眠计时修正测试版 1（预发布）**。五口更新主控与菜单操作，S、F、O 修正休眠计时。实机待测。[按卡口选固件](V100/) · [发布附件与校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [源码与验证](V100/source/rc9-rtc-standby-test1/)
 
 [iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
 
