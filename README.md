@@ -10,7 +10,7 @@
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | 普通版 iT32 V1.18，优化无光控主控、无线从属和已挂接 X5 的机顶空闲开销，支持充电时自动熄屏 | [下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-mounted-idle/iT32_V1.18.bin) · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-mounted-idle) · [源码与重建](iT32/source/mounted-idle/) · [下载中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-mounted-idle/iT32-Manual.html) |
+| [iT32](iT32/) | 普通版 iT32 V1.18 Test3，X5 联动、TTL 模式刷新、从灯数值与橙条同步、快慢拖动 | [X5 联动版 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-x5-gr-test3/iT32_V1.18.bin) · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-gr-test3) · [源码与重建](iT32/source/x5-gr-test3/) · [下载中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-x5-gr-test3/iT32-Manual.html) |
 | [iT32R](iT32R/) | iT32R V1.02 Test5，左缘快选、下拉菜单提前居中、TTL 快慢拖动与分组模式刷新 | [X5 联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/iT32R_V1.02.bin) · [保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/stock-X5/iT32R_V1.02.bin) · [说明与校验](iT32R/) · [源码](iT32R/source/) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
@@ -38,7 +38,7 @@ iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在�
 <summary>固件 SHA-256</summary>
 
 ```text
-97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb  iT32/iT32_V1.18.bin
+c3182ee2eb9c7903b17209df05e0ea2d4bf14f3ecd95deeade682b34886607ce  iT32/iT32_V1.18.bin
 f5588eb1e835592c3bb5a7fbd596b5dacbb1b2859b55942c1d4aca3a2cdc0213  iT32R/iT32R_V1.02.bin
 abaebd3277ba3d486fccb0e82fb4f002fc0acb16f44770484730ae261f1ccaf0  iT32R/stock-X5/iT32R_V1.02.bin
 c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af  V100/V100C_V1.11.bin

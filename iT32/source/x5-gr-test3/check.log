@@ -1,0 +1,41 @@
+iT32_V1.18.bin c3182ee2eb9c7903b17209df05e0ea2d4bf14f3ecd95deeade682b34886607ce mount 2
+init scene 255 busy 0 free 60132 largest 60108 end 0xf9fc flush 0
+scene 0 scene 0 busy 0 free 42308 largest 41040 end 0xf9fc flush 3
+scene 1 scene 1 busy 0 free 4316 largest 4152 end 0xf9fc flush 6
+FastDown role 1 drawer 0 page 0 mode -
+Fast role 1 drawer 0 page 0 mode -
+raw 238 M 0 queue 14000202ee0000ff01010000dc0a0000780a0000000000000000000000000000
+Orange pixels Fast 1596 1596
+wire 7fa90ab100353b7fa90ae6b2353b7fa90ab100353b7fa90ae6b2353b
+SlowDown role 1 drawer 0 page 0 mode -
+Slow role 1 drawer 0 page 0 mode -
+raw 242 M 0 queue 14000202f20000ff01010000700d00000c0d0000000000000000000000000000
+Orange pixels Slow 1422 1422
+wire 7fa90ab100353b7fa90ae6b0353b7fa90ab100353b7fa90ae6b0353b
+wire 7fa90ab100353b
+PASS Gr adjustment, Godox B1 only, busy guard, channel change and local exclusion
+iT32_V1.18.bin c3182ee2eb9c7903b17209df05e0ea2d4bf14f3ecd95deeade682b34886607ce mount 2
+init scene 255 busy 0 free 60132 largest 60108 end 0xf9fc flush 0
+scene 0 scene 0 busy 0 free 42308 largest 41040 end 0xf9fc flush 3
+scene 2 scene 2 busy 0 free 43684 largest 31776 end 0xf9fc flush 6
+Before role 2 drawer 0 page 0 mode -
+OtherGroup role 2 drawer 0 page 0 mode -
+OtherGroup mode/local/display/meter 0 8 0 117
+Match role 2 drawer 0 page 0 mode -
+Match mode/local/display/meter 0 8 238 117
+SlowMatch role 2 drawer 0 page 0 mode -
+SlowMatch mode/local/display/meter 0 8 242 117
+Restored role 2 drawer 0 page 0 mode -
+Restored mode/local/display/meter 0 8 242 117
+PASS RX real A9 dispatch, mode repair, local FEC and meter unchanged, Auto only
+iT32_V1.18.bin c3182ee2eb9c7903b17209df05e0ea2d4bf14f3ecd95deeade682b34886607ce mount 2
+init scene 255 busy 0 free 60132 largest 60108 end 0xf9fc flush 0
+scene 0 scene 0 busy 0 free 42308 largest 41040 end 0xf9fc flush 3
+scene 1 scene 1 busy 0 free 4316 largest 4152 end 0xf9fc flush 6
+ManualDown role 1 drawer 0 page 0 mode -
+Manual role 1 drawer 0 page 0 mode -
+raw 0 M 13 queue 14000202ff0000ff000000001405000000000000000000000000000000000000
+frames 
+Edge role 1 drawer 0 page 4 mode -
+Orange pixels Manual 1392 1392
+PASS left-edge select and manual hold
