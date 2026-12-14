@@ -1,4 +1,4 @@
-# Godox iT32 与 V100 改版固件
+# Godox iT32、iT32R 与 V100 改版固件
 
 常规手动功率最低可调至 **1/1024**，无线主控和被控均支持 **A–F、0–9**。iT32 版本会在正常关机时保存主控组的设置。V100 版本精简了主控界面的内存占用，并修复了短按 SET 退出编辑和退出 ZOOM 后无法选择新增组的问题。
 
@@ -6,11 +6,12 @@
 
 **V100 RC9 五卡口休眠计时修正测试版 1（预发布）**。五口更新主控与菜单操作，S、F、O 修正休眠计时。实机待测。[按卡口选固件](V100/) · [发布附件与校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [源码与验证](V100/source/rc9-rtc-standby-test1/)
 
-[iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
+[iT32](iT32/) · [iT32R](iT32R/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
 | [iT32](iT32/) | 普通版 iT32 V1.18，优化无光控主控、无线从属和已挂接 X5 的机顶空闲开销，支持充电时自动熄屏 | [下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-mounted-idle/iT32_V1.18.bin) · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-mounted-idle) · [源码与重建](iT32/source/mounted-idle/) · [下载中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-mounted-idle/iT32-Manual.html) |
+| [iT32R](iT32R/) | iT32R V1.02 Test5，左缘快选、下拉菜单提前居中、TTL 快慢拖动与分组模式刷新 | [X5 联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/iT32R_V1.02.bin) · [保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/stock-X5/iT32R_V1.02.bin) · [说明与校验](iT32R/) · [源码](iT32R/source/) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony），含 M256-test1 半按快门改动 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
@@ -38,6 +39,8 @@ iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在�
 
 ```text
 97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb  iT32/iT32_V1.18.bin
+f5588eb1e835592c3bb5a7fbd596b5dacbb1b2859b55942c1d4aca3a2cdc0213  iT32R/iT32R_V1.02.bin
+abaebd3277ba3d486fccb0e82fb4f002fc0acb16f44770484730ae261f1ccaf0  iT32R/stock-X5/iT32R_V1.02.bin
 c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af  V100/V100C_V1.11.bin
 9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95  V100/V100N_V1.05.bin
 1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87  V100/V100S_V1.06.bin

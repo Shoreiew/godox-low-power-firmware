@@ -1,0 +1,33 @@
+# iT32R V1.02 Test5 重建与回放
+
+从仓库根目录进入 iT32R/source。使用 Python 3.12 和 Zig 0.16.0。把 IT32_ZIG 设为 zig.exe 的绝对路径。准备下列输入，保留文件名和目录结构。
+
+| 位置 | SHA-256 或来源 |
+|---|---|
+| stock/iT32R_V1.02.bin | 原厂 R 版，`42292e1dc1b80e85564af0d586e7eab08a2c671a1c4a756e5d561f5b1a4ddb13` |
+| stock/iT32_V1.18.bin | 普通版原厂，`34667d1b2b9dabad7b368cd8c711ad56520b327eddf34e76273cef9985705dc2` |
+| upstream/iT32/ | 从[固定提交的 iT32 目录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/496027f627c22e13e42b9792f7aac03e65c53023/iT32)复制 source 文件夹和 iT32_V1.18.bin。后者摘要为 `97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb` |
+
+```powershell
+python -m pip install -r requirements.txt
+python -B -m v5.build
+python -B -m v5.x5
+```
+
+输出为 engineering/v5/iT32R_V1.02.bin 和 engineering/v5/X5/iT32R_V1.02.bin。第二条构建只替换 X5 区并更新校验，主程序相同。请在干净目录中运行并对照 [SHA256SUMS.txt](../SHA256SUMS.txt)。
+
+## 关键代码
+
+- v5/overlay.py 在原有 Gr 手势中复用边缘识别，预置内层菜单的滚动位置，并按手指移动速度调整 Gr TTL 补偿。每秒约 500 像素以上时移动 8 像素一格，慢拖约 16 像素一格。进入拖动前仍会检查水平位移和轨道范围。M、变焦和预设滚轮各用原来的逻辑。
+- v5/ttl_refresh.c 记录主控的 TTL 组值。变化后合并连续输入，待空闲发送 A9、组号、B1、00。精准线性发射随后发送 A9、组号、E6、0xA0 + 档位。档位 0 到 18，每档 1/3 EV，9 为零。首次提交后再补发一次。变更频道、ID、角色或布局时清除待发记录。
+- v5/display.py 和 display.S 是针对普通版 iT32 V1.18 固定基线的配套显示验证程序。只读取自动跟随的同组 E6，在独立内存中保存显示值。切换频道、组、角色、接收设置或改变本地补偿时退出。没有改写本地曝光补偿、无线测光码或能量表。此配套程序只用于检查收发，普通版发布以仓库的 iT32 目录为准。
+- v4/energy.c 和 wake.S 处理系统关机计时及唤醒。v4/select 与 qsui 处理快选，v3 提供双列预设、TTL 和造型灯界面，v2 提供原有 TTL 协议。旧版独立测试依赖相应历史构建，Test5 的回放入口如下。
+
+```powershell
+python -B -m v5.display
+python -B -m v5.check ui
+python -B -m v5.check
+python -B -m v5.meter
+```
+
+回放使用模拟触控、存储和 SPI。下拉过程中两帧的差异在 Preset 卡片的颜色过渡区域，卡片位置与原版一致。松手后画面逐像素相同。计量对照为模拟尼康普通同步输入，不能外推至所有相机。

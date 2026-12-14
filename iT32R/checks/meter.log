@@ -1,0 +1,5 @@
+TEST TTL -1, 0, +1: same A9s + D5 09, no A B9/E5
+TEST M: A BC follows manual 40 / 60
+Nikon simulated B6, EV -1 A B9/E5 [(185, 108), (229, 145)]
+Nikon simulated B6, EV 0 A B9/E5 [(185, 120), (229, 153)]
+Nikon simulated B6, EV 1 A B9/E5 [(185, 132), (229, 161)]

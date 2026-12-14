@@ -1,0 +1,30 @@
+engineering\v5\iT32R_V1.02.bin abaebd3277ba3d486fccb0e82fb4f002fc0acb16f44770484730ae261f1ccaf0 mount 2
+init scene 255 busy 0 free 59392 largest 59368 end 0xf718 flush 0
+scene 0 scene 0 busy 0 free 40152 largest 38144 end 0xf718 flush 3
+scene 1 scene 1 busy 0 free 2172 largest 1368 end 0xf718 flush 6
+scene 1 scene 1 busy 0 free 2172 largest 1368 end 0xf718 flush 6
+FastDown role 1 drawer 0 page 0 mode 0
+Fast role 1 drawer 0 page 0 mode 0
+Gr Fast 238 1596 1596
+wire 7fa90ab100353b7fa90ae6b2353b
+wire 7fa90ab100353b7fa90ae6b2353b
+SlowDown role 1 drawer 0 page 0 mode 0
+Slow role 1 drawer 0 page 0 mode 0
+Gr Slow 242 1422 1422
+wire 7fa90ab100353b7fa90ae6b0353b
+wire 7fa90ab100353b
+PASS sender, TTL-only, CH reset, local exclusion, no extension in Godox mode
+engineering\v5\companion\iT32_V1.18.bin c25656e381aa4232e27593c240e347ae2dca8922f281db39c7d58d98997b30bb mount 2
+init scene 255 busy 0 free 60164 largest 60140 end 0xfa1c flush 0
+scene 0 scene 0 busy 0 free 42340 largest 41072 end 0xfa1c flush 3
+scene 2 scene 2 busy 0 free 43716 largest 31808 end 0xfa1c flush 6
+Before role 2 drawer 0 page 0 mode -
+OtherGroup role 2 drawer 0 page 0 mode -
+OtherGroup mode/local/display/meter 0 8 0 117
+Match role 2 drawer 0 page 0 mode -
+Match mode/local/display/meter 0 8 238 117
+SlowMatch role 2 drawer 0 page 0 mode -
+SlowMatch mode/local/display/meter 0 8 242 117
+Restored role 2 drawer 0 page 0 mode -
+Restored mode/local/display/meter 0 8 242 117
+PASS RX real A9 dispatch, mode repair, local FEC and meter unchanged, Auto only
