@@ -11,7 +11,7 @@
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
 | [iT32](iT32/) | 普通版 iT32 V1.18 Test3，X5 联动、TTL 模式刷新、从灯数值与橙条同步、快慢拖动 | [X5 联动版 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-x5-gr-test3/iT32_V1.18.bin) · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-gr-test3) · [源码与重建](iT32/source/x5-gr-test3/) · [下载中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-x5-gr-test3/iT32-Manual.html) |
-| [iT32R](iT32R/) | iT32R V1.02 Test5，左缘快选、下拉菜单提前居中、TTL 快慢拖动与分组模式刷新 | [X5 联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/iT32R_V1.02.bin) · [保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/stock-X5/iT32R_V1.02.bin) · [说明与校验](iT32R/) · [源码](iT32R/source/) |
+| [iT32R](iT32R/) | iT32R V1.02 Test6，恢复主界面双击切换 TTL／M，修正索尼机顶半按跳回 TTL | [X5 联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test6/iT32R/iT32R_V1.02.bin) · [保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test6/iT32R/stock-X5/iT32R_V1.02.bin) · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test6) · [说明与校验](iT32R/) · [源码](iT32R/source/) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony），含 M256-test1 半按快门改动 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
@@ -39,8 +39,8 @@ iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在�
 
 ```text
 c3182ee2eb9c7903b17209df05e0ea2d4bf14f3ecd95deeade682b34886607ce  iT32/iT32_V1.18.bin
-f5588eb1e835592c3bb5a7fbd596b5dacbb1b2859b55942c1d4aca3a2cdc0213  iT32R/iT32R_V1.02.bin
-abaebd3277ba3d486fccb0e82fb4f002fc0acb16f44770484730ae261f1ccaf0  iT32R/stock-X5/iT32R_V1.02.bin
+b99aab403e2d6d54e8ffac5ec0b62160a4d8cd703c49a565dfd5338f67f3bc31  iT32R/iT32R_V1.02.bin
+686652a9ff80a82a46d4300623c42638dd2364bced645410d2984c25d796ee9d  iT32R/stock-X5/iT32R_V1.02.bin
 c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af  V100/V100C_V1.11.bin
 9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95  V100/V100N_V1.05.bin
 1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87  V100/V100S_V1.06.bin

@@ -1,17 +1,29 @@
-# Godox iT32R V1.02 · Test5
+# Godox iT32R V1.02 · Test6
 
-**只适用于 iT32R。** 普通版 iT32 请到 [iT32 文件夹](../iT32/) 选固件。两款灯的程序不能互刷。Test5 已做离线回放和独立重建，尚未完成整机实测。
+**只适用于 iT32R。** 普通版 iT32 请到 [iT32 文件夹](../iT32/) 选固件。两款灯的程序不能互刷。Test6 已做离线回放，尚未完成整机实测。
+
+## Test6 更新
+
+仅适用于 **iT32R V1.02**，请勿刷入普通版 iT32。
+
+- 在机顶主界面双击顶部模式名或中央读数切换 TTL 和 M。两次点击需落在同一区域，第一次松手后 440 毫秒内再次按下。
+- 索尼 X5 S 机顶使用 M 时，半按快门不再因相机回传 TTL 而切回 TTL。需要恢复 TTL 时请在灯上双击切换。保留原有高速同步标志更新与 Gr 主控处理。
+- 两个版本的灯体程序相同，X5 镜像分别沿用 Test5 对应版本。直接下载的 BIN 是 X5 联动版，stock-X5 压缩包保留原厂 X5 镜像。二选一。
+
+已通过模拟双击、连续半按和模式回切检查，尚未验证实体索尼机身与闪光灯。
+
+[索尼回放记录](checks/sony6.log) · [Test5 历史版本](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test5)
 
 ## 下载
 
 | 版本 | 适用情况 | 文件 |
 |---|---|---|
-| X5 联动版 | 延续联动版，内嵌七个 X5 镜像与普通版 V1.18 mounted-idle 一致。附件升级、首拍和各卡口兼容性还需实测 | [下载联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/iT32R_V1.02.bin) |
-| 保留原厂 X5 版 | 使用相同的 Test5 灯体程序，保留 R 原厂内嵌的 X5 镜像 | [下载保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test5/iT32R/stock-X5/iT32R_V1.02.bin) |
+| X5 联动版 | 延续联动版，内嵌七个 X5 镜像与普通版 V1.18 mounted-idle 一致。附件升级、首拍和各卡口兼容性还需实测 | [下载联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test6/iT32R/iT32R_V1.02.bin) |
+| 保留原厂 X5 版 | 使用相同的 Test6 灯体程序，保留 R 原厂内嵌的 X5 镜像 | [下载保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test6/iT32R/stock-X5/iT32R_V1.02.bin) |
 
 两份文件同名，任选一个，下载后请核对 [SHA-256](SHA256SUMS.txt)。请保留原厂固件和重要设置。机身显示的版本号仍是 V1.02。
 
-## 实际操作
+## 延续 Test5 的操作与回放
 
 - **快选闪光**　在带独立 M 格的 Gr 功率页，从屏幕左侧向右滑。起手区拓宽到左侧 40 像素，快速短滑和松手时才达到阈值的手势都能识别。点选可用组，空选时全部不闪。右侧向左滑退出快选。在 Gr 功率页从右缘向左滑仍进逐组变焦。
 - **下拉菜单**　从顶部下拉，中间两行从手指按下开始就位，外层仍跟随手指移动。主控可点 Preset 进入双列滚轮预设。原有联调、造型灯和设置入口保留。

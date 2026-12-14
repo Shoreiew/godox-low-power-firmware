@@ -1,0 +1,15 @@
+engineering\v5\iT32R_V1.02.bin abaebd3277ba3d486fccb0e82fb4f002fc0acb16f44770484730ae261f1ccaf0 mount 3
+init scene 255 busy 0 free 59392 largest 59368 end 0xf718 flush 0
+scene 0 scene 0 busy 0 free 40152 largest 38144 end 0xf718 flush 3
+Test5 Sony M -> TTL reproduced
+engineering\v6\X5\iT32R_V1.02.bin b99aab403e2d6d54e8ffac5ec0b62160a4d8cd703c49a565dfd5338f67f3bc31 mount 3
+init scene 255 busy 0 free 59392 largest 59368 end 0xf718 flush 0
+scene 0 scene 0 busy 0 free 40152 largest 38144 end 0xf718 flush 3
+SonyTTL role 0 drawer 0 page 0 mode 0
+Sony half press mode M, sync 0 power 60
+Sony half press mode M, sync 16 power 60
+Sony half press mode M, sync 0 power 60
+SonyM role 0 drawer 0 page 0 mode 0
+PASS center and top, TTL return and unchanged Gr path
+v6 686652a9ff80a82a46d4300623c42638dd2364bced645410d2984c25d796ee9d
+v6/X5 b99aab403e2d6d54e8ffac5ec0b62160a4d8cd703c49a565dfd5338f67f3bc31

@@ -1,3 +1,7 @@
+# Test6 构建
+
+使用下方相同的固定输入和工具。依次运行 `python -B -m v6.build`、`python -B -m v6.x5`。输出位于 engineering/v6 和 engineering/v6/X5。v6/overlay.py 移植普通版双击手势，v6/sony.S 处理索尼机顶模式回写。使用 v5.build 生成对照后运行 `python -B -m v6.check`。
+
 # iT32R V1.02 Test5 重建与回放
 
 从仓库根目录进入 iT32R/source。使用 Python 3.12 和 Zig 0.16.0。把 IT32_ZIG 设为 zig.exe 的绝对路径。准备下列输入，保留文件名和目录结构。
