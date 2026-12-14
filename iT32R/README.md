@@ -1,25 +1,21 @@
-# Godox iT32R V1.02 · Test6
+# Godox iT32R V1.02 · Test8 预发布
 
-**只适用于 iT32R。** 普通版 iT32 请到 [iT32 文件夹](../iT32/) 选固件。两款灯的程序不能互刷。Test6 已做离线回放，尚未完成整机实测。
+仅适用于 **iT32R V1.02**。普通版 iT32 不能使用。直接下载的 BIN 是 X5 联动版，stock-X5 压缩包保留原厂 X5 镜像。两版灯体程序相同，任选一份。
 
-## Test6 更新
+- 离机 TTL 接收选「自动跟随」时，主控发来的能量不再叠加从灯的本地补偿。即使从灯显示本地补偿，该值也不参与此次计算，原设置保留。需要从灯单独补偿时，请选「仅原厂」并确认 A 组本地补偿可见。
+- 调整跨品牌计时处理，优先保留同组原厂能量码。索尼普通同步缺少 B9 时，可用匹配的精准线性 E5 近似还原，存在取整误差。
+- 延续 Test6 的主界面双击切换和索尼机顶 M 模式保持。内嵌 X5 镜像与 Test6 对应版本一致。
 
-仅适用于 **iT32R V1.02**，请勿刷入普通版 iT32。
+**已知限制**　同一张的 B9 和 E5 都丢失时，仍可能沿用上一张功率。尚未证实这是现场忽明忽暗的原因。仅完成离线回放，未验证实体灯升级、真实无线丢包率、回电和实拍曝光。
 
-- 在机顶主界面双击顶部模式名或中央读数切换 TTL 和 M。两次点击需落在同一区域，第一次松手后 440 毫秒内再次按下。
-- 索尼 X5 S 机顶使用 M 时，半按快门不再因相机回传 TTL 而切回 TTL。需要恢复 TTL 时请在灯上双击切换。保留原有高速同步标志更新与 Gr 主控处理。
-- 两个版本的灯体程序相同，X5 镜像分别沿用 Test5 对应版本。直接下载的 BIN 是 X5 联动版，stock-X5 压缩包保留原厂 X5 镜像。二选一。
-
-已通过模拟双击、连续半按和模式回切检查，尚未验证实体索尼机身与闪光灯。
-
-[索尼回放记录](checks/sony6.log) · [Test5 历史版本](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test5)
+[连续触发回放](checks/burst8.log) · [补偿对照](checks/control8.log) · [Test6 历史版本](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test6)
 
 ## 下载
 
 | 版本 | 适用情况 | 文件 |
 |---|---|---|
-| X5 联动版 | 延续联动版，内嵌七个 X5 镜像与普通版 V1.18 mounted-idle 一致。附件升级、首拍和各卡口兼容性还需实测 | [下载联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test6/iT32R/iT32R_V1.02.bin) |
-| 保留原厂 X5 版 | 使用相同的 Test6 灯体程序，保留 R 原厂内嵌的 X5 镜像 | [下载保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test6/iT32R/stock-X5/iT32R_V1.02.bin) |
+| X5 联动版 | 延续联动版，内嵌七个 X5 镜像与普通版 V1.18 mounted-idle 一致。附件升级、首拍和各卡口兼容性还需实测 | [下载联动版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test8/iT32R/iT32R_V1.02.bin) |
+| 保留原厂 X5 版 | 使用相同的 Test8 灯体程序，保留 R 原厂内嵌的 X5 镜像 | [下载保留原厂 X5 版 BIN](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/it32r-v1.02-test8/iT32R/stock-X5/iT32R_V1.02.bin) |
 
 两份文件同名，任选一个，下载后请核对 [SHA-256](SHA256SUMS.txt)。请保留原厂固件和重要设置。机身显示的版本号仍是 V1.02。
 

@@ -1,3 +1,8 @@
+# Test8 构建
+使用下文固定的原厂输入、普通版参考提交和工具，依次运行 `python -B -m v8.build` 和 `python -B -m v8.x5`。输出在 engineering/v8 和 engineering/v8/X5。v8/local.S 控制从灯本地补偿，v8/rx7.c 处理同组能量。
+
+对照回放先运行 v7.build、v7.x5，再执行 `python -B -m v8.burst`。每对数值为能量码和计时值。索尼前三张切换补偿标志，第五张只有 E5，第六张只有 B9，第八张两包均缺失。尼康包含预闪。模拟回电就绪，未测实际光量。
+
 # Test6 构建
 
 使用下方相同的固定输入和工具。依次运行 `python -B -m v6.build`、`python -B -m v6.x5`。输出位于 engineering/v6 和 engineering/v6/X5。v6/overlay.py 移植普通版双击手势，v6/sony.S 处理索尼机顶模式回写。使用 v5.build 生成对照后运行 `python -B -m v6.check`。
