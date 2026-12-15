@@ -1,20 +1,20 @@
-# V100 五卡口 · 主控频闪 Layout02
+# V100 五卡口 · 机顶与主控切换保护
 
-**预发布**　从 RC9 休眠计时修正版移植，五个卡口均更新频闪界面和实时联调。请按灯体卡口下载，升级前记录常用设置和预设，备好原固件。设备显示版本号不变。
+**2026 年 12 月 15 日预发布 · RoleGuard**　基于 Layout02，保留主控频闪和分页联调。五个卡口都修正了退出主控时连续收到切页请求可能导致的卡死。设备版本号沿用原编号，请按灯体卡口选包并核对校验值。升级前请备好原固件，记录常用设置和预设。
 
 | 灯体与卡口 | 直接下载 BIN | 分卡口包 |
 | --- | --- | --- |
-| [V100S · 索尼](../screens/V100S/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100S-V1.06-Multi-Layout02.zip) |
-| [V100C · 佳能](../screens/V100C/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100C-V1.11-Multi-Layout02.zip) |
-| [V100F · 富士](../screens/V100F/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100F-V1.03-Multi-Layout02.zip) |
-| [V100N · 尼康](../screens/V100N/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100N-V1.05-Multi-Layout02.zip) |
-| [V100O · OM SYSTEM／松下](../screens/V100O/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100O-V1.04-Multi-Layout02.zip) |
+| [V100S · 索尼](../screens/V100S/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100S-V1.06-RoleGuard.zip) |
+| [V100C · 佳能](../screens/V100C/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100C-V1.11-RoleGuard.zip) |
+| [V100F · 富士](../screens/V100F/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100F-V1.03-RoleGuard.zip) |
+| [V100N · 尼康](../screens/V100N/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100N-V1.05-RoleGuard.zip) |
+| [V100O · OM SYSTEM／松下](../screens/V100O/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100O-V1.04-RoleGuard.zip) |
 
-[五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100-Multi-Layout02-5mounts.zip) · [上一版 RC9 休眠计时修正测试版 1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [五口源码](source/multi-layout02/)
+[五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/V100-RoleGuard-5mounts.zip) · [历史版 RC9 休眠计时修正测试版 1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [五口源码](source/multi-layout02/)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Preview.html) · [验证报告](../sony-zh/REPORT.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Preview.html) · [验证报告](../sony-zh/diagnostics/MOUNTS.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
 
-> 每个卡口通过 8 轮混合操作、25 次模拟释放、一次忙状态重试和 2,314 个发包字段检查。未实测升级、射频、曝光、回电或温控。唤醒与时钟事件同时到达时仍可能漏掉首次唤醒，装机请复测半按与首拍。
+> 忙时会忽略切页请求，请在界面解锁后重试。部分切页动画会缩短。五个卡口的旧版在模拟报文下均可复现卡死，新版通过对应回放，其中 C、F、N、O 新版各回放一次。尚未实测机身、从灯和射频。唤醒与时钟事件同时到达时仍可能漏掉首次唤醒。[12 月 14 日旧版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
 
 ## 在主控频闪页调节
 
@@ -45,7 +45,7 @@
 
 例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。
 
-主控可发送 200 mm。实际焦距取决于从灯的无线变焦支持范围和锁定设置。本次回放的 iT32、iT32R 和 V100 接收固件将 24 mm 映射为 28 mm，将 135、200 mm 映射为 105 mm。其他机型需单独确认。
+主控可发送 200 mm。实际焦距取决于从灯的无线变焦支持范围和锁定设置。此前回放的 iT32、iT32R 和 V100 接收固件将 24 mm 映射为 28 mm，将 135、200 mm 映射为 105 mm。其他机型需单独确认。
 
 ## Gr 主控操作
 

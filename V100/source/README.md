@@ -1,14 +1,16 @@
 # V100 固件源码
 
-**五卡口 Layout02 · 主控频闪与分页联调**
+**V100 五卡口 · Layout02 与 RoleGuard**
 
-[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [验证报告](../../sony-zh/REPORT.md) · [当前校验值](../SHA256SUMS.txt)
+[机顶与主控切页保护](../../sony-zh/diagnostics/v100s.S) · [五卡口构建映射](../../sony-zh/diagnostics/v100s_guard.py) · [切换回放](../../sony-zh/diagnostics/mount_race.py)
+
+[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [验证报告](../../sony-zh/diagnostics/MOUNTS.md) · [当前校验值](../SHA256SUMS.txt)
 
 [五口界面与协议](multi-layout02/) · [混合操作回放](multi-layout02/replay.py) · [跨机收发](multi-layout02/cross.py)
 
 [全部和选组的应用与复位](../../sony-zh/edit.h) · [各机型界面](../../screens/)
 
-从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py --test`。本次使用固定输入重建，未进行实体灯刷写。
+从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py`。本次使用固定输入重建，未进行实体灯刷写。
 
 ## 历史源码
 

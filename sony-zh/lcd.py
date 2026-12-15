@@ -29,7 +29,9 @@ class Board:
     self.tightest=''
     self.frame=bytearray(320*172*2)
     self.flushed=0
+    self.native_delay=False
     def peripheral(cpu,addr,*_):
+        if addr==fn(0x08036c28) and self.native_delay:return
         if addr==fn(0x08036c88):
             rect=cpu.reg_read(UC_ARM_REG_R1)
             pixels=cpu.reg_read(UC_ARM_REG_R2)

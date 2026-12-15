@@ -18,6 +18,38 @@ lab = work / 'lab'
 inputs = lab / 'inputs'
 it = work / 'it'
 vo = work / 'v100'
+baseline = work / 'baseline'
+guards = src / 'diagnostics'
+
+
+def verify_images(folder, digests):
+    for name, digest in digests.items():
+        got = sha256((folder / name).read_bytes()).hexdigest()
+        assert got == digest, (name, got, digest)
+
+
+def finish_it():
+    # Keep both R images byte-identical and extend only the ordinary iT32 map.
+    parent = baseline / 'it'
+    manifest = json.loads((parent / 'manifest.json').read_text(encoding='utf-8'))
+    name = 'iT32/iT32_V1.18.bin'
+    for other in manifest.keys() - {name}:
+        (it / other).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(parent / other, it / other)
+    patch = json.loads((it / 'it32.json').read_text(encoding='utf-8'))
+    entry = manifest[name]
+    assert entry['after'] == patch['parent'] and entry['x5'] == patch['x5']
+    entry['after'] = patch['output']
+    entry['symbols'].update(patch['symbols'])
+    # The container checksum is not a mapped code range.
+    assert patch['edits'][-1] == [0xE1000, 0xE1010]
+    for start, end in patch['edits'][:-1]:
+        start += 0x0800C000
+        end += 0x0800C000
+        assert all(end <= int(a, 16) or start >= int(b, 16) for a, b, _ in entry['edits'])
+        entry['edits'].append([hex(start), hex(end), 'Sony auxiliary zero guard'])
+    entry['edits'].sort(key=lambda region: int(region[0], 16))
+    (it / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
 def main():
@@ -63,11 +95,16 @@ def main():
         launch(tmp, 'rebuild.py', log=it / 'checks/test7-build.log')
         assert (tmp / 'iT32_V1.18.bin').read_bytes() == (inputs / 'iT32/iT32_V1.18.bin').read_bytes()
     print('PASS Test5 -> Test7')
-    launch(src, 'build.py', inputs, it)
-    launch(v100, 'build.py', inputs / 'V100', vo)
-    for name, digest in expected.items():
-        got = sha256((work / name).read_bytes()).hexdigest()
-        assert got == digest, (name, got, digest)
+    parents = json.loads((guards / 'parents.json').read_text(encoding='utf-8'))
+    assert parents.keys() == expected.keys()
+    launch(src, 'build.py', inputs, baseline / 'it')
+    launch(v100, 'build.py', inputs / 'V100', baseline / 'v100')
+    verify_images(baseline, parents)
+    print('PASS eight baseline SHA-256 values', flush=True)
+    launch(guards, 'it32_guard.py', baseline / 'it', it)
+    launch(guards, 'v100s_guard.py', baseline / 'v100', vo, '--mount', 'all')
+    finish_it()
+    verify_images(work, expected)
     print('PASS eight SHA-256 values', flush=True)
     if not args.test:
         return

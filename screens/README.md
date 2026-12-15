@@ -1,8 +1,8 @@
 # 主控频闪界面图集
 
-[下载离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Preview.html) · [完整截图与回放日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [测试报告](../sony-zh/REPORT.md) · [固件下载](../)
+[下载离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Preview.html) · [12 月 14 日截图和日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [本次修复记录](../sony-zh/diagnostics/) · [固件下载](../)
 
-下图来自本版固件的 LCD 仿真。两种 iT32R 的灯体程序完全相同，图集共用一套画面。V100 各卡口单独回放。
+下图沿用 12 月 14 日版的 LCD 仿真截图。12 月 15 日的计时和切页修复没有改变菜单布局。两种 iT32R 的灯体程序完全相同，图集共用一套画面。V100 各卡口单独回放。
 
 | 机型 | 版本或卡口 | 截图 | 操作说明 |
 | --- | --- | --- | --- |

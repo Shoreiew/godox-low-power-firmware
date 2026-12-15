@@ -6,7 +6,7 @@ from unicorn.arm_const import *
 from PIL import Image
 BASE=0x8008000; STOP=0x8110000;SP=0x200fb000
 class Board:
- def __init__(self,m,image):
+ def __init__(self,m,image,*,start_multi=True):
   self.cfg=c=json.loads(Path(__file__).with_name('mounts.json').read_text())[m];self.m=m;self.ui=c['screen'];self.fn=c;self.wire=bytearray();self.frames=[];self.devices={};self.sample=bytes(16);self.trip=None
   self.u=u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
   for addr,size in ((0x08000000,0x200000),(0x20000000,0x100000),(0x10000000,65536),(0x1fff7000,4096),(0x40000000,0x30000)):u.mem_map(addr,size)
@@ -33,6 +33,7 @@ class Board:
    a=struct.unpack('<4h',cpu.mem_read(cpu.reg_read(UC_ARM_REG_R1),8));assert a==(0,0,479,359),a
    pixels=cpu.reg_read(UC_ARM_REG_R2);self.frames.append(bytes(cpu.mem_read(pixels,480*360*2)));cpu.reg_write(UC_ARM_REG_PC,BASE+c['ready']+1)
   u.hook_add(UC_HOOK_CODE,flush,begin=flush_addr,end=flush_addr)
+  if not start_multi:return
   u.mem_write(c['role'],b'\x03\x01\x00\x07');u.mem_write(c['ctrl'],b'\0');self.nav(5);u.mem_write(c['ctrl'],b'\x02');self.nav(1);self.wire.clear()
  def call(self,at,*args):
   u=self.u

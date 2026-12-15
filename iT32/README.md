@@ -1,12 +1,12 @@
-# iT32 V1.18 · 主控频闪与联调
+# 普通 iT32 V1.18 · 索尼 M 档辅助计时保护
 
-**普通版 · X5 联动 · 预发布**　仅适用普通 iT32。[iT32R 在此下载](../iT32R/)，两款不可互刷。
+**2026 年 12 月 15 日预发布 · AuxGuard · X5 联动**　仅适用普通 iT32。[iT32R 在此下载](../iT32R/)，两款不可互刷。
 
-[下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32_V1.18.bin) · [固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32-V1.18-Multi-Sony-ZH.zip) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32-Manual.html) · [上一版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
+[下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/iT32_V1.18.bin) · [固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/iT32-V1.18-AuxGuard.zip) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/iT32-Manual.html) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Preview.html) · [验证报告](../sony-zh/REPORT.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Preview.html) · [验证报告](../sony-zh/diagnostics/README.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
 
-> 本版已通过离线仿真，尚未实机刷写或实拍。旧版在正常模拟电压下未稳定复现索尼小数档卡死，现场效果仍需验证。
+> **本次修复**　索尼机顶 M 档的辅助触发计时为零时，旧版会一直等待。新版跳过当次触发、清除请求并恢复中断，异常当次可能不闪。仅完成离线验证，未刷机实拍。[12 月 14 日旧版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
 
 | 分组调节 | 频闪联调 |
 | --- | --- |
@@ -31,7 +31,7 @@
 
 例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。
 
-主控可发送 200 mm。实际焦距取决于从灯的无线变焦支持范围和锁定设置。本次回放的 iT32、iT32R 和 V100 接收固件将 24 mm 映射为 28 mm，将 135、200 mm 映射为 105 mm。其他机型需单独确认。
+主控可发送 200 mm。实际焦距取决于从灯的无线变焦支持范围和锁定设置。此前回放的 iT32、iT32R 和 V100 接收固件将 24 mm 映射为 28 mm，将 135、200 mm 映射为 105 mm。其他机型需单独确认。
 
 ## 拨轮快慢
 
@@ -47,7 +47,7 @@
 
 ## 索尼机顶低功率
 
-使用索尼 X5 S 时，在机顶单灯 M 档，低于 1/256 的机身回报限制在 1/256，灯体仍按本地所选档位计时。增加功率表边界检查，遇到无效零计时会跳过当次输出并恢复中断。每份 iT32 系列固件通过 818 次模拟触发。建议在原机交替测试 1/1024、1/512 的整档及 +0.3、+0.7，分别观察半按、释放和回电后的响应。
+普通版沿用既有的低功率回报限制。机顶单灯 M 档低于 1/256 时，灯体向 X5 S 回报 1/256，仍按本地档位计时。本次仅补上辅助触发分支的零计时检查。先前 28 组零值注入均完成清理，56 条正常计时和门控记录与旧版一致。七份 X5 附件镜像未变。iT32R 的半按快门问题与本次修复分开处理，详见 [R 版说明](../iT32R/)。
 
 ## 沿用的 TTL 与机顶操作
 

@@ -1,6 +1,8 @@
 # 主控频闪与联调 · 构建和回放
 
-**2026 年 12 月 15 日**　整仓构建只对 iT32R 联动版追加 [X5 S 手动功率回报保护](../iT32R/source/sony_m256/)。[本次发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-x5s-m256-20261215)包含独立增量源码和静态核验记录。以下 12 月 14 日的附件保留了当时的代码和测试结果。
+**2026 年 12 月 15 日**　[普通 iT32 与 V100 五卡口预发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [iT32 计时保护](diagnostics/) · [V100 切页保护](diagnostics/MOUNTS.md) · [回放日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip)
+
+整仓构建保留 [iT32R 联动版的 X5 S 回报保护](../iT32R/source/sony_m256/)，R 版两个输出均与上次一致。原厂 X5 版只用于历史对照。
 
 [12 月 14 日验证报告](REPORT.md) · [12 月 14 日源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [回放日志与截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [发布附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
 
@@ -8,24 +10,24 @@
 
 ## 从仓库根目录或源码包根目录构建
 
-使用 Python 3.11 和 Zig 0.16.0。要重建含回报保护的完整版本，请检出 `it32r-v1.02-x5s-m256-20261215` 或下载该标签的仓库源码，保留 Python 断言。macOS 和 Linux 可执行下列命令。
+使用 Python 3.11 和 Zig 0.16.0。请检出 `it32-v100-guards-20261215` 或解压本次独立源码包，保留 Python 断言。macOS 和 Linux 可执行下列命令。
 
 ```sh
 python3.11 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r sony-zh/requirements.txt
-python -B sony-zh/rebuild.py --test
+python -B sony-zh/rebuild.py
 ```
 
 Windows 可用 `py -3.11 -m venv .venv` 创建环境，用 `.venv\Scripts\python.exe` 代替后两行的 `python`。脚本先看 `IT32_ZIG` 指定的绝对路径，再看 PATH 和 Python 的 ziglang 包。若本机已安装其他版本，显式指定 0.16.0。不要启用 `-O` 或 `PYTHONOPTIMIZE`。
 
-仅重建可去掉 `--test`，同时运行的回放数可用 `--jobs 2` 调低。脚本在临时目录中从普通版 Test5 重建 Test7，并逐字节核对输入。随后按构建器内的固定哈希检查三份 iT32 系列和五份 V100 基线，生成并校验 [8 个预期 SHA-256](expected.json)。每次运行会覆盖 `sony-zh/build` 下的同名结果。
+脚本从 Test5 重建普通版 Test7，检查输入后在 `build/baseline` 生成并核对 [8 份基线](diagnostics/parents.json)。随后为普通 iT32 和 V100 五个卡口应用修复，复制两份原有 R 版镜像，校验 [8 个最终 SHA-256](expected.json)。请使用下表中的最终文件。再次运行会覆盖同名构建结果。附加 `--test` 可执行通用回放，`--jobs 2` 可限制并发数。专项验证范围见 [诊断说明](diagnostics/)。
 
 | 基线 | 输出目录，均在 `sony-zh/build/` 内 | 修改位置 |
 | --- | --- | --- |
-| 普通版 Test5 → [Test7](Test7/source/) | `it/iT32/` | [中文菜单](ui.c)、[字表](words.py)、[索尼计时保护](hooks.S)、[频闪联调与拨轮](live.c) |
+| 普通版 Test5 → [Test7](Test7/source/) | `it/iT32/` | [中文菜单](ui.c)、[字表](words.py)、[索尼计时保护](hooks.S)、[辅助计时保护](diagnostics/it32.S)、[频闪联调与拨轮](live.c) |
 | iT32R Test8 联动和原厂 X5 | `it/iT32R/`、`it/iT32R-stock/` | 复用上述公共代码，另含 [R 调节页](wheel.h)、[存档](rslots.h)、[发包与行管理](radioR.S) |
-| V100 RC9 RTC Standby Test1 | `v100/` | [五卡口 Layout02](../V100/source/multi-layout02/) |
+| V100 RC9 RTC Standby Test1 | `v100/` | [五卡口 Layout02](../V100/source/multi-layout02/)、[切页保护](diagnostics/v100s.S) |
 
 [构建器](build.py)核对原指令、写入范围、重叠和 X5 数据，再更新灯体校验。[链接脚本生成器](linkbuild.py)处理普通版与 R 版的地址差异，逐字形校验压缩结果。Test7 构建脚本直接编码两条 Thumb 短跳转，省去对平台专用 Keystone 动态库的依赖，产物与输入哈希一致。iT32 系列的 [字形子集](subset.hex) 由 [subset.py](subset.py) 从 Noto Sans SC 可变字体以字重 680 生成。常用大字为 24 像素，其余按空间使用 20 或 18 像素。构建无需重新生成字体。许可见 [Noto Sans SC](Test7/source/OFL-Noto-Sans-SC.txt) 和 [思源黑体](Test7/source/OFL-Source-Han-Sans.txt)。
 

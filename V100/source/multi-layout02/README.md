@@ -1,8 +1,10 @@
 # V100 主控频闪 Layout02 · 五卡口
 
-[统一重建步骤](../../../sony-zh/) · [测试报告](../../../sony-zh/REPORT.md) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [固件及使用说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/multi-sony-zh-20261214/V100)
+[统一重建步骤](../../../sony-zh/) · [测试报告](../../../sony-zh/diagnostics/MOUNTS.md) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [固件及使用说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/it32-v100-guards-20261215/V100)
 
-五口使用各自的 RC9 RTC Standby Test1 镜像，输入哈希与地址表在 [mounts.json](mounts.json)。从仓库或源码包根目录运行 `python -B sony-zh/rebuild.py --test`，输出在 `sony-zh/build/v100/`。各卡口 BIN 的 SHA-256 见 [预期值](../../../sony-zh/expected.json)。
+统一入口先构建 Layout02，再按卡口应用 [RoleGuard](../../../sony-zh/diagnostics/v100s_guard.py)。仅运行本目录的 `build.py` 会生成旧基线。
+
+五口使用各自的 RC9 RTC Standby Test1 镜像，输入哈希与地址表在 [mounts.json](mounts.json)。从仓库或源码包根目录运行 `python -B sony-zh/rebuild.py`，输出在 `sony-zh/build/v100/`。各卡口 BIN 的 SHA-256 见 [预期值](../../../sony-zh/expected.json)。
 
 - [panel.c](panel.c) 绘制三行列表、双列次数和频率、焦距页和联调页，处理分组参数、原厂限制、菜单恢复与按组发送。只在主控频闪模式接管对应功能，保留原 Gr 预设。V100 维持原拨轮步进，未增加 iT32 系列的速度检测。
 - [分页联调](../../../sony-zh/edit.h) 与 iT32 系列共用。组别格为 71 × 69 像素，调值页显示当前项目的相对变化，第二行区分「全部」和「选组」。[触控回放](link_steps_v.py)独立提供点击坐标，覆盖两个入口和不同范围的应用与复位。
