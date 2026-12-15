@@ -1,6 +1,8 @@
-# 主控频闪与联调 · 构建和回放
+# 固件构建和回放
 
-**2026 年 12 月 15 日**　[普通 iT32 与 V100 五卡口预发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [iT32 计时保护](diagnostics/) · [V100 切页保护](diagnostics/MOUNTS.md) · [回放日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip)
+**2026 年 12 月 15 日**　[普通 iT32 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [当前源码、固定输入与回放记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [16 个组标离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html)
+
+**2026 年 12 月 15 日**　[此前的 AuxGuard 与 V100 五卡口预发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [该次发布源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [iT32 计时保护](diagnostics/) · [V100 切页保护](diagnostics/MOUNTS.md) · [回放日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip)
 
 整仓构建保留 [iT32R 联动版的 X5 S 回报保护](../iT32R/source/sony_m256/)，R 版两个输出均与上次一致。原厂 X5 版只用于历史对照。
 
@@ -8,9 +10,22 @@
 
 这里包含 iT32、iT32R 与 V100 本次修改涉及的 ARM 增量源码、固定输入、地址映射及仿真脚本。原厂完整工程不在包内。`inputs` 和 `Test7/source` 内的 `.input` 是旧版构建输入，不能直接刷写。
 
+## 从属组标
+
+普通 iT32 的从属组标和原字库共享 A–F 字形。原字库压缩后，组标仍按原始位图读数据，导致这六个字母显示成噪点。[修复脚本](rx_badge.py)先验证 AuxGuard 镜像，再让组标复用原字库的解压函数。相对 AuxGuard，只改文件偏移 `0x92F1C` 的 4 字节回调字段和 `0xE1000` 的 16 字节校验。数字回退字体、七份 X5 镜像、辅助计时保护和无线代码保持不变。
+
+[回放用例](rx_badge_test.py)对普通版和 iT32R X5 分别使用 Test5、联动版固定输入作参照。正常闪光的 TTL、M 各从 A 进入网格，依次选择 B–F、0–9，再回到 A。核对每组的地址、界面索引、彩色组标和首次打开的完整网格。两款均通过。iT32R X5 原有读取方式正确，固件未变。以上为离线 ARM 和 LCD 回放，未实机刷写。
+
+按下节构建后，可在仓库根目录单独执行以下两条命令。截图保存在 `sony-zh/build/lab/rx-badge/` 下。
+
+```sh
+python3.11 -B sony-zh/rx_badge_test.py 0
+python3.11 -B sony-zh/rx_badge_test.py 1
+```
+
 ## 从仓库根目录或源码包根目录构建
 
-使用 Python 3.11 和 Zig 0.16.0。请检出 `it32-v100-guards-20261215` 或解压本次独立源码包，保留 Python 断言。macOS 和 Linux 可执行下列命令。
+使用 Python 3.11 和 Zig 0.16.0，保留 Python 断言。构建组标修复版请使用标签 `it32-v1.18-rx-badge-20261215` 或对应源码包。标签 `it32-v100-guards-20261215` 和该次发布的源码包可重建此前的 AuxGuard 版。macOS 和 Linux 可执行下列命令。
 
 ```sh
 python3.11 -m venv .venv
@@ -25,7 +40,7 @@ Windows 可用 `py -3.11 -m venv .venv` 创建环境，用 `.venv\Scripts\python
 
 | 基线 | 输出目录，均在 `sony-zh/build/` 内 | 修改位置 |
 | --- | --- | --- |
-| 普通版 Test5 → [Test7](Test7/source/) | `it/iT32/` | [中文菜单](ui.c)、[字表](words.py)、[索尼计时保护](hooks.S)、[辅助计时保护](diagnostics/it32.S)、[频闪联调与拨轮](live.c) |
+| 普通版 Test5 → [Test7](Test7/source/) | `it/iT32/` | [从属组标](rx_badge.py)、[中文菜单](ui.c)、[字表](words.py)、[索尼计时保护](hooks.S)、[辅助计时保护](diagnostics/it32.S)、[频闪联调与拨轮](live.c) |
 | iT32R Test8 联动和原厂 X5 | `it/iT32R/`、`it/iT32R-stock/` | 复用上述公共代码，另含 [R 调节页](wheel.h)、[存档](rslots.h)、[发包与行管理](radioR.S) |
 | V100 RC9 RTC Standby Test1 | `v100/` | [五卡口 Layout02](../V100/source/multi-layout02/)、[切页保护](diagnostics/v100s.S) |
 

@@ -1,4 +1,10 @@
-# 主控频闪界面图集
+# 固件界面图集
+
+## 普通 iT32 正常闪光从属页
+
+[修复前后画面](iT32/#正常闪光从属页) · [下载 16 组离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [固件及说明](../iT32/)
+
+## 主控频闪
 
 [下载离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Preview.html) · [12 月 14 日截图和日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [本次修复记录](../sony-zh/diagnostics/) · [固件下载](../)
 
@@ -6,7 +12,7 @@
 
 | 机型 | 版本或卡口 | 截图 | 操作说明 |
 | --- | --- | --- | --- |
-| [iT32](iT32/) | 普通版 · V1.18 | 14 张 | [iT32](../iT32/) |
+| [iT32](iT32/) | 普通版 · V1.18 | 14 张主控画面、4 张从属对照 | [iT32](../iT32/) |
 | [iT32R](iT32R/) | R 版 · V1.02 | 18 张 | [iT32R](../iT32R/) |
 | [V100S](V100S/) | 索尼卡口 | 14 张 | [V100](../V100/) |
 | [V100C](V100C/) | 佳能卡口 | 14 张 | [V100](../V100/) |

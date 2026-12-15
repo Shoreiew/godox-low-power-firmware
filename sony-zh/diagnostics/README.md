@@ -1,4 +1,6 @@
-[V100 五卡口切换结果](MOUNTS.md) · [发布与下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip)
+[当前普通 iT32 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [当前源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [组标验证](../README.md#从属组标)
+
+[V100 五卡口切换结果](MOUNTS.md) · [原 AuxGuard 与 V100 下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [原发布源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip)
 
 # 普通 iT32 V1.18 索尼 M 档辅助计时保护
 
@@ -22,6 +24,8 @@
 模拟器替代了部分 ADC、时钟和外设响应。注入条件不代表实机出现频率，报文记录也无法验证实际总线时序、射频和曝光。
 
 ## 镜像改动
+
+以下范围和计时数据对应原 AuxGuard 预发布版。当前构建器验证该版本的 SHA-256 后，再应用[普通版从属组标修复](../README.md#从属组标)，并在 `it32.json` 中单独记录字形回调字段。
 
 在 `0x080113F0` 调用点增加检查。相对旧版，改动范围仅为文件偏移 `0x53F0` 的 4 字节、`0x89340` 的 14 字节和 `0xE1000` 的 16 字节容器校验。七份 X5 附件镜像没有变化，保留原有机身回报、正常计时表、功率小数档、频闪和分页联调。增量源码为 `it32.S` 和 `it32_guard.py`，故障注入用例见 `auxiliary.py`。
 

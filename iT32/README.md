@@ -1,12 +1,22 @@
-# 普通 iT32 V1.18 · 索尼 M 档辅助计时保护
+# 普通 iT32 V1.18 · 从属组标修复
 
-**2026 年 12 月 15 日预发布 · AuxGuard · X5 联动**　仅适用普通 iT32。[iT32R 在此下载](../iT32R/)，两款不可互刷。
+**2026 年 12 月 15 日预发布 · X5 联动**　仅适用普通 iT32。[iT32R 请在这里下载](../iT32R/)，两款不可互刷。
 
-[下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/iT32_V1.18.bin) · [固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/iT32-V1.18-AuxGuard.zip) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/iT32-Manual.html) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
+[固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32-V1.18-RX-Badge-20261215.zip) · [直接下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32_V1.18.bin) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32-Manual.html) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/SHA256SUMS.txt)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Preview.html) · [验证报告](../sony-zh/diagnostics/README.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [全部组别离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [界面图集](../screens/iT32/) · [源码和回放](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/#从属组标)
 
-> **本次修复**　索尼机顶 M 档的辅助触发计时为零时，旧版会一直等待。新版跳过当次触发、清除请求并恢复中断，异常当次可能不闪。仅完成离线验证，未刷机实拍。[12 月 14 日旧版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
+## 正常闪光从属页
+
+修复左上角的 A–F 组标显示成噪点的问题。点彩色组标打开选组网格，再点目标组返回从属页。TTL 和 M 档各切遍 16 组后，组标与 Test5 逐像素一致，数字页和选组网格与上一版相同。以上为离线回放，尚未实机刷写。
+
+| 修复前 · A 组 | 修复后 · A 组 |
+| --- | --- |
+| ![修复前的 A 组](../screens/iT32/rx-before.png) | ![修复后的 A 组](../screens/iT32/rx-a.png) |
+
+本版保留[上一版 AuxGuard](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215)的索尼机顶 M 档辅助计时保护。仅调整从属组标的字形读取方式并更新容器校验，七份 X5 镜像、功率和无线代码均未改变。[固件校验](SHA256SUMS.txt) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
+
+## 主控界面
 
 | 分组调节 | 频闪联调 |
 | --- | --- |

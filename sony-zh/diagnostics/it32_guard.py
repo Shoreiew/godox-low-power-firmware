@@ -1,4 +1,4 @@
-"""Apply only the Sony auxiliary zero-reload check to the ordinary iT32."""
+"""Build the ordinary iT32 with its auxiliary guard and receiver font fix."""
 
 import hashlib
 import json
@@ -11,6 +11,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent))
 from elf import branch, contents
+import rx_badge
 
 B = 0x0800C000
 SITE = 0x080113F0
@@ -68,6 +69,8 @@ def build(src, dst):
     for pos, payload in edits:
         image[pos : pos + len(payload)] = payload
     image[SEAL : SEAL + 16] = seal(image)
+    # Check the exact published AuxGuard image before the independent font edit.
+    image = rx_badge.fix(image)
     assert (
         len(image) == len(data)
         and image[0xA0000:SEAL] == data[0xA0000:SEAL]
@@ -83,7 +86,7 @@ def build(src, dst):
         md5=seal(image).hex(),
         x5=digest(image[0xA0000:SEAL]),
         edits=[[pos, pos + len(payload)] for pos, payload in edits]
-        + [[SEAL, SEAL + 16]],
+        + [[rx_badge.OFFSET, rx_badge.OFFSET + 4], [SEAL, SEAL + 16]],
     )
     (dst / "it32.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(NAME, digest(image), len(blob), "bytes at", hex(START))

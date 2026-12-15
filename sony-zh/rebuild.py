@@ -9,6 +9,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
+import rx_badge
 
 src = Path(__file__).resolve().parent
 root = src.parent
@@ -42,12 +43,14 @@ def finish_it():
     entry['after'] = patch['output']
     entry['symbols'].update(patch['symbols'])
     # The container checksum is not a mapped code range.
+    assert patch['edits'][-2] == [rx_badge.OFFSET, rx_badge.OFFSET + 4]
     assert patch['edits'][-1] == [0xE1000, 0xE1010]
     for start, end in patch['edits'][:-1]:
+        label = 'Receiver badge glyph reader' if start == rx_badge.OFFSET else 'Sony auxiliary zero guard'
         start += 0x0800C000
         end += 0x0800C000
         assert all(end <= int(a, 16) or start >= int(b, 16) for a, b, _ in entry['edits'])
-        entry['edits'].append([hex(start), hex(end), 'Sony auxiliary zero guard'])
+        entry['edits'].append([hex(start), hex(end), label])
     entry['edits'].sort(key=lambda region: int(region[0], 16))
     (it / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
@@ -118,6 +121,7 @@ def main():
             jobs.append((src, ['rslots_test.py', i], f'rslots{i}'))
         if i < 2:
             jobs.append((src, ['group.py', i], f'group{i}'))
+            jobs.append((src, ['rx_badge_test.py', i], f'rx-badge{i}'))
             jobs.append((src, ['uiscan.py', i, it / ('iT32R/iT32R_V1.02.bin' if i else 'iT32/iT32_V1.18.bin')], f'menu{i}'))
     jobs.extend((v100, ['replay.py', mount], f'ui-{mount}') for mount in 'SCFON')
     jobs.extend((v100, ['smoke.py', mount], f'touch-{mount}') for mount in 'SCFON')
