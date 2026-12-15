@@ -1,0 +1,100 @@
+"""Rebuild all eight images from pinned inputs and optionally replay their ARM code."""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from pathlib import Path
+
+src = Path(__file__).resolve().parent
+root = src.parent
+v100 = root / 'V100/source/multi-layout02'
+work = src / 'build'
+lab = work / 'lab'
+inputs = lab / 'inputs'
+it = work / 'it'
+vo = work / 'v100'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--test', action='store_true', help='run firmware replay tests after building')
+    parser.add_argument('--jobs', type=int, default=4, help='number of parallel replays')
+    args = parser.parse_args()
+    if not __debug__ or os.getenv('PYTHONOPTIMIZE') or args.jobs < 1:
+        parser.error('Enable assertions, unset PYTHONOPTIMIZE and use at least one job')
+    zig = os.getenv('IT32_ZIG') or shutil.which('zig')
+    if not zig:
+        import ziglang
+        zig = Path(ziglang.__file__).parent / ('zig.exe' if os.name == 'nt' else 'zig')
+    assert subprocess.check_output([zig, 'version']).strip() == b'0.16.0', 'Use Zig 0.16.0'
+    expected = json.loads((src / 'expected.json').read_text(encoding='utf-8'))
+    assert len(expected) == 8
+    for folder in (it / 'checks', vo / 'checks', lab):
+        folder.mkdir(exist_ok=True, parents=True)
+    for name in expected:
+        family, rel = name.split('/', 1)
+        dest = inputs / ('V100' if family == 'v100' else '') / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src / 'inputs' / dest.relative_to(inputs).with_suffix('.input'), dest)
+    env = dict(os.environ, IT32_ZIG=str(Path(zig).resolve()), REPO=str(root), LAB=str(lab),
+               D7=str(src / 'Test7'), OUT=str(it), VO=str(vo), SRC=str(src), PYTHONUTF8='1',
+               PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=os.getenv('PYTHONPATH', ''))
+
+    def launch(cwd, *params, log=None):
+        cmd = [sys.executable, '-B', *map(str, params)]
+        print('Running', *cmd[2:], flush=True)
+        if log is None:
+            subprocess.run(cmd, cwd=cwd, env=env, check=True)
+        else:
+            with log.open('wb') as f:
+                result = subprocess.run(cmd, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise RuntimeError(f'{cmd[2]} failed, see {log}')
+
+    # Check that the ordinary Test7 input can itself be built from Test5.
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d) / 'source'
+        shutil.copytree(src / 'Test7/source', tmp)
+        launch(tmp, 'rebuild.py', log=it / 'checks/test7-build.log')
+        assert (tmp / 'iT32_V1.18.bin').read_bytes() == (inputs / 'iT32/iT32_V1.18.bin').read_bytes()
+    print('PASS Test5 -> Test7')
+    launch(src, 'build.py', inputs, it)
+    launch(v100, 'build.py', inputs / 'V100', vo)
+    for name, digest in expected.items():
+        got = sha256((work / name).read_bytes()).hexdigest()
+        assert got == digest, (name, got, digest)
+    print('PASS eight SHA-256 values', flush=True)
+    if not args.test:
+        return
+    jobs = [(src, [name + '.py'], name.replace('_', '-'))
+            for name in ('suite', 'rcheck', 'sony_test', 'linked_preset')]
+    jobs.append((v100, ['cross.py'], 'cross'))
+    for i in range(3):
+        jobs.append((src, ['dial_test.py', i], f'dial{i}'))
+        jobs.append((src, ['stress.py', i, 8, '--peak'], f'stress{i}'))
+        if i:
+            jobs.append((src, ['rslots_test.py', i], f'rslots{i}'))
+        if i < 2:
+            jobs.append((src, ['group.py', i], f'group{i}'))
+            jobs.append((src, ['uiscan.py', i, it / ('iT32R/iT32R_V1.02.bin' if i else 'iT32/iT32_V1.18.bin')], f'menu{i}'))
+    jobs.extend((v100, ['replay.py', mount], f'ui-{mount}') for mount in 'SCFON')
+    jobs.extend((v100, ['smoke.py', mount], f'touch-{mount}') for mount in 'SCFON')
+
+    def replay(job):
+        cwd, params, label = job
+        launch(cwd, *params, log=(vo if cwd == v100 else it) / 'checks' / (label + '.log'))
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        list(pool.map(replay, jobs))
+    for i in range(2):
+        shutil.copytree(lab / 'new' / str(i), it / 'lcd' / str(i), dirs_exist_ok=True)
+    print('PASS all tasks')
+
+
+if __name__ == '__main__':
+    main()

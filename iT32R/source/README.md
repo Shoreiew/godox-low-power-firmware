@@ -1,13 +1,27 @@
-# Test8 构建
+# iT32R 固件源码
+
+**R 版 V1.02 · Test8 双 X5 基线 + 中文菜单、频闪分页联调和拨轮速度检测**
+
+[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [验证报告](../../sony-zh/REPORT.md) · [当前校验值](../SHA256SUMS.txt)
+
+[R 版地址映射](../../sony-zh/linkbuild.py) · [R 预设](../../sony-zh/rslots.h) · [单组调节](../../sony-zh/wheel.h) · [联调](../../sony-zh/live.c)
+
+[全部和选组的应用与复位](../../sony-zh/edit.h) · [各机型界面](../../screens/)
+
+从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py --test`。本次使用固定输入重建，未进行实体灯刷写。
+
+## 历史源码
+
+### Test8 构建
 使用下文固定的原厂输入、普通版参考提交和工具，依次运行 `python -B -m v8.build` 和 `python -B -m v8.x5`。输出在 engineering/v8 和 engineering/v8/X5。v8/local.S 控制从灯本地补偿，v8/rx7.c 处理同组能量。
 
 对照回放先运行 v7.build、v7.x5，再执行 `python -B -m v8.burst`。每对数值为能量码和计时值。索尼前三张切换补偿标志，第五张只有 E5，第六张只有 B9，第八张两包均缺失。尼康包含预闪。模拟回电就绪，未测实际光量。
 
-# Test6 构建
+### Test6 构建
 
 使用下方相同的固定输入和工具。依次运行 `python -B -m v6.build`、`python -B -m v6.x5`。输出位于 engineering/v6 和 engineering/v6/X5。v6/overlay.py 移植普通版双击手势，v6/sony.S 处理索尼机顶模式回写。使用 v5.build 生成对照后运行 `python -B -m v6.check`。
 
-# iT32R V1.02 Test5 重建与回放
+### iT32R V1.02 Test5 重建与回放
 
 从仓库根目录进入 iT32R/source。使用 Python 3.12 和 Zig 0.16.0。把 IT32_ZIG 设为 zig.exe 的绝对路径。准备下列输入，保留文件名和目录结构。
 
@@ -23,7 +37,7 @@ python -B -m v5.build
 python -B -m v5.x5
 ```
 
-输出为 engineering/v5/iT32R_V1.02.bin 和 engineering/v5/X5/iT32R_V1.02.bin。第二条构建只替换 X5 区并更新校验，主程序相同。请在干净目录中运行并对照 [SHA256SUMS.txt](../SHA256SUMS.txt)。
+输出为 engineering/v5/iT32R_V1.02.bin 和 engineering/v5/X5/iT32R_V1.02.bin。第二条构建只替换 X5 区并更新校验，主程序相同。请在干净目录中运行并对照 [Test5 校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/it32r-v1.02-test5/iT32R/SHA256SUMS.txt)。
 
 ## 关键代码
 

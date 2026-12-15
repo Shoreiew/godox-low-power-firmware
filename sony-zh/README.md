@@ -1,0 +1,39 @@
+# 主控频闪与联调 · 构建和回放
+
+[验证报告](REPORT.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [回放日志与截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [发布附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
+
+这里包含 iT32、iT32R 与 V100 本次修改涉及的 ARM 增量源码、固定输入、地址映射及仿真脚本。原厂完整工程不在包内。`inputs` 和 `Test7/source` 内的 `.input` 是旧版构建输入，不能直接刷写。
+
+## 从仓库根目录或源码包根目录构建
+
+使用 Python 3.11 和 Zig 0.16.0。在新目录中解压源码包或检出发布标签，保留 Python 断言。macOS 和 Linux 可执行下列命令。
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r sony-zh/requirements.txt
+python -B sony-zh/rebuild.py --test
+```
+
+Windows 可用 `py -3.11 -m venv .venv` 创建环境，用 `.venv\Scripts\python.exe` 代替后两行的 `python`。脚本先看 `IT32_ZIG` 指定的绝对路径，再看 PATH 和 Python 的 ziglang 包。若本机已安装其他版本，显式指定 0.16.0。不要启用 `-O` 或 `PYTHONOPTIMIZE`。
+
+仅重建可去掉 `--test`，同时运行的回放数可用 `--jobs 2` 调低。脚本在临时目录中从普通版 Test5 重建 Test7，并逐字节核对输入。随后按构建器内的固定哈希检查三份 iT32 系列和五份 V100 基线，生成并校验 [8 个预期 SHA-256](expected.json)。每次运行会覆盖 `sony-zh/build` 下的同名结果。
+
+| 基线 | 输出目录，均在 `sony-zh/build/` 内 | 修改位置 |
+| --- | --- | --- |
+| 普通版 Test5 → [Test7](Test7/source/) | `it/iT32/` | [中文菜单](ui.c)、[字表](words.py)、[索尼计时保护](hooks.S)、[频闪联调与拨轮](live.c) |
+| iT32R Test8 联动和原厂 X5 | `it/iT32R/`、`it/iT32R-stock/` | 复用上述公共代码，另含 [R 调节页](wheel.h)、[存档](rslots.h)、[发包与行管理](radioR.S) |
+| V100 RC9 RTC Standby Test1 | `v100/` | [五卡口 Layout02](../V100/source/multi-layout02/) |
+
+[构建器](build.py)核对原指令、写入范围、重叠和 X5 数据，再更新灯体校验。[链接脚本生成器](linkbuild.py)处理普通版与 R 版的地址差异，逐字形校验压缩结果。Test7 构建脚本直接编码两条 Thumb 短跳转，省去对平台专用 Keystone 动态库的依赖，产物与输入哈希一致。iT32 系列的 [字形子集](subset.hex) 由 [subset.py](subset.py) 从 Noto Sans SC 可变字体以字重 680 生成。常用大字为 24 像素，其余按空间使用 20 或 18 像素。构建无需重新生成字体。许可见 [Noto Sans SC](Test7/source/OFL-Noto-Sans-SC.txt) 和 [思源黑体](Test7/source/OFL-Source-Han-Sans.txt)。
+
+## 分页联调
+
+三款共用 [edit.h](edit.h)，分别在 [live.c](live.c) 与 [V100 panel.c](../V100/source/multi-layout02/panel.c) 处理界面和收发。选组、调值、四项选择各用一页。「全部」与「选组」用两套偏移，共用打开时的参数快照。应用只确认当前范围，复位或退出撤销两套未应用改动。iT32 系列从 `0x1000f670` 留出 80 字节，快照及编辑状态占 79 字节。V100 在 `0x1000fc70` 前使用 75 字节，未扩大原有预留区。
+
+## 复核测试
+
+- [拨轮计时](dial_test.py)驱动真实编码器定时器。相同编辑项连续同向输入，最近两个间隔都在 1–70 ms 内为两步，都在 1–35 ms 内为三步。已经合并的多格采样沿用原上限，避免重复加速。`0x1000f710` 至 `0x1000f714` 使用预留区，后续无线状态从 `0x1000f715` 开始。
+- [机顶与计时](sony_test.py)比较旧基线与新固件，包含零采样故障注入。[混合操作](stress.py)检查跨菜单、循环选组、相对联调与发包。[普通版存档](linked_preset.py)和 [R 存档](rslots_test.py)覆盖冷启动及恢复。[群拍](group.py)直接检查 LCD 颜色。
+- [基线回归](suite.py)在临时副本中执行 Test7、TTL 和 R 的旧用例，替换原先禁止进入联调的断言。独立运行 Test7 下的历史脚本仅针对当时的功能。
+- [跨机收发](../V100/source/multi-layout02/cross.py)把实际发送帧送入接收固件的 SPI 读取入口，另测 A、B 两组 200 mm。日志和截图在 `it/checks`、`it/lcd`、`v100/checks` 与 `v100/lcd`。`PASS all tasks` 表示当次全部回放通过。仿真不测实际射频、灯头动作和曝光。

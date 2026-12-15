@@ -1,26 +1,57 @@
-# V100 RC9 五卡口休眠计时修正测试版 1（预发布）
+# V100 五卡口 · 主控频闪 Layout02
 
-本版包含装机主控切换、选灯、短按主页键、滑动和快门亮屏调整。S、F、O 另修正休眠时外部中断可能加快自动关机计时的问题。C、N 与 Wake-Swipe Test1 相同，已刷该测试版的 C、N 无需重复刷写。
+**预发布**　从 RC9 休眠计时修正版移植，五个卡口均更新频闪界面和实时联调。请按灯体卡口下载，升级前记录常用设置和预设，备好原固件。设备显示版本号不变。
 
-五口均已通过固件仿真，尚未实机验证。索尼口在模拟有效输入下可恢复背光。唤醒与时钟事件同时到达时，首次唤醒仍可能被忽略。实际半按快门唤醒和首拍请装机复测。
-
-按灯体卡口下载，勿跨卡口刷写。请先记录重要设置和预设，保留原固件。设备版本号沿用原厂编号，请核对 SHA-256。
-
-[五口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-rtc-standby-test1/V100-RC9-RTC-Standby-Test1.zip) · [独立附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [SHA-256](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-rtc-standby-test1/SHA256SUMS.txt) · [源码与验证](source/rc9-rtc-standby-test1/)
-
-| 卡口 | 固件下载 | SHA-256 |
+| 灯体与卡口 | 直接下载 BIN | 分卡口包 |
 | --- | --- | --- |
-| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `5f6ee1fb09aed68c7b561f88d109a9414e0594d0796b4c5a40f7107a374eb36c` |
-| N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `9500d136b2b34f0fe721605006f469d5668abe80d6e92becba6ffd735c3562de` |
-| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `7c84b1a1ae490a5dd8d65e96886b4df10645c4620f01ffe7451df9886885527a` |
-| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `b989ea5c1cabcc2e9efb1ae717883d8289e68af476348f7ad38270254ec92018` |
-| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `297992a16f56e28c121ca613b051e563816ea8f742e8685906b9b2f44164bf25` |
+| [V100S · 索尼](../screens/V100S/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100S-V1.06-Multi-Layout02.zip) |
+| [V100C · 佳能](../screens/V100C/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100C-V1.11-Multi-Layout02.zip) |
+| [V100F · 富士](../screens/V100F/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100F-V1.03-Multi-Layout02.zip) |
+| [V100N · 尼康](../screens/V100N/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100N-V1.05-Multi-Layout02.zip) |
+| [V100O · OM SYSTEM／松下](../screens/V100O/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100O-V1.04-Multi-Layout02.zip) |
 
-## 主控操作
+[五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/V100-Multi-Layout02-5mounts.zip) · [上一版 RC9 休眠计时修正测试版 1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [五口源码](source/multi-layout02/)
+
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Preview.html) · [验证报告](../sony-zh/REPORT.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+
+> 每个卡口通过 8 轮混合操作、25 次模拟释放、一次忙状态重试和 2,314 个发包字段检查。未实测升级、射频、曝光、回电或温控。唤醒与时钟事件同时到达时仍可能漏掉首次唤醒，装机请复测半按与首拍。
+
+## 在主控频闪页调节
+
+| 三行列表 · B 组已选中 | 联调 · A、B 同时调功率 |
+| --- | --- |
+| ![三行列表 · B 组已选中](../screens/V100S/rows.png) | ![联调 · A、B 同时调功率](../screens/V100S/adjust.png) |
+
+- **单组**　白框表示当前组。点其他组号选中，再点已选组号开关该组。点功率后横滑或转动拨轮。点次数或频率进入双列，短按 SET 退出。点左下角调焦距。顶栏可切换 1/3 和 1/10 档。
+- **选组页**　点顶栏或聚合菜单中的「联调」。先点组号，橙框表示已选。只勾选 A 就能单调 A，勾选 A、B 可一起调。刚进入时没有勾选，默认用「全部」调所有已开启的组。灰色组不参与。
+- **调值页**　点底部「功率」或上滑进入调值页。点读数左侧的项目名，选择功率、次数、频率或焦距。点加减、横滑读数或转动拨轮，各组按原值相对变化。焦距按档变化，本机 M 不参与。改变功率或频率可能按灯体上限降低次数。
+- **确认改动**　第二行「全部」与「选组」分开记录。调节时实时发送，数字表示当前范围的相对变化。点「应用」确认当前范围内四个项目的改动，偏移归零。两个范围的改动都要保留时，分别应用一次。
+- **撤回改动**　「复位」或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。在调值页短按 SET 或点左上角「返回」退出。
+- **拨轮与触控**　五个卡口保持 Layout02 原有拨轮步进，未增加速度检测。调值时也可横滑读数或点屏幕加减键。
+- **次数上限**　频率或功率变化时，次数可能按原厂限制自动下调。低于 1/128 的功率沿用 1/128 行限制。
+- **保留范围**　频闪参数可跨菜单和 Gr 往返保留到关机。频闪下「预设」「群拍」置灰，未新增频闪掉电保存。Gr 仍可用原有预设和群拍。
+
+| 聚合菜单 · 联调可用 | 次数与频率双列 |
+| --- | --- |
+| ![聚合菜单 · 联调可用](../screens/V100S/menu.png) | ![次数与频率双列](../screens/V100S/detail.png) |
+
+| 勾选 A、B | 点项目名切换四项 |
+| --- | --- |
+| ![勾选 A、B](../screens/V100S/picked.png) | ![点项目名切换四项](../screens/V100S/parameters.png) |
+
+| 全部 · 所有已开启组 | 应用后 · 当前范围偏移归零 |
+| --- | --- |
+| ![全部 · 所有已开启组](../screens/V100S/scopeAll.png) | ![应用后 · 当前范围偏移归零](../screens/V100S/applied.png) |
+
+例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。
+
+主控可发送 200 mm。实际焦距取决于从灯的无线变焦支持范围和锁定设置。本次回放的 iT32、iT32R 和 V100 接收固件将 24 mm 映射为 28 mm，将 135、200 mm 映射为 105 mm。其他机型需单独确认。
+
+## Gr 主控操作
 
 主界面短按开机键打开聚合菜单，普通子页短按回当前模式主页。主控也可从左缘右滑打开聚合菜单。从焦距、联调、造型灯、设置等子页短按实体开机键返回主控。点主控左下角变焦按钮直接进入分组焦距控制，也可以从主控右边缘左滑进入、再右滑返回。五个卡口的 AUTO 已统一为居中的大号粗体。
 
-上一版导航预览五口均完成固件指令仿真和原生 LCD 回放，覆盖连续滑动、实体按键返回、输入解锁和回主控后的再操作。N 口以 10 或 17 ms 节拍回放时，从确认右滑到聚合菜单稳定由 250–306 ms 降至 40–68 ms。实机触感、射频与电池电流待复测。[各卡口性能与验证范围](experimental/rc9-navigation-preview/)
+历史导航预览五口均完成固件指令仿真和原生 LCD 回放，覆盖连续滑动、实体按键返回、输入解锁和回主控后的再操作。N 口以 10 或 17 ms 节拍回放时，从确认右滑到聚合菜单稳定由 250–306 ms 降至 40–68 ms。实机触感、射频与电池电流待复测。[各卡口性能与验证范围](experimental/rc9-navigation-preview/)
 
 ## 无线 TTL
 
@@ -38,7 +69,7 @@ RC2 在机顶、主控和从属模式下回放了下拉菜单的造型灯按钮�
 
 ### 索尼 M256-test1 半按快门测试版
 
-针对机顶单灯 M 档设为 1/512 或 1/1024 时半按快门导致相机卡死的反馈，此版将发往热靴的手动功率限制在 1/256。灯体保留所选功率，并在收到 1/256 回传时继续使用该档位。已通过固件仿真，半按快门待实机验证。这一改动沿用至本次 S 口导航预览。
+针对机顶单灯 M 档设为 1/512 或 1/1024 时半按快门导致相机卡死的反馈，此版将发往热靴的手动功率限制在 1/256。灯体保留所选功率，并在收到 1/256 回传时继续使用该档位。已通过固件仿真，半按快门待实机验证。这一改动已用于 S 口导航预览。
 
 ## 历史版本 · R5 补丁复用测试版 10
 

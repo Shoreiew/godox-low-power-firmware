@@ -1,21 +1,19 @@
 # V100 固件源码
 
-当前五口下载对应 **RC9 主控导航性能预览**。源码与验证包附带五个固定构建输入、汇编与 Python 补丁、回放工具和原始验证记录。使用包内 BUILD.md 的命令可重建各口 BIN。五口均经过固件仿真，本轮实机复测待完成。[重建说明](rc9-navigation-preview/) · [源码与验证 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-navigation-preview/V100-RC9-navigation-source-tests.zip) · [固件和下载校验](../experimental/rc9-navigation-preview/)
+**五卡口 Layout02 · 主控频闪与分页联调**
 
-<details>
-<summary>本次重建输出的 SHA-256</summary>
+[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [验证报告](../../sony-zh/REPORT.md) · [当前校验值](../SHA256SUMS.txt)
 
-```text
-c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af  V100C_V1.11.bin
-9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95  V100N_V1.05.bin
-1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87  V100S_V1.06.bin
-c7ae6561106328ecc82dfbc145be172c997d38b033a64fdc38cf146726395f7f  V100F_V1.03.bin
-8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d  V100O_V1.04.bin
-```
+[五口界面与协议](multi-layout02/) · [混合操作回放](multi-layout02/replay.py) · [跨机收发](multi-layout02/cross.py)
 
-</details>
+[全部和选组的应用与复位](../../sony-zh/edit.h) · [各机型界面](../../screens/)
+
+从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py --test`。本次使用固定输入重建，未进行实体灯刷写。
 
 ## 历史源码
+
+[RC9 休眠修正版](rc9-rtc-standby-test1/) · [RC9 菜单修正](rc9-menu-fix/) · [RC9 导航预览](rc9-navigation-preview/)
+
 
 原 RC9 阶段候选有独立的构建输入与成品校验值。[原 RC9 阶段候选源码与复建](rc9-preview/)
 

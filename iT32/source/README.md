@@ -1,10 +1,18 @@
-# iT32 V1.18 改版固件源码
+# iT32 固件源码
 
-当前下载为 [Test4 X5 联动版](x5s-mode-test4/)，修复索尼机顶模式回写。
+**普通版 V1.18 · Test7 + 中文菜单、频闪分页联调和拨轮速度检测**
 
-前一版为 [Test3 X5 联动版](x5-gr-test3/)，包含选灯预闪、尼康离机 TTL 和本次 Gr 联动补丁。[BIN](../iT32_V1.18.bin) · [校验](../SHA256SUMS.txt) · [中文手册](../iT32-使用说明.html)
+[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [验证报告](../../sony-zh/REPORT.md) · [当前校验值](../SHA256SUMS.txt)
 
-此前的 mounted-idle 版优化主控、从属与插 X5 机顶的空闲开销，并保留 USB 充电与 S1/S2 待机保护。[固件](../iT32_V1.18.bin) · [SHA-256](../SHA256SUMS.txt) · [中文手册](../iT32-使用说明.html) · [完整重建步骤](mounted-idle/)
+[Test7 基线](../../sony-zh/Test7/source/) · [频闪与拨轮](../../sony-zh/live.c) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32-Manual.html)
+
+[全部和选组的应用与复位](../../sony-zh/edit.h) · [各机型界面](../../screens/)
+
+从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py --test`。本次使用固定输入重建，未进行实体灯刷写。
+
+## 历史源码
+
+[Test7 基线](../../sony-zh/Test7/source/) · [Test5 离机 TTL](x5-ttl-test5/) · [Test4 索尼机顶模式](x5s-mode-test4/) · [Test3 Gr 联动](x5-gr-test3/) · [主控空闲优化](mounted-idle/)
 
 此前构建依次叠加[模式切换修正](role-cycle/)、[半按快门与低功率保护](halfshutter-wake/)、[TTL 发射选项改名](ttl-godox/)、[待机唤醒修正](standby-fix/)、[充电与光控待机修正](charge-standby/)以及[界面、空闲调度与 X5 节电优化](mounted-idle/)。
 
