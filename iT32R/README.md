@@ -1,6 +1,8 @@
-# iT32R V1.02 · X5 联动版机顶待机修复
+# iT32R V1.02 · X5 联动版 · 恢复英文 OFF
 
-**2026 年 12 月 15 日预发布 · Test2 · 仅适用于 iT32R 联动版**
+> X5 联动版恢复独立的英文 `OFF`，沿用原厂字体和位置。「群拍」开启时仍会高亮。原厂 X5 存档版未改动。已完成独立重建和[静态核验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json)，未追加模拟或实机验证。截图与回放记录沿用早期版本。
+
+**2026 年 12 月 15 日预发布 · 保留待机 Test2 · 仅适用于 iT32R 联动版**
 
 iT32R X5 联动版在机顶单灯或主控待机时，过滤空闲通信引起的亮屏、回电亮绿灯和定时绿灯短闪。保留半按测光、按键和有效触摸唤醒。六种卡口共用一个 BIN。适用索尼 S、佳能 C、尼康 N、富士 F、OM／松下 O 和徕卡 L。
 
@@ -10,11 +12,11 @@ iT32R X5 联动版在机顶单灯或主控待机时，过滤空闲通信引起�
 
 | 内嵌 X5 | 直接下载 BIN | 分机型包 |
 | --- | --- | --- |
-| X5 联动版 · 待机 Test2 | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R_V1.02.bin) | [固件、源码与核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R-X5-Standby-20261215-Test2.zip) |
+| X5 联动版 · 英文 OFF | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32R_V1.02.bin) | [固件、说明与核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32R-V1.02-Native-OFF-20261215.zip) |
 
 [12 月 14 日联动版与原厂 X5 历史版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [Test8](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test8) · [R 版源码索引](source/)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Preview.html) · [待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Preview.html) · [待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/) · [固件校验](SHA256SUMS.txt)
 
 > **索尼 M 档回报保护的生效条件**　实体 X5 S 需要加载新版附件镜像。仅凭灯体显示的 V1.02 无法确认更新成功。本次已完成静态检查、旧记录核算和源码重建，尚未实机验证索尼 M5 半按快门黑屏是否消除。
 

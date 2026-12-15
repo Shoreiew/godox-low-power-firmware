@@ -1,6 +1,8 @@
 # iT32R · R 版 · V1.02
 
-[全部机型](../) · [iT32R 操作与下载](../../iT32R/) · [本次修复记录](../../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [本次发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [原界面报告](../../sony-zh/REPORT.md)
+> 本页保留原始回放截图。[英文 OFF 恢复版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215)已将独立的「关」改回 `OFF`。
+
+[全部机型](../) · [iT32R 操作与下载](../../iT32R/) · [待机修复记录](../../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [原界面报告](../../sony-zh/REPORT.md)
 
 在主控频闪页下拉，点「联调」。勾选要单独调整的组，或留空调全部。点底部「功率」或上滑进入调值页，点左侧项目名切换四项。第二行切换「全部／选组」。两种范围独立记录，调整实时生效。「应用」确认当前范围，「复位」或退出撤销两种范围未应用的改动。功率、次数和频率支持拨轮加速。Gr 下「群拍」白字表示关闭，黄字表示开启，灰字表示不可用。
 

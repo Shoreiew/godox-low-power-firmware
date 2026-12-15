@@ -1,10 +1,12 @@
 # iT32R 固件源码
 
+[英文 OFF 恢复版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [恢复脚本](../../sony-zh/native_off.py) · [静态核验](../../sony-zh/diagnostics/native_off_check.py) · [本版源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip)
+
 **R 版 V1.02 · X5 联动版 · 六卡口待机 Test2**
 
 [待机修复与验证范围](../../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [汇编](../../sony-zh/diagnostics/it32r_standby.S) · [构建](../../sony-zh/diagnostics/it32r_standby.py) · [静态核验](../../sony-zh/diagnostics/it32r_standby_check.py) · [回放入口](../../sony-zh/diagnostics/it32r_standby_replay.py)
 
-[当前固件与操作说明](../) · [整仓重建](../../sony-zh/) · [本次固件与增量源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R-X5-Standby-20261215-Test2.zip) · [索尼回报保护记录](sony_m256/verification.txt) · [当前校验值](../SHA256SUMS.txt)
+[当前固件与操作说明](../) · [整仓重建](../../sony-zh/) · [待机 Test2 历史包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R-X5-Standby-20261215-Test2.zip) · [索尼回报保护记录](sony_m256/verification.txt) · [当前校验值](../SHA256SUMS.txt)
 
 [R 版地址映射](../../sony-zh/linkbuild.py) · [R 预设](../../sony-zh/rslots.h) · [单组调节](../../sony-zh/wheel.h) · [联调](../../sony-zh/live.c)
 

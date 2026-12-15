@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib, struct, os, subprocess, json, tempfile,sys
 from elf import branch,contents
-from words import labels
+from words import baseline_labels as labels, encoded_entries
 H=Path(__file__).resolve().parent
 B=0x800c000
 sha=lambda x: hashlib.sha256(x).hexdigest()
@@ -15,7 +15,7 @@ def dictionary(tmp):
  glyphs={chr(int(k,16)):bytes.fromhex(v) for k,v in (l.split(':') for l in (H/'subset.hex').read_text().splitlines())}
  chars=''.join(glyphs);assert set(chars)==set(''.join(labels.values())) and len(chars)<=91
  sizes=list(map(len,glyphs.values()));assert sizes[:43]==[72]*8+[50]*35 and set(sizes[43:])=={41},sizes
- parts=[k.encode()+b'\0'+bytes(36+chars.index(c) for c in v)+b'\0' for k,v in labels.items()]
+ parts=encoded_entries(labels, chars)
  code=f'#define FIRST 36\n#define TOTAL {len(chars)}\n#define GROUP_END {sum(map(len,parts[:2]))}\n'
  def block(name,data):return f'const uint8_t {name}[]={{'+','.join(map(str,data))+'};\n'
  head=b''.join(glyphs[c] for c in chars[:43]);tail=b''.join(glyphs[c] for c in chars[43:]);words=b''.join(parts)+b'\0'

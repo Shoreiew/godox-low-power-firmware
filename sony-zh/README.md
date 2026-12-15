@@ -1,6 +1,16 @@
 # 固件构建和回放
 
-**[iT32R X5 待机 Test2 与 V100 滑动 Test1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215)** · [当前源码和固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [待机核验](diagnostics/IT32R-X5-STANDBY.md) · [五卡口回放](diagnostics/V100-MOUNT-SWIPE.md)
+## 恢复英文 OFF
+
+[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [本版源码和固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [本版核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json)
+
+普通 iT32 和 iT32R X5 联动版直接用原厂字体和位置显示独立的 `OFF`。「群拍」仍按状态高亮，其余中文标签不变。V100 五个卡口的主控频闪列表用原厂中号字库居中显示灰色 `OFF`。原厂 X5 存档版保持原样。
+
+[恢复脚本](native_off.py)只调整 iT32 系列的词表和容器校验，以及各 V100 的 20 字节绘制分支。[静态核验](diagnostics/native_off_check.py)读取成品，核对其余 54 项翻译、X5 镜像、字面量、绘制调用和返回地址，结果在 `build/native-off-static.json`。此改动未追加模拟或实机验证。下列验证记录与截图对应此前版本。
+
+## 历史版本
+
+**[iT32R X5 待机 Test2 与 V100 滑动 Test1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215)** · [该次发布源码和固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [待机核验](diagnostics/IT32R-X5-STANDBY.md) · [五卡口回放](diagnostics/V100-MOUNT-SWIPE.md)
 
 本次构建默认执行 iT32R 静态检查，结果在 `build/it/checks/standby-static.json`。iT32R Test2 已完成重建和静态检查，尚未做新版模拟。V100 有分卡口模拟记录，间隔短至 15 毫秒时仍可能漏掉一次抬手。两款均待实机验证。
 
@@ -29,7 +39,7 @@ python3.11 -B sony-zh/rx_badge_test.py 1
 
 ## 从仓库根目录或源码包根目录构建
 
-使用 Python 3.11 和 Zig 0.16.0，保留 Python 断言。构建本版请使用标签 `it32r-standby-v100-swipe-20261215` 或本次源码包。仅需此前组标修复版可使用标签 `it32-v1.18-rx-badge-20261215` 或对应源码包。标签 `it32-v100-guards-20261215` 和该次发布的源码包可重建此前的 AuxGuard 版。macOS 和 Linux 可执行下列命令。
+使用 Python 3.11 和 Zig 0.16.0，保留 Python 断言。构建 OFF 恢复版请使用标签 `native-off-20261215` 或对应源码包。标签 `it32r-standby-v100-swipe-20261215` 对应恢复前的版本。仅需此前组标修复版可使用标签 `it32-v1.18-rx-badge-20261215` 或对应源码包。标签 `it32-v100-guards-20261215` 和该次发布的源码包可重建此前的 AuxGuard 版。macOS 和 Linux 可执行下列命令。
 
 ```sh
 python3.11 -m venv .venv
@@ -40,7 +50,7 @@ python -B sony-zh/rebuild.py
 
 Windows 可用 `py -3.11 -m venv .venv` 创建环境，用 `.venv\Scripts\python.exe` 代替后两行的 `python`。脚本先看 `IT32_ZIG` 指定的绝对路径，再看 PATH 和 Python 的 ziglang 包。若本机已安装其他版本，显式指定 0.16.0。不要启用 `-O` 或 `PYTHONOPTIMIZE`。
 
-脚本从 Test5 重建普通版 Test7，检查输入后在 `build/baseline` 生成并核对 [8 份基线](diagnostics/parents.json)。普通 iT32 保留组标修复，iT32R 联动版在基线上应用待机修复，原厂 X5 版仅作存档。V100 五口先在 `build/role-guard/` 生成并核对 [RoleGuard 镜像](diagnostics/pre_swipe.json)，再应用滑动修复。最后校验 [8 个最终 SHA-256](expected.json)。请使用下表中的最终文件。再次运行会覆盖同名构建结果。附加 `--test` 可执行通用回放，`--jobs 2` 可限制并发数。专项验证范围见 [诊断说明](diagnostics/)。
+脚本从 Test5 重建普通版 Test7，检查输入后在 `build/baseline` 生成并核对 [8 份基线](diagnostics/parents.json)。普通 iT32 保留组标修复，iT32R 联动版在基线上应用待机修复，原厂 X5 版仅作存档。V100 五口先在 `build/role-guard/` 生成并核对 [RoleGuard 镜像](diagnostics/pre_swipe.json)，再应用滑动修复。在 `build/pre-off/` 核对[恢复前的八份固件](diagnostics/pre_off.json)，再恢复 `OFF` 并校验 [8 个最终 SHA-256](expected.json)。请使用下表中的最终文件。再次运行会覆盖同名构建结果。附加 `--test` 可执行通用回放，`--jobs 2` 可限制并发数。专项验证范围见 [诊断说明](diagnostics/)。
 
 | 基线 | 输出目录，均在 `sony-zh/build/` 内 | 修改位置 |
 | --- | --- | --- |

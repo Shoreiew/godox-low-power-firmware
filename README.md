@@ -2,20 +2,15 @@
 
 ## **禁止一切商业性行为，包括但不限于收费分发、收费安装或代刷、捆绑销售、付费下载，以及利用本项目固件、源码或其修改版本提供任何收费服务或牟利。**
 
-**2026 年 12 月 15 日预发布 · [iT32R X5 待机 Test2 与 V100 滑动 Test1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215)**
+**2026 年 12 月 15 日预发布 · [恢复英文 OFF](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215)**
 
-- [iT32R V1.02 · 六卡口联动包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R-X5-Standby-20261215-Test2.zip)　iT32R X5 联动版在机顶单灯或主控待机时，过滤空闲通信引起的亮屏、回电亮绿灯和定时绿灯短闪。保留半按测光、按键和有效触摸唤醒。六种卡口共用一个 BIN。索尼机顶 M 档仍向机身回报不低于 1/256 的功率。[待机检查记录](sony-zh/diagnostics/IT32R-X5-STANDBY.md)
-- [V100 · 五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100-Swipe-5mounts-20261215-Test1.zip)　S、C、F、O 口在主控滑回菜单时，等页面切换完成再恢复选灯或预设，避免新旧页面同时占用绘图内存。N 口未复现同一死循环，沿用原来的返回流程。五个卡口都处理了按住屏幕切页后，松手误点新页面的问题。[各卡口结果](sony-zh/diagnostics/V100-MOUNT-SWIPE.md)
+普通 iT32 和 iT32R X5 联动版恢复独立的 `OFF`，使用原厂字体和位置。V100 五个卡口的主控频闪列表用灰色 `OFF` 标识已关闭的组。其他中文菜单和「群拍」高亮保持原样。
 
-> iT32R Test2 已完成重建和静态检查，尚未做新版模拟。V100 有分卡口模拟记录，间隔短至 15 毫秒时仍可能漏掉一次抬手。两款均待实机验证。文件名和灯体版本号沿用旧版，请按机型和 SHA-256 核对。
+[分机型下载](#按灯体选固件) · [七份固件合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Native-OFF-20261215.zip) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/SHA256SUMS.txt) · [静态核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json)
 
-[分机型下载](#按灯体选固件) · [统一源码与重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/SHA256SUMS.txt) · [上一版 iT32R 索尼回报保护](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-x5s-m256-20261215) · [上一版 V100 主控切换保护](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215)
+本次只改显示，保留普通版从属组标、iT32R 待机与索尼回报保护、V100 切页和滑动修复。已独立重建并逐字节核对，未新增模拟或实机验证。图集沿用之前的模拟截图。
 
-**2026 年 12 月 15 日预发布 · [普通 iT32 V1.18 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215)**
-
-普通 iT32 在正常闪光的从属页可清晰显示 A–F。已回放 TTL 和手动 M 两种模式，逐组核对 16 个组标、选组网格和接收地址。保留索尼辅助计时保护和原有 X5 镜像。仅完成离线验证，尚未实机刷写。
-
-[下载普通 iT32 固件包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32-V1.18-RX-Badge-20261215.zip) · [查看修复前后画面](screens/iT32/#正常闪光从属页) · [全部组别离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [普通版源码与回放](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/SHA256SUMS.txt)
+此前版本可查阅 [iT32 从属组标](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) 和 [iT32R 待机 Test2 与 V100 滑动 Test1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215)。
 
 ## 主控频闪与联调
 
@@ -27,17 +22,17 @@
 
 | 机型与版本 | 直接下载 BIN | 分机型包 |
 | --- | --- | --- |
-| [iT32 普通版 · X5 联动](iT32/) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32_V1.18.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32-V1.18-RX-Badge-20261215.zip) |
-| [iT32R · X5 联动 · 12 月 15 日](iT32R/) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R_V1.02.bin) | [固件、源码与核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R-X5-Standby-20261215-Test2.zip) |
-| [V100S · 索尼](V100/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100S-V1.06-Swipe-Test1.zip) |
-| [V100C · 佳能](V100/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100C-V1.11-Swipe-Test1.zip) |
-| [V100F · 富士](V100/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100F-V1.03-Swipe-Test1.zip) |
-| [V100N · 尼康](V100/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100N-V1.05-Swipe-Test1.zip) |
-| [V100O · OM SYSTEM／松下](V100/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100O-V1.04-Swipe-Test1.zip) |
+| [iT32 普通版 · X5 联动](iT32/) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32_V1.18.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32-V1.18-Native-OFF-20261215.zip) |
+| [iT32R · X5 联动 · 12 月 15 日](iT32R/) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32R_V1.02.bin) | [固件、说明与核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32R-V1.02-Native-OFF-20261215.zip) |
+| [V100S · 索尼](V100/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100S-V1.06-Native-OFF-20261215.zip) |
+| [V100C · 佳能](V100/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100C-V1.11-Native-OFF-20261215.zip) |
+| [V100F · 富士](V100/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100F-V1.03-Native-OFF-20261215.zip) |
+| [V100N · 尼康](V100/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100N-V1.05-Native-OFF-20261215.zip) |
+| [V100O · OM SYSTEM／松下](V100/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100O-V1.04-Native-OFF-20261215.zip) |
 
-[V100 五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/V100-Swipe-5mounts-20261215-Test1.zip) · [普通 iT32 中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32-Manual.html) · [此前的辅助计时与切页日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [12 月 14 日历史合集，不含后续修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Multi-Sony-ZH-20261214-All.zip)
+[V100 五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100-Native-OFF-5mounts-20261215.zip) · [普通 iT32 中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32-Manual.html) · [此前的辅助计时与切页日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [12 月 14 日历史合集，不含后续修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Multi-Sony-ZH-20261214-All.zip)
 
-[本次发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [12 月 14 日发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [界面图集](screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Preview.html) · [12 月 14 日验证报告](sony-zh/REPORT.md) · [源码与重建](sony-zh/) · [固件校验](SHA256SUMS.txt)
+[本次发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [12 月 14 日发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [界面图集](screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Preview.html) · [12 月 14 日验证报告](sony-zh/REPORT.md) · [源码与重建](sony-zh/) · [固件校验](SHA256SUMS.txt)
 
 ## 从两组开始联调
 
@@ -71,13 +66,13 @@ iT32 和 iT32R 在主控频闪页下拉点「联调」。V100 从顶栏或聚合
 <summary>仓库内 8 份 BIN 的 SHA-256（含存档的原厂 X5 版）</summary>
 
 ```text
-5da7718ea135d25ef58a95a3d09be3e30ec41019d2570f87986bc85f12c6bfc7  V100/V100C_V1.11.bin
-6e05c63ab26a2667270095b55ebc5ad8dc4361ae7b47bd401e73316806c144e5  V100/V100F_V1.03.bin
-dacaed13577e6026f745f2fe13c3827bb6c07e57b275abd76367f36b012f324a  V100/V100N_V1.05.bin
-d5289c3b9f91a64a11390e01d6906b75b5721c8db33578777dfe6d538d6f55c4  V100/V100O_V1.04.bin
-66020e5108ffbae7ff9635fa549f7b3b5985bdad45dd15a734aa709cd50357c5  V100/V100S_V1.06.bin
-35bc20d8e90e7cd7b8229e4d23b106301115bace7f6c6875c7160e8daa42577c  iT32/iT32_V1.18.bin
-bbc455c9df38cd24344be5a06f84e008d32c3ecece466f573ed99b52f0004e7a  iT32R/iT32R_V1.02.bin
+c7d44d1133fadeb7b8186dd9eae3aa84f6227b8668f5a25b33401086350d94ac  V100/V100C_V1.11.bin
+15e5a78aa359dc1e9bfd9b4384abbf1900ab1c7c8805a1c8a6fd10e6dd5b7c45  V100/V100F_V1.03.bin
+1c410444d19583cd94d29c14bbe665de5b48ad5ad6b461e8d1d177d3b3c5c72b  V100/V100N_V1.05.bin
+65ac4d52f05c81d5ddf33f04ee87487f94f6a0887de22a1a12f54391141715fd  V100/V100O_V1.04.bin
+dd71c1b45839c1f201bdbdc23c4ec8e1badf9de9be6869804364b38ca3352803  V100/V100S_V1.06.bin
+d7ad16a209b42fdd18cca74659b93a97e3859a2dd503eef5e3192a298f47882c  iT32/iT32_V1.18.bin
+6886d8a48f44fc60a903765131b65a4da59878272cd2a380a0ad100bc000d51f  iT32R/iT32R_V1.02.bin
 bc4736e039a6980a54f310dca7f90e010ce1fff4de1f9f1528f5e2b2472e97ce  iT32R/stock-X5/iT32R_V1.02.bin
 ```
 

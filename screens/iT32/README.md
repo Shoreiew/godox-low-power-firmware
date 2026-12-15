@@ -1,5 +1,7 @@
 # iT32 · 普通版 · V1.18
 
+> 本页保留原始回放截图。[英文 OFF 恢复版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215)已将独立的「关」改回 `OFF`。
+
 [全部机型](../) · [iT32 操作与下载](../../iT32/) · [主控验证报告](../../sony-zh/REPORT.md)
 
 ## 正常闪光从属页

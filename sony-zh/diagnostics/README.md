@@ -1,6 +1,12 @@
-# 机顶待机与菜单滑动 · 2026 年 12 月 15 日
+# 英文 OFF 恢复版 · 2026 年 12 月 15 日
 
-[本次发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [统一源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [上一版哈希](pre_swipe.json) · [最终哈希](../expected.json)
+[本次发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [源码和固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json) · [最终哈希](../expected.json)
+
+统一构建先在 `build/pre-off/` 复建[上版固件](pre_off.json)，再运行[恢复脚本](../native_off.py)。[静态检查](native_off_check.py)读取成品，核对 iT32 系列的 54 项保留翻译、X5 镜像和容器校验，以及 V100 五个卡口的 `OFF` 字面量、绘制调用与返回地址。原厂 X5 存档版逐字节一致。未新增模拟或实机测试。
+
+## 此前的机顶待机与菜单滑动修复
+
+[待机与滑动修复发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [统一源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [滑动修复前](pre_swipe.json) · [滑动修复后](pre_off.json)
 
 - [iT32R 联动版待机 Test2](IT32R-X5-STANDBY.md) · [早期索尼 Test1 记录](IT32R-SONY-STANDBY.md) · [静态检查](it32r_standby_check.py)
 - [V100 五口滑动 Test1](V100-MOUNT-SWIPE.md) · [索尼现场](V100S-SWIPE.md) · [S 口回放](v100s_swipe_replay.py) · [其他四口回放](v100_mount_replay.py)
@@ -9,7 +15,7 @@ iT32R Test2 已完成重建和静态检查，尚未做新版模拟。V100 有分
 
 ## 历史版本与对照
 
-[当前普通 iT32 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [组标修复源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [组标验证](../README.md#从属组标)
+[普通 iT32 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [组标修复源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [组标验证](../README.md#从属组标)
 
 [V100 五卡口切换结果](MOUNTS.md) · [原 AuxGuard 与 V100 下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [原发布源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip)
 
@@ -36,7 +42,7 @@ iT32R Test2 已完成重建和静态检查，尚未做新版模拟。V100 有分
 
 ## 镜像改动
 
-以下范围和计时数据对应原 AuxGuard 预发布版。当前构建器验证该版本的 SHA-256 后，再应用[普通版从属组标修复](../README.md#从属组标)，并在 `it32.json` 中单独记录字形回调字段。
+以下范围和计时数据对应原 AuxGuard 预发布版。当前构建器验证该版本的 SHA-256 后，再应用[普通版从属组标修复](../README.md#从属组标)，并在 `build/pre-off/it/it32.json` 中单独记录字形回调字段。
 
 在 `0x080113F0` 调用点增加检查。相对旧版，改动范围仅为文件偏移 `0x53F0` 的 4 字节、`0x89340` 的 14 字节和 `0xE1000` 的 16 字节容器校验。七份 X5 附件镜像没有变化，保留原有机身回报、正常计时表、功率小数档、频闪和分页联调。增量源码为 `it32.S` 和 `it32_guard.py`，故障注入用例见 `auxiliary.py`。
 

@@ -1,20 +1,22 @@
-# 普通 iT32 V1.18 · 从属组标修复
+# 普通 iT32 V1.18 · 恢复英文 OFF
+
+> 独立的 `OFF` 恢复原厂字体和位置。「群拍」开启时仍会高亮，其余中文标签不变。已完成独立重建和[静态核验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json)，未追加模拟或实机验证。截图与回放记录沿用早期版本。
 
 **2026 年 12 月 15 日预发布 · X5 联动**　仅适用普通 iT32。[iT32R 请在这里下载](../iT32R/)，两款不可互刷。
 
-[固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32-V1.18-RX-Badge-20261215.zip) · [直接下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32_V1.18.bin) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32-Manual.html) · [原固件包校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/SHA256SUMS.txt)
+[固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32-V1.18-Native-OFF-20261215.zip) · [直接下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32_V1.18.bin) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32-Manual.html) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/SHA256SUMS.txt)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [全部组别离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [界面图集](../screens/iT32/) · [源码和回放](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/#从属组标)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [全部组别离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/)
 
 ## 正常闪光从属页
 
-修复左上角的 A–F 组标显示成噪点的问题。点彩色组标打开选组网格，再点目标组返回从属页。TTL 和 M 档各切遍 16 组后，组标与 Test5 逐像素一致，数字页和选组网格与上一版相同。以上为离线回放，尚未实机刷写。
+此前版本修复左上角的 A–F 组标显示成噪点的问题。点彩色组标打开选组网格，再点目标组返回从属页。TTL 和 M 档各切遍 16 组后，组标与 Test5 逐像素一致，数字页和选组网格与上一版相同。以上为离线回放，尚未实机刷写。
 
 | 修复前 · A 组 | 修复后 · A 组 |
 | --- | --- |
 | ![修复前的 A 组](../screens/iT32/rx-before.png) | ![修复后的 A 组](../screens/iT32/rx-a.png) |
 
-本版保留[上一版 AuxGuard](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215)的索尼机顶 M 档辅助计时保护。仅调整从属组标的字形读取方式并更新容器校验，七份 X5 镜像、功率和无线代码均未改变。[固件校验](SHA256SUMS.txt) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
+本版保留[此前 AuxGuard](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215)的索尼机顶 M 档辅助计时保护。本次只改翻译词表和容器校验，七份 X5 镜像、功率和无线代码均未改变。[固件校验](SHA256SUMS.txt) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
 
 ## 主控界面
 
@@ -57,7 +59,7 @@
 
 ## 索尼机顶低功率
 
-普通版沿用既有的低功率回报限制。机顶单灯 M 档低于 1/256 时，灯体向 X5 S 回报 1/256，仍按本地档位计时。本次仅补上辅助触发分支的零计时检查。先前 28 组零值注入均完成清理，56 条正常计时和门控记录与旧版一致。七份 X5 附件镜像未变。iT32R 的半按快门问题与本次修复分开处理，详见 [R 版说明](../iT32R/)。
+普通版沿用既有的低功率回报限制。机顶单灯 M 档低于 1/256 时，灯体向 X5 S 回报 1/256，仍按本地档位计时。此前已补上辅助触发分支的零计时检查。先前 28 组零值注入均完成清理，56 条正常计时和门控记录与旧版一致。七份 X5 附件镜像未变。iT32R 的半按快门问题与该修复分开处理，详见 [R 版说明](../iT32R/)。
 
 ## 沿用的 TTL 与机顶操作
 

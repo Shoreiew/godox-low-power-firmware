@@ -1,6 +1,6 @@
 # Values below are internal glyph IDs only while drawing. The LVGL strings, input
 # handlers and storage formats are left intact. Order matters for the first two.
-labels={
+baseline_labels={
  'All-Shoot OFF':'群拍','All-Shoot ON':'群拍','Preset':'预设','Step':'步长','Back':'返回',
  'Empty':'空位','Apply':'应用','Save':'保存','Delete':'删除','Clear':'清空','Clear current':'清空当前',
  'Overwrite':'覆盖','Cancel':'取消','Confirm':'确认','Done':'完成','Saved':'已存','Error':'出错',
@@ -11,3 +11,12 @@ labels={
  'Level':'亮度','Reset':'复位','次数':'次数','频率':'频率','Sync':'同步','Inter':'间隔','Model':'造型灯','Language':'语言','English':'英文',
  'Transmit':'发射','Receive':'接收','Stock only':'仅原厂','Direct EV':'精准线性','TTL Protocol':'闪光协议',
 }
+
+# Keep the original table and glyph indices for pinned images and stock-X5.
+# Standalone OFF falls through translate() to the native renderer.
+labels = {k: v for k, v in baseline_labels.items() if k != 'OFF'}
+
+
+def encoded_entries(mapping, chars):
+    return [k.encode() + b'\0' + bytes(36 + chars.index(c) for c in v) + b'\0'
+            for k, v in mapping.items()]

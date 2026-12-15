@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 import rx_badge
+import native_off
 
 src = Path(__file__).resolve().parent
 root = src.parent
@@ -30,7 +31,7 @@ def verify_images(folder, digests):
         assert got == digest, (name, got, digest)
 
 
-def finish_it():
+def finish_it(it):
     # Only the historical stock-X5 image passes through unmodified.
     parent = baseline / 'it'
     manifest = json.loads((parent / 'manifest.json').read_text(encoding='utf-8'))
@@ -69,7 +70,7 @@ def finish_it():
     (it / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
 
-def finish_v100(mount):
+def finish_v100(mount, vo):
     path = vo / f'{mount}.json'
     meta = json.loads((role_guard / path.name).read_text(encoding='utf-8'))
     patch = json.loads(path.read_text(encoding='utf-8'))
@@ -132,16 +133,20 @@ def main():
     launch(v100, 'build.py', inputs / 'V100', baseline / 'v100')
     verify_images(baseline, parents)
     print('PASS eight baseline SHA-256 values', flush=True)
-    launch(guards, 'it32_guard.py', baseline / 'it', it)
+    pre_off = work / 'pre-off'
+    old_it, old_vo = pre_off / 'it', pre_off / 'v100'
+    previous = json.loads((guards / 'pre_off.json').read_text(encoding='utf-8'))
+    assert previous.keys() == expected.keys()
+    launch(guards, 'it32_guard.py', baseline / 'it', old_it)
     launch(guards, 'v100s_guard.py', baseline / 'v100', role_guard, '--mount', 'all')
     prior = json.loads((guards / 'pre_swipe.json').read_text(encoding='utf-8'))
     assert prior.keys() == expected.keys()
     linked = Path('iT32R/iT32R_V1.02.bin')
     assert prior['it/' + linked.as_posix()] == parents['it/' + linked.as_posix()]
-    assert prior['it/iT32/iT32_V1.18.bin'] == expected['it/iT32/iT32_V1.18.bin']
+    assert prior['it/iT32/iT32_V1.18.bin'] == previous['it/iT32/iT32_V1.18.bin']
     assert prior['it/iT32R-stock/iT32R_V1.02.bin'] == expected['it/iT32R-stock/iT32R_V1.02.bin']
-    launch(guards, 'it32r_standby.py', baseline / 'it' / linked, it / linked.parent)
-    launch(guards, 'it32r_standby_check.py', baseline / 'it' / linked, it / linked,
+    launch(guards, 'it32r_standby.py', baseline / 'it' / linked, old_it / linked.parent)
+    launch(guards, 'it32r_standby_check.py', baseline / 'it' / linked, old_it / linked,
            baseline / 'it/manifest.json', log=it / 'checks/standby-static.json')
     for key, digest in prior.items():
         if key.startswith('v100/'):
@@ -149,10 +154,14 @@ def main():
             verify_images(role_guard, {name: digest})
             mount = name[4]
             script = 'v100s_swipe.py' if mount == 'S' else 'v100_mount_swipe.py'
-            launch(guards, script, role_guard / name, vo)
-            finish_v100(mount)
-    finish_it()
+            launch(guards, script, role_guard / name, old_vo)
+            finish_v100(mount, old_vo)
+    finish_it(old_it)
+    verify_images(pre_off, previous)
+    native_off.restore(pre_off, work, previous)
     verify_images(work, expected)
+    launch(guards, 'native_off_check.py', log=work / 'native-off-static.json')
+    print('PASS native OFF and unchanged stock-X5', flush=True)
     print('PASS eight SHA-256 values', flush=True)
     if not args.test:
         return

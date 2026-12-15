@@ -317,6 +317,7 @@ static void list(void){
   int y=42+j*86,i=S->top+j,on=(S->live>>i)&1,sel=i==S->sel;Pulse r=S->row[i];
   rect(0,y+2,46,78,TILE);rect(46,y+2,222,78,FILL);rect(272,y+2,208,78,FILL);
   badge(23,y+37,i,on?GREY:DIM);rect(16,y+61,14,4,on?(i%3==0?0xf800:i%3==1?0x07e0:0x555f):DIM);
+  // Pinned Layout02. sony-zh/native_off.py replaces only this call with center(157,y+41,"OFF",1,DIM).
   if(!on)cn(157,y+41,14,1,2,DIM);
   else{
    power(157,y+41,r.p,sel&&S->field==1?ORANGE:WHITE);

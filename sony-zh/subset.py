@@ -2,7 +2,7 @@
 from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
 import sys
-from words import labels
+from words import baseline_labels as labels
 
 def glyph(c,size):
     face=ImageFont.truetype(sys.argv[1],size)
