@@ -1,17 +1,18 @@
-# iT32R V1.02 · 主控频闪与联调
+# iT32R V1.02 · 索尼 X5 S 回报保护与主控频闪联调
 
-**R 版 · 预发布**　仅适用 iT32R。[普通 iT32 在此下载](../iT32/)。两版灯体程序完全相同，七份内嵌 X5 镜像分别沿用 Test8 对应版本。两份 BIN 同名，请按 X5 配置二选一，分目录保存。
+**2026 年 12 月 15 日预发布 · 仅适用于 iT32R 联动版**
+
+索尼机顶 M 档给机身的功率回报最低为 **1/256**。灯体仍可选 1/1024 和小数档。下载后请按 SHA-256 区分同名固件。[普通 iT32 在此下载](../iT32/)。
 
 | 内嵌 X5 | 直接下载 BIN | 分机型包 |
 | --- | --- | --- |
-| X5 联动版 | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32R_V1.02.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32R-V1.02-Multi-Sony-ZH-X5.zip) |
-| 保留原厂 X5 镜像版 | [iT32R_V1.02.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/multi-sony-zh-20261214/iT32R/stock-X5/iT32R_V1.02.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/iT32R-V1.02-Multi-Sony-ZH-Stock-X5.zip) |
+| X5 联动版 · 12 月 15 日 | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-v1.02-x5s-m256-20261215/iT32R_V1.02.bin) | [固件、源码与核验记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-v1.02-x5s-m256-20261215/iT32R-V1.02-X5S-M256-20261215.zip) |
 
-[上一版 Test8](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test8) · [R 版源码索引](source/)
+[上一版联动固件与原厂 X5 历史版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [Test8](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test8) · [R 版源码索引](source/)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Preview.html) · [验证报告](../sony-zh/REPORT.md) · [源码与重建](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-x5s-m256-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Preview.html) · [静态核验记录](source/sony_m256/verification.txt) · [源码与重建](source/sony_m256/) · [固件校验](SHA256SUMS.txt)
 
-> 本版已通过离线仿真，尚未实机刷写或实拍。旧版在正常模拟电压下未稳定复现索尼小数档卡死，现场效果仍需验证。
+> **生效条件**　实体 X5 S 需要加载新版附件镜像。仅凭灯体显示的 V1.02 无法确认更新成功。本次已完成静态检查、旧记录核算和源码重建，尚未实机验证索尼 M5 半按快门黑屏是否消除。
 
 | 分组调节 | 频闪联调 |
 | --- | --- |
@@ -52,13 +53,15 @@
 
 ## 索尼机顶低功率
 
-使用索尼 X5 S 时，在机顶单灯 M 档，低于 1/256 的机身回报限制在 1/256，灯体仍按本地所选档位计时。增加功率表边界检查，遇到无效零计时会跳过当次输出并恢复中断。每份 iT32 系列固件通过 818 次模拟触发。建议在原机交替测试 1/1024、1/512 的整档及 +0.3、+0.7，分别观察半按、释放和回电后的响应。
+灯体给附件的 D0 回复已有功率限制。现在 X5 S 还会在向机身编码手动功率时再次检查，覆盖机身输入在轮询后更新内部功率的情况。1/1024 +0.3、1/512 +0.3 和更低的手动功率统一报告为 1/256，1/256 以上照常编码。灯体出光控制、TTL、频闪、无线联调和其他卡口保持原样。
+
+[旧版模拟记录及本次静态核验](source/sony_m256/) · [12 月 14 日基线测试报告](../sony-zh/REPORT.md)
 
 ## 沿用的 Test8 功能与已知限制
 
 - 离机 TTL 接收选「自动跟随」时，主控发来的能量不再叠加从灯的本地补偿。即使从灯显示本地补偿，该值也不参与此次计算，原设置保留。需要从灯单独补偿时，请选「仅原厂」并确认 A 组本地补偿可见。
 - 调整跨品牌计时处理，优先保留同组原厂能量码。索尼普通同步缺少 B9 时，可用匹配的精准线性 E5 近似还原，存在取整误差。
-- 延续 Test6 的主界面双击切换和索尼机顶 M 模式保持。内嵌 X5 镜像与 Test6 对应版本一致。
+- 延续 Test6 的主界面双击切换和索尼机顶 M 模式保持。本次只更新内嵌的索尼 X5 S 镜像。
 
 **已知限制**　同一张的 B9 和 E5 都丢失时，仍可能沿用上一张功率。尚未证实这是现场忽明忽暗的原因。仅完成离线回放，未验证实体灯升级、真实无线丢包率、回电和实拍曝光。
 

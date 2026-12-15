@@ -1,14 +1,18 @@
 # iT32R 固件源码
 
-**R 版 V1.02 · Test8 双 X5 基线 + 中文菜单、频闪分页联调和拨轮速度检测**
+**R 版 V1.02 · X5 联动版 · 索尼机顶 M 档回报下限 1/256**
 
-[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [验证报告](../../sony-zh/REPORT.md) · [当前校验值](../SHA256SUMS.txt)
+[当前固件与操作说明](../) · [整仓重建](../../sony-zh/) · [本次固件与增量源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-v1.02-x5s-m256-20261215/iT32R-V1.02-X5S-M256-20261215.zip) · [静态核验记录](sony_m256/verification.txt) · [当前校验值](../SHA256SUMS.txt)
 
 [R 版地址映射](../../sony-zh/linkbuild.py) · [R 预设](../../sony-zh/rslots.h) · [单组调节](../../sony-zh/wheel.h) · [联调](../../sony-zh/live.c)
 
 [全部和选组的应用与复位](../../sony-zh/edit.h) · [各机型界面](../../screens/)
 
-从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py --test`。本次使用固定输入重建，未进行实体灯刷写。
+从仓库根目录安装 `sony-zh/requirements.txt`，运行 `python -B sony-zh/rebuild.py`。本次使用固定输入重建，未进行实体灯刷写。
+
+## 索尼 X5 S 机身回报保护 · 2026 年 12 月 15 日预发布
+
+[增量构建器](sony_m256/)以 12 月 14 日联动版为输入。整仓构建会自动完成这一步，输出为 `sony-zh/build/it/iT32R/iT32R_V1.02.bin`。仅联动版含本次改动。
 
 ## 历史源码
 

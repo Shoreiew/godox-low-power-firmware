@@ -74,6 +74,19 @@ def build(idx,raw,ordinary):
   hook(0x8017048,'c0f15000','aux1');hook(0x803c490,'c0f15000','aux2');hook(0x8027cde,'c0f16400','hss')
  image[0xe1000:0xe1010]=md(image)
  assert len(image)==len(raw) and image[0xa0000:0xe1000]==raw[0xa0000:0xe1000] and image[0xe1010:]==raw[0xe1010:]
+ # Only the linked iT32R receives the X5 S camera-side M guard.
+ if idx == 1:
+  sys.path.insert(0, str(H.parent))
+  try:
+   from iT32R.source.sony_m256.build import apply_guard, BASE, START, SITE, GUARD
+  finally:
+   sys.path.pop(0)
+  guarded = apply_guard(bytes(image))
+  assert image[:0xa0000] == guarded[:0xa0000]
+  image = guarded
+  for pc, size, label in ((SITE, 4, 'X5 S M read'), (GUARD, 12, 'X5 S M limit')):
+   addr = B + START + pc - BASE
+   used.append((addr, addr + size, label))
  return bytes(image),dict(before=sha(raw),after=sha(image),x5=sha(image[0xa0000:0xe1000]),symbols=syms,edits=[[hex(l),hex(h),n] for l,h,n in sorted(used)])
 if __name__=='__main__':
  if not __debug__:raise SystemExit('Run without -O')

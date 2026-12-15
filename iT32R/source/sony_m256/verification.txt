@@ -1,0 +1,36 @@
+Input SHA-256 e9aa771149437a9d5389c34fcad4a6cf0f0ce693a48c277b2f87d8f5685703ad
+Output SHA-256 7a9680d971b93fbbbd726d487231667593e387b9cf028950a913819cfb1b1f10 size 921641 MD5 4713f86f0fed3e28b3d342fd2d058d17
+Sony SHA-256 4943f308173f7063c03ef217859589dc222f7504fc2e87fa0171964afb814049
+Diff only at file offsets 0xC92A6 +4, 0xCAE40 +12, 0xE1000 +16. Original tail padding and hook reference checks passed.
+Sony 40 KiB slot byte sum 0x00389f60 -> 0x0038989d
+0x08009fa8  f8b5      push  {r3, r4, r5, r6, r7, lr}
+0x0800a1a4  0228      cmp   r0, #2
+0x0800a1a6  33d0      beq   #0x800a210
+0x0800a1a8  0128      cmp   r0, #1
+0x0800a1aa  7ad0      beq   #0x800a2a2
+0x0800a1ac  6ce0      b     #0x800a288
+0x0800a2a2  5049      ldr   r1, [pc, #0x140]
+0x0800a2a4  4e48      ldr   r0, [pc, #0x138]
+0x0800a2a6  01f0cbfd  bl    #0x800be40
+0x0800a2aa  dae7      b     #0x800a262
+0x0800be40  0978      ldrb  r1, [r1]
+0x0800be42  405c      ldrb  r0, [r0, r1]
+0x0800be44  5028      cmp   r0, #0x50
+0x0800be46  00d9      bls   #0x800be4a
+0x0800be48  5020      movs  r0, #0x50
+0x0800be4a  7047      bx    lr
+0x0800a25e  5d48      ldr   r0, [pc, #0x174]
+0x0800a260  0078      ldrb  r0, [r0]
+0x0800a262  0a21      movs  r1, #0xa
+0x0800a264  f8f738f8  bl    #0x80022d8
+Unsigned LDRB, CMP 80, BLS skips MOVS when v <= 80. Otherwise r0 = 80. No stores. Multi joins after the guard.
+ROM template at RAM 0x200001a2, field 38 20, checksum B6
+ROM template at RAM 0x200001f3, field 38 20, checksum 32
+Saved baseline DMA only. Prediction holds other fields fixed. No new firmware execution.
+S-100       lamp=100  original=40 20 / ae  projected=40 20 / ae
+S-97        lamp= 97  original=40 20 / ae  projected=40 20 / ae
+S-90        lamp= 90  original=40 20 / ae  projected=40 20 / ae
+S-87        lamp= 87  original=40 20 / ae  projected=40 20 / ae
+S-97-early  lamp= 97  original=40 20 / ae  projected=40 20 / ae
+S-97-late   lamp= 97  original=c8 2c / fe  projected=40 20 / ae
+Projected frame SHA-256 8f5ca2e1b767d5cb318cf6ca70df9e08fb4700dc9d625fa1843dbabb232eb89c

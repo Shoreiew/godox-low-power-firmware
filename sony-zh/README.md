@@ -1,12 +1,14 @@
 # 主控频闪与联调 · 构建和回放
 
-[验证报告](REPORT.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [回放日志与截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [发布附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
+**2026 年 12 月 15 日**　整仓构建只对 iT32R 联动版追加 [X5 S 手动功率回报保护](../iT32R/source/sony_m256/)。[本次发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-x5s-m256-20261215)包含独立增量源码和静态核验记录。以下 12 月 14 日的附件保留了当时的代码和测试结果。
+
+[12 月 14 日验证报告](REPORT.md) · [12 月 14 日源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Source-Rebuild.zip) · [回放日志与截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [发布附件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214)
 
 这里包含 iT32、iT32R 与 V100 本次修改涉及的 ARM 增量源码、固定输入、地址映射及仿真脚本。原厂完整工程不在包内。`inputs` 和 `Test7/source` 内的 `.input` 是旧版构建输入，不能直接刷写。
 
 ## 从仓库根目录或源码包根目录构建
 
-使用 Python 3.11 和 Zig 0.16.0。在新目录中解压源码包或检出发布标签，保留 Python 断言。macOS 和 Linux 可执行下列命令。
+使用 Python 3.11 和 Zig 0.16.0。要重建含回报保护的完整版本，请检出 `it32r-v1.02-x5s-m256-20261215` 或下载该标签的仓库源码，保留 Python 断言。macOS 和 Linux 可执行下列命令。
 
 ```sh
 python3.11 -m venv .venv
