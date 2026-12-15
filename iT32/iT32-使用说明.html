@@ -5,6 +5,7 @@
 @media(max-width:800px){nav {position:static;width:auto;padding:15px 20px} nav ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin:8px 0 0;padding-top:8px} nav li+li {margin:0} main {margin:0;padding:24px 18px 36px} th,td{padding:8px} nav strong{font-size:20px}}
 @media print {nav,.skip,.refs {display:none} main {margin:0;padding:0} section {padding:14px 0} h2,h3 {break-after:avoid} table,aside {break-inside:avoid} body {font-size:11pt;background:white}}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));gap:16px;max-width:680px}figure{break-inside:avoid}figure img{display:block;max-width:100%;height:auto;border-radius:6px;margin-bottom:6px}table td{overflow-wrap:anywhere}nav{overflow-y:auto} @media(max-width:480px){.pair{gap:0}figure{margin:12px 0}}
+header .commercial-notice{border:3px solid #dc2626;border-radius:10px;padding:1rem;margin:1rem 0;font-size:clamp(1.2rem,2vw,1.5rem);font-weight:800;line-height:1.6;color:var(--ink)}
 </style></head><body>
 <a class="skip" href="#content">跳至正文</a><nav aria-label="章节目录"><strong>iT32 使用说明</strong><small>普通版 V1.18 · 目录</small><ul><li><a href="#version">先确认你的版本</a></li>
 <li><a href="#ttl">设置 TTL 接收与发射</a></li>
@@ -18,7 +19,7 @@
 <li><a href="#multi">频闪、联调与拨轮</a></li>
 <li><a href="#sleep">待机、唤醒与自动关机</a></li>
 <li><a href="#selective">离机选灯与分区试闪</a></li>
-<li><a href="#sources">来源与核对范围</a></li></ul></nav><main id="content"><header><span class="status">普通版 V1.18 · 2026 年 12 月 15 日从属组标修复预发布版</span><h1>iT32 使用说明</h1><p>从<a href="#multi">两组频闪联调</a>开始，也可以查看<a href="#preset">群拍和预设</a>、<a href="#ttl">无线 TTL 协议</a>或<a href="#group">功率步长</a>。</p></header>
+<li><a href="#sources">来源与核对范围</a></li></ul></nav><main id="content"><header><span class="status">普通版 V1.18 · 2026 年 12 月 15 日从属组标修复预发布版</span><h1>iT32 使用说明</h1><div class="commercial-notice"><strong>禁止一切商业性行为，包括但不限于收费分发、收费安装或代刷、捆绑销售、付费下载，以及利用本项目固件、源码或其修改版本提供任何收费服务或牟利。</strong></div><p>从<a href="#multi">两组频闪联调</a>开始，也可以查看<a href="#preset">群拍和预设</a>、<a href="#ttl">无线 TTL 协议</a>或<a href="#group">功率步长</a>。</p></header>
 <section id="version" aria-labelledby="h-version"><span class="status">普通 iT32 · X5 联动</span><h2 id="h-version">先确认你的版本</h2>
 <p>本手册适用于普通 iT32 V1.18 从属组标修复预发布版。升级文件为 <code>iT32_V1.18.bin</code>。不同改版会沿用相同的文件名与版本号，请核对下方校验值。<b>请勿刷入 iT32R。</b></p>
 <p>固件 SHA-256 为 <code>35bc20d8e90e7cd7b8229e4d23b106301115bace7f6c6875c7160e8daa42577c</code>。</p>
