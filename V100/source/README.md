@@ -1,10 +1,12 @@
 # V100 固件源码
 
-**V100 五卡口 · Layout02 与 RoleGuard**
+**V100 五卡口 · Layout02、RoleGuard 与滑动 Test1**
+
+[滑动处理](../../sony-zh/diagnostics/v100s_swipe.S) · [索尼构建](../../sony-zh/diagnostics/v100s_swipe.py) · [其他四口构建](../../sony-zh/diagnostics/v100_mount_swipe.py) · [各卡口验证](../../sony-zh/diagnostics/V100-MOUNT-SWIPE.md)
 
 [机顶与主控切页保护](../../sony-zh/diagnostics/v100s.S) · [五卡口构建映射](../../sony-zh/diagnostics/v100s_guard.py) · [切换回放](../../sony-zh/diagnostics/mount_race.py)
 
-[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [验证报告](../../sony-zh/diagnostics/MOUNTS.md) · [当前校验值](../SHA256SUMS.txt)
+[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [验证报告](../../sony-zh/diagnostics/V100-MOUNT-SWIPE.md) · [当前校验值](../SHA256SUMS.txt)
 
 [五口界面与协议](multi-layout02/) · [混合操作回放](multi-layout02/replay.py) · [跨机收发](multi-layout02/cross.py)
 

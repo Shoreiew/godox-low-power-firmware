@@ -1,14 +1,16 @@
 # 固件界面图集
 
+[当前发布与下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [iT32R 待机修复](../iT32R/) · [V100 滑动修复](../V100/)
+
 ## 普通 iT32 正常闪光从属页
 
 [修复前后画面](iT32/#正常闪光从属页) · [下载 16 组离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [固件及说明](../iT32/)
 
 ## 主控频闪
 
-[下载离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Preview.html) · [12 月 14 日截图和日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [本次修复记录](../sony-zh/diagnostics/) · [固件下载](../)
+[下载离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Preview.html) · [12 月 14 日截图和日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [本次修复记录](../sony-zh/diagnostics/) · [固件下载](../)
 
-下图沿用 12 月 14 日版的 LCD 仿真截图。12 月 15 日的计时和切页修复没有改变菜单布局。两种 iT32R 的灯体程序完全相同，图集共用一套画面。V100 各卡口单独回放。
+下图沿用 12 月 14 日版的 LCD 仿真截图。待机与滑动修复不改变菜单布局。iT32R 后续只更新 X5 联动版，V100 各卡口分别展示。
 
 | 机型 | 版本或卡口 | 截图 | 操作说明 |
 | --- | --- | --- | --- |

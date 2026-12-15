@@ -21,6 +21,7 @@ it = work / 'it'
 vo = work / 'v100'
 baseline = work / 'baseline'
 guards = src / 'diagnostics'
+role_guard = work / 'role-guard'
 
 
 def verify_images(folder, digests):
@@ -30,11 +31,12 @@ def verify_images(folder, digests):
 
 
 def finish_it():
-    # Keep both R images byte-identical and extend only the ordinary iT32 map.
+    # Only the historical stock-X5 image passes through unmodified.
     parent = baseline / 'it'
     manifest = json.loads((parent / 'manifest.json').read_text(encoding='utf-8'))
     name = 'iT32/iT32_V1.18.bin'
-    for other in manifest.keys() - {name}:
+    linked = 'iT32R/iT32R_V1.02.bin'
+    for other in manifest.keys() - {name, linked}:
         (it / other).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(parent / other, it / other)
     patch = json.loads((it / 'it32.json').read_text(encoding='utf-8'))
@@ -52,7 +54,33 @@ def finish_it():
         assert all(end <= int(a, 16) or start >= int(b, 16) for a, b, _ in entry['edits'])
         entry['edits'].append([hex(start), hex(end), label])
     entry['edits'].sort(key=lambda region: int(region[0], 16))
+
+    patch = json.loads((it / 'iT32R/R.json').read_text(encoding='utf-8'))
+    entry = manifest[linked]
+    assert entry['after'] == patch['parent']
+    assert entry['x5'] == sha256((it / linked).read_bytes()[0xA0000:0xE1000]).hexdigest()
+    assert patch['edits'][-1] == [0xE1000, 0xE1010, 'MD5']
+    assert not entry['symbols'].keys() & patch['symbols'].keys()
+    entry['symbols'].update(patch['symbols'])
+    entry['after'] = patch['output']
+    for start, end, label in patch['edits'][:-1]:
+        entry['edits'].append([hex(start + 0x0800C000), hex(end + 0x0800C000), label])
+    entry['edits'].sort(key=lambda region: int(region[0], 16))
     (it / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+
+def finish_v100(mount):
+    path = vo / f'{mount}.json'
+    meta = json.loads((role_guard / path.name).read_text(encoding='utf-8'))
+    patch = json.loads(path.read_text(encoding='utf-8'))
+    assert meta['output'] == patch['parent']
+    assert not meta['symbols'].keys() & patch['symbols'].keys()
+    for start, end, label in patch['edits']:
+        assert all(end <= a or start >= b for a, b, _ in meta['edits']), label
+        meta['edits'].append([start, end, label])
+    meta['symbols'].update(patch['symbols'])
+    meta.update(parent=patch['parent'], output=patch['output'])
+    path.write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8')
 
 
 def main():
@@ -105,7 +133,24 @@ def main():
     verify_images(baseline, parents)
     print('PASS eight baseline SHA-256 values', flush=True)
     launch(guards, 'it32_guard.py', baseline / 'it', it)
-    launch(guards, 'v100s_guard.py', baseline / 'v100', vo, '--mount', 'all')
+    launch(guards, 'v100s_guard.py', baseline / 'v100', role_guard, '--mount', 'all')
+    prior = json.loads((guards / 'pre_swipe.json').read_text(encoding='utf-8'))
+    assert prior.keys() == expected.keys()
+    linked = Path('iT32R/iT32R_V1.02.bin')
+    assert prior['it/' + linked.as_posix()] == parents['it/' + linked.as_posix()]
+    assert prior['it/iT32/iT32_V1.18.bin'] == expected['it/iT32/iT32_V1.18.bin']
+    assert prior['it/iT32R-stock/iT32R_V1.02.bin'] == expected['it/iT32R-stock/iT32R_V1.02.bin']
+    launch(guards, 'it32r_standby.py', baseline / 'it' / linked, it / linked.parent)
+    launch(guards, 'it32r_standby_check.py', baseline / 'it' / linked, it / linked,
+           baseline / 'it/manifest.json', log=it / 'checks/standby-static.json')
+    for key, digest in prior.items():
+        if key.startswith('v100/'):
+            name = Path(key).name
+            verify_images(role_guard, {name: digest})
+            mount = name[4]
+            script = 'v100s_swipe.py' if mount == 'S' else 'v100_mount_swipe.py'
+            launch(guards, script, role_guard / name, vo)
+            finish_v100(mount)
     finish_it()
     verify_images(work, expected)
     print('PASS eight SHA-256 values', flush=True)

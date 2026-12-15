@@ -1,6 +1,6 @@
 # iT32R V1.02 联动版 · X5 S 手动功率回报保护
 
-2026 年 12 月 15 日 · 预发布 · 仅适用于含联动 X5 的 iT32R
+2026 年 12 月 15 日 · 待机 Test2 之前的历史基线 · 仅适用于含联动 X5 的 iT32R
 
 索尼机顶 M 档向机身报告的功率最低为 **1/256**。保护始终开启，无需设置。灯上的功率选择和出光控制代码保持原样。普通 iT32、保留原厂 X5 的 iT32R 和 V100 均不适用。
 
@@ -54,7 +54,7 @@ mkdir -p build/m256
 git show multi-sony-zh-20261214:iT32R/iT32R_V1.02.bin > build/m256/base.bin
 python3 -B iT32R/source/sony_m256/build.py build/m256/base.bin build/m256/out
 python3 -B iT32R/source/sony_m256/verify.py build/m256/base.bin build/m256/out/iT32R_V1.02.bin --records iT32R/source/sony_m256/records
-cmp iT32R/iT32R_V1.02.bin build/m256/out/iT32R_V1.02.bin
+git show it32r-v1.02-x5s-m256-20261215:iT32R/iT32R_V1.02.bin | cmp - build/m256/out/iT32R_V1.02.bin
 ```
 
 使用[固件与源码 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-v1.02-x5s-m256-20261215/iT32R-V1.02-X5S-M256-20261215.zip)时，在解压目录下将 `BASE` 设为 12 月 14 日联动版文件的路径。

@@ -6,7 +6,7 @@ from unicorn.arm_const import *
 from PIL import Image
 BASE=0x8008000; STOP=0x8110000;SP=0x200fb000
 class Board:
- def __init__(self,m,image,*,start_multi=True):
+ def __init__(self,m,image,*,start_multi=True,native_touch=False):
   self.cfg=c=json.loads(Path(__file__).with_name('mounts.json').read_text())[m];self.m=m;self.ui=c['screen'];self.fn=c;self.wire=bytearray();self.frames=[];self.devices={};self.sample=bytes(16);self.trip=None
   self.u=u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
   for addr,size in ((0x08000000,0x200000),(0x20000000,0x100000),(0x10000000,65536),(0x1fff7000,4096),(0x40000000,0x30000)):u.mem_map(addr,size)
@@ -27,7 +27,9 @@ class Board:
    self.devices[kind]=(self.rd(timer+8)&~1,timer)
    def read(cpu,*_):
     cpu.mem_write(cpu.reg_read(UC_ARM_REG_R1),self.sample);cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
-   u.hook_add(UC_HOOK_CODE,read,begin=fn,end=fn)
+   # Sensor-level replay keeps the firmware touch reader and its original timer.
+   if kind != "touch" or not native_touch:
+    u.hook_add(UC_HOOK_CODE,read,begin=fn,end=fn)
   display=self.call(c['ready']+14);driver=self.rd(display);self.timer=self.rd(display+4);self.refresh=(self.rd(self.timer+8)&~1)-BASE;flush_addr=self.rd(driver+20)&~1
   def flush(cpu,*_):
    a=struct.unpack('<4h',cpu.mem_read(cpu.reg_read(UC_ARM_REG_R1),8));assert a==(0,0,479,359),a

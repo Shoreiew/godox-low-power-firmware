@@ -7,11 +7,12 @@ import struct
 import sys
 from pathlib import Path
 
-here = Path(__file__).resolve().parent
-sys.path.insert(0, str(here.parents[1] / "V100/source/multi-layout02"))
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R5
-from vsim import BASE, Board
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parents[1] / "V100/source/multi-layout02"))
+from vsim import BASE, Board  # noqa: E402
 
 ROLE = 0x2000038C
 CTRL = 0x20000513
@@ -33,8 +34,8 @@ MOUNTS = {
 
 
 class Station(Board):
-    def __init__(self, image, mount="S"):
-        super().__init__(mount, image, start_multi=False)
+    def __init__(self, image, mount="S", *, native_touch=False):
+        super().__init__(mount, image, start_multi=False, native_touch=native_touch)
         self.parser, camera, buf, conn, req, self.scanner, self.menu = MOUNTS[mount]
         self.rx = 0x20000000 + buf
         self.pending = 0x20000000 + camera + 30 - int(mount == "C")

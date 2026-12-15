@@ -1,8 +1,8 @@
 # V100 主控频闪 Layout02 · 五卡口
 
-[统一重建步骤](../../../sony-zh/) · [测试报告](../../../sony-zh/diagnostics/MOUNTS.md) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip) · [固件及使用说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/it32-v100-guards-20261215/V100)
+[统一重建步骤](../../../sony-zh/) · [测试报告](../../../sony-zh/diagnostics/V100-MOUNT-SWIPE.md) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [固件及使用说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/it32r-standby-v100-swipe-20261215/V100)
 
-统一入口先构建 Layout02，再按卡口应用 [RoleGuard](../../../sony-zh/diagnostics/v100s_guard.py)。仅运行本目录的 `build.py` 会生成旧基线。
+统一入口先构建 Layout02，再按卡口应用 [RoleGuard](../../../sony-zh/diagnostics/v100s_guard.py)，最后构建[索尼滑动修复](../../../sony-zh/diagnostics/v100s_swipe.py)和[其他四口滑动修复](../../../sony-zh/diagnostics/v100_mount_swipe.py)。仅运行本目录的 `build.py` 会生成旧基线。
 
 五口使用各自的 RC9 RTC Standby Test1 镜像，输入哈希与地址表在 [mounts.json](mounts.json)。从仓库或源码包根目录运行 `python -B sony-zh/rebuild.py`，输出在 `sony-zh/build/v100/`。各卡口 BIN 的 SHA-256 见 [预期值](../../../sony-zh/expected.json)。
 

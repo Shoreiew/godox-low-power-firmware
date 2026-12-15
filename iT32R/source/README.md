@@ -1,8 +1,10 @@
 # iT32R 固件源码
 
-**R 版 V1.02 · X5 联动版 · 索尼机顶 M 档回报下限 1/256**
+**R 版 V1.02 · X5 联动版 · 六卡口待机 Test2**
 
-[当前固件与操作说明](../) · [整仓重建](../../sony-zh/) · [本次固件与增量源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-v1.02-x5s-m256-20261215/iT32R-V1.02-X5S-M256-20261215.zip) · [静态核验记录](sony_m256/verification.txt) · [当前校验值](../SHA256SUMS.txt)
+[待机修复与验证范围](../../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [汇编](../../sony-zh/diagnostics/it32r_standby.S) · [构建](../../sony-zh/diagnostics/it32r_standby.py) · [静态核验](../../sony-zh/diagnostics/it32r_standby_check.py) · [回放入口](../../sony-zh/diagnostics/it32r_standby_replay.py)
+
+[当前固件与操作说明](../) · [整仓重建](../../sony-zh/) · [本次固件与增量源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32R-X5-Standby-20261215-Test2.zip) · [索尼回报保护记录](sony_m256/verification.txt) · [当前校验值](../SHA256SUMS.txt)
 
 [R 版地址映射](../../sony-zh/linkbuild.py) · [R 预设](../../sony-zh/rslots.h) · [单组调节](../../sony-zh/wheel.h) · [联调](../../sony-zh/live.c)
 
@@ -12,7 +14,7 @@
 
 ## 索尼 X5 S 机身回报保护 · 2026 年 12 月 15 日预发布
 
-[增量构建器](sony_m256/)以 12 月 14 日联动版为输入。整仓构建会自动完成这一步，输出为 `sony-zh/build/it/iT32R/iT32R_V1.02.bin`。仅联动版含本次改动。
+[增量构建器](sony_m256/)以 12 月 14 日联动版为输入。整仓构建在 `sony-zh/build/baseline/it/iT32R/` 生成该阶段文件，随后应用灯体待机修复，最终输出为 `sony-zh/build/it/iT32R/iT32R_V1.02.bin`。仅联动版含本次改动。
 
 ## 历史源码
 

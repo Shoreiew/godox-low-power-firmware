@@ -6,9 +6,9 @@
 
 [索尼 M 档零计时保护](../../sony-zh/diagnostics/it32.S) · [构建与镜像校验](../../sony-zh/diagnostics/it32_guard.py) · [故障注入](../../sony-zh/diagnostics/auxiliary.py)
 
-[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [辅助计时验证报告](../../sony-zh/diagnostics/README.md) · [当前校验值](../SHA256SUMS.txt)
+[当前固件与操作说明](../) · [源码和重建](../../sony-zh/) · [独立源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [辅助计时验证报告](../../sony-zh/diagnostics/README.md) · [当前校验值](../SHA256SUMS.txt)
 
-[Test7 基线](../../sony-zh/Test7/source/) · [频闪与拨轮](../../sony-zh/live.c) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/iT32-Manual.html)
+[Test7 基线](../../sony-zh/Test7/source/) · [频闪与拨轮](../../sony-zh/live.c) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/iT32-Manual.html)
 
 [全部和选组的应用与复位](../../sony-zh/edit.h) · [各机型界面](../../screens/)
 

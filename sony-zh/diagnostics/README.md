@@ -1,4 +1,15 @@
-[当前普通 iT32 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [当前源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [组标验证](../README.md#从属组标)
+# 机顶待机与菜单滑动 · 2026 年 12 月 15 日
+
+[本次发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215) · [统一源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32r-standby-v100-swipe-20261215/Source-Rebuild.zip) · [上一版哈希](pre_swipe.json) · [最终哈希](../expected.json)
+
+- [iT32R 联动版待机 Test2](IT32R-X5-STANDBY.md) · [早期索尼 Test1 记录](IT32R-SONY-STANDBY.md) · [静态检查](it32r_standby_check.py)
+- [V100 五口滑动 Test1](V100-MOUNT-SWIPE.md) · [索尼现场](V100S-SWIPE.md) · [S 口回放](v100s_swipe_replay.py) · [其他四口回放](v100_mount_replay.py)
+
+iT32R Test2 已完成重建和静态检查，尚未做新版模拟。V100 有分卡口模拟记录，间隔短至 15 毫秒时仍可能漏掉一次抬手。两款均待实机验证。
+
+## 历史版本与对照
+
+[当前普通 iT32 从属组标修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) · [组标修复源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Source-Rebuild.zip) · [组标验证](../README.md#从属组标)
 
 [V100 五卡口切换结果](MOUNTS.md) · [原 AuxGuard 与 V100 下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215) · [日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [原发布源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Source-Rebuild.zip)
 
@@ -31,8 +42,8 @@
 
 ## 源码与对照
 
-先按[统一构建说明](../README.md)运行 `python3.11 -B sony-zh/rebuild.py`。构建器按 [parents.json](parents.json) 校验 `build/baseline/` 下的对照文件，再按 [expected.json](../expected.json) 校验最终结果。两份 iT32R 沿用仓库既有输出。此次修复没有改动它们。
+先按[统一构建说明](../README.md)运行 `python3.11 -B sony-zh/rebuild.py`。构建器按 [parents.json](parents.json) 校验 `build/baseline/` 下的对照文件，再按 [expected.json](../expected.json) 校验最终结果。iT32R 联动版待机基线在 `build/baseline/it/iT32R/`，V100 滑动基线在 `build/role-guard/`。
 
 - [普通版保护](it32.S) · [构建](it32_guard.py) · [辅助触发回放](auxiliary.py) · [相机状态模拟](camera.py)
 - [五卡口切页保护](v100s.S) · [地址与构建](v100s_guard.py) · [连续报文回放](mount_race.py) · [索尼卡口切换回放](v100s_replay.py)
-- [专项脚本](run.py)用于从基线单独导出普通 iT32 和 V100S 至指定的新目录。附加 `--test` 会运行这两款的专项回放。其他四个卡口由统一入口构建，使用 `mount_race.py` 对照 `build/baseline/v100` 和 `build/v100`。旧版连续报文使用 `--burst`，新版使用 `--burst --candidate`。
+- [专项脚本](run.py)用于从基线单独导出普通 iT32 和 V100S RoleGuard 中间版本 至指定的新目录。附加 `--test` 会运行这两款的专项回放。其他四个卡口由统一入口构建，使用 `mount_race.py` 对照 `build/baseline/v100` 和 `build/role-guard`。旧版连续报文使用 `--burst`，新版使用 `--burst --candidate`。
