@@ -1,8 +1,12 @@
-# V100 五卡口 · 恢复英文 OFF
+# V100 五卡口 · Multi UI R5
 
 ## **禁止一切商业性行为，包括但不限于收费分发、收费安装或代刷、捆绑销售、付费下载，以及利用本项目固件、源码或其修改版本提供任何收费服务或牟利。**
 
-> 五个卡口的主控频闪列表恢复灰色 `OFF`，在已关闭组的功率栏居中显示。其他菜单、触摸和拨轮逻辑不变。本次通过独立重建和[静态核验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json)，未追加模拟或实机验证。截图与回放记录沿用早期版本。
+**V100 Multi UI R5 预发布** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-multi-ui-r5-20261215) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100-R5.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/SHA256SUMS.txt)
+
+V100 五卡口更新 Multi 主控、机顶和从属功率显示。分母与 OFF 独立居中，微调值显示在右侧。底栏 AUTO 加粗，字高增至 30 像素。联调保留上下边距，使用 36 像素中文字体。
+
+本次仅发布 V100S、C、F、N、O。五份固件已通过静态校验，独立重建结果逐字节一致。R5 未追加模拟或实机测试。预览为静态绘图，实际闪光输出、无线联动及机身兼容性仍需实机验证。
 
 **2026 年 12 月 15 日预发布 · 保留滑动 Test1**　S、C、F、O 口在主控滑回菜单时，等页面切换完成再恢复选灯或预设，避免新旧页面同时占用绘图内存。N 口未复现同一死循环，沿用原来的返回流程。五个卡口都处理了按住屏幕切页后，松手误点新页面的问题。
 
@@ -10,15 +14,15 @@
 
 | 灯体与卡口 | 直接下载 BIN | 分卡口包 |
 | --- | --- | --- |
-| [V100S · 索尼](../screens/V100S/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100S-V1.06-Native-OFF-20261215.zip) |
-| [V100C · 佳能](../screens/V100C/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100C-V1.11-Native-OFF-20261215.zip) |
-| [V100F · 富士](../screens/V100F/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100F-V1.03-Native-OFF-20261215.zip) |
-| [V100N · 尼康](../screens/V100N/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100N-V1.05-Native-OFF-20261215.zip) |
-| [V100O · OM SYSTEM／松下](../screens/V100O/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100O-V1.04-Native-OFF-20261215.zip) |
+| [V100S · 索尼](../screens/V100S/) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100S_V1.06.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100S-V1.06-Multi-UI-R5.zip) |
+| [V100C · 佳能](../screens/V100C/) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100C_V1.11.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100C-V1.11-Multi-UI-R5.zip) |
+| [V100F · 富士](../screens/V100F/) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100F_V1.03.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100F-V1.03-Multi-UI-R5.zip) |
+| [V100N · 尼康](../screens/V100N/) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100N_V1.05.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100N-V1.05-Multi-UI-R5.zip) |
+| [V100O · OM SYSTEM／松下](../screens/V100O/) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100O_V1.04.bin) | [含说明的 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100O-V1.04-Multi-UI-R5.zip) |
 
-[五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/V100-Native-OFF-5mounts-20261215.zip) · [历史版 RC9 休眠计时修正测试版 1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [五口源码](source/multi-layout02/)
+[五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100-R5.zip) · [历史版 RC9 休眠计时修正测试版 1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [五口源码](../sony-zh/master-ui/)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Preview.html) · [五口滑动验证](../sony-zh/diagnostics/V100-MOUNT-SWIPE.md) · [索尼详细记录](../sony-zh/diagnostics/V100S-SWIPE.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-multi-ui-r5-20261215) · [界面图集](../screens/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Preview.html) · [五口滑动验证](../sony-zh/diagnostics/V100-MOUNT-SWIPE.md) · [索尼详细记录](../sony-zh/diagnostics/V100S-SWIPE.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
 
 > 此前滑动修复版的模拟中，S、F、O 在常规条件下复现卡死，C 在额外占用 1,152 字节内存后复现。修复版完成对应的加压回放。两次手势仅隔 15 毫秒时仍可能漏掉抬手，松手后再滑一次可恢复。尚未实测机身、从灯和射频。
 
@@ -26,34 +30,22 @@
 
 ## 在主控频闪页调节
 
-| 三行列表 · B 组已选中 | 联调 · A、B 同时调功率 |
-| --- | --- |
-| ![三行列表 · B 组已选中](../screens/V100S/rows.png) | ![联调 · A、B 同时调功率](../screens/V100S/adjust.png) |
+主控点当前组号切换 OFF，横滑功率区进行相对调节。点左下角进入 Gr 共用焦距页。机顶和从属 Multi 支持 0.1 EV 微调。
 
-- **单组**　白框表示当前组。点其他组号选中，再点已选组号开关该组。点功率后横滑或转动拨轮。点次数或频率进入双列，短按 SET 退出。点左下角调焦距。顶栏可切换 1/3 和 1/10 档。
-- **选组页**　点顶栏或聚合菜单中的「联调」。先点组号，橙框表示已选。只勾选 A 就能单调 A，勾选 A、B 可一起调。刚进入时没有勾选，默认用「全部」调所有已开启的组。灰色组不参与。
-- **调值页**　点底部「功率」或上滑进入调值页。点读数左侧的项目名，选择功率、次数、频率或焦距。点加减、横滑读数或转动拨轮，各组按原值相对变化。焦距按档变化，本机 M 不参与。改变功率或频率可能按灯体上限降低次数。
-- **确认改动**　第二行「全部」与「选组」分开记录。调节时实时发送，数字表示当前范围的相对变化。点「应用」确认当前范围内四个项目的改动，偏移归零。两个范围的改动都要保留时，分别应用一次。
-- **撤回改动**　「复位」或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。在调值页短按 SET 或点左上角「返回」退出。
-- **拨轮与触控**　五个卡口保持 Layout02 原有拨轮步进，未增加速度检测。调值时也可横滑读数或点屏幕加减键。
+联调时，先勾选组别再点底部「功率」。顶部 ALL 调整所有开启组，「选组」仅调整勾选组。点三角返回选组，点中央数值选择功率、次数、频率或焦距。横滑读数或点加减号调节。「应用」确认当前范围，左侧复位图标撤销两个范围尚未应用的改动。
+
+以下为 S 口字库静态样张，省略系统状态图标。
+
+| 主控 | 联调 |
+| --- | --- |
+| ![主控](../screens/V100-Multi-R5/V100-Master.png) | ![联调](../screens/V100-Multi-R5/V100-Link.png) |
+
+| 选组 | 参数 |
+| --- | --- |
+| ![选组](../screens/V100-Multi-R5/V100-Pick.png) | ![参数](../screens/V100-Multi-R5/V100-Param.png) |
+
 - **次数上限**　频率或功率变化时，次数可能按原厂限制自动下调。低于 1/128 的功率沿用 1/128 行限制。
 - **保留范围**　频闪参数可跨菜单和 Gr 往返保留到关机。频闪下「预设」「群拍」置灰，未新增频闪掉电保存。Gr 仍可用原有预设和群拍。
-
-| 聚合菜单 · 联调可用 | 次数与频率双列 |
-| --- | --- |
-| ![聚合菜单 · 联调可用](../screens/V100S/menu.png) | ![次数与频率双列](../screens/V100S/detail.png) |
-
-| 勾选 A、B | 点项目名切换四项 |
-| --- | --- |
-| ![勾选 A、B](../screens/V100S/picked.png) | ![点项目名切换四项](../screens/V100S/parameters.png) |
-
-| 全部 · 所有已开启组 | 应用后 · 当前范围偏移归零 |
-| --- | --- |
-| ![全部 · 所有已开启组](../screens/V100S/scopeAll.png) | ![应用后 · 当前范围偏移归零](../screens/V100S/applied.png) |
-
-例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。
-
-主控可发送 200 mm。实际焦距取决于从灯的无线变焦支持范围和锁定设置。此前回放的 iT32、iT32R 和 V100 接收固件将 24 mm 映射为 28 mm，将 135、200 mm 映射为 105 mm。其他机型需单独确认。
 
 ## Gr 主控操作
 

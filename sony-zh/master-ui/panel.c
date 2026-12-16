@@ -1,0 +1,1113 @@
+#include <stdint.h>
+#include <stddef.h>
+#include "cfg.h"
+#include "vfont.h"
+#define U(a) (*(volatile uint8_t *)(uintptr_t)(a))
+#define WORD(a) (*(volatile uint32_t *)(uintptr_t)(a))
+#define LEGACY 0x1000fe38u
+#define S ((Panel *)0x1000fbc0u)
+#define SCRATCH ((uint8_t *)0x1000fc70u)
+#define LINK 3
+#define PAIR 1
+
+typedef struct {
+    uint8_t p, n, h, z;
+} Pulse;
+typedef struct {
+    Pulse row[16];
+    uint16_t selected, live, dirty, channel;
+    uint8_t sel, top, field, page, third, started, active, lock, offset, drag, key, head, down,
+        mode, rev, owner;
+    int16_t x, y;
+    unsigned tick;
+    uint16_t *lcd;
+    union {
+        uint8_t flags;
+        struct {
+            uint8_t menu : 1, clip : 1, zoom_owned : 1;
+        };
+    };
+} Panel;
+_Static_assert(offsetof(Panel, down) == 84 && offsetof(Panel, flags) == 100 &&
+                   sizeof(Panel) <= 0xb0 && 0xfc70 + 420 <= 0xfe14,
+               "CCM reserve");
+extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(unsigned),
+    invalid(unsigned);
+extern unsigned legacy_gate(void), get_mask(void), set_mask(unsigned), now(void);
+extern const uint8_t *bitmap(void *, unsigned);
+static int clamp(int x, int a, int b) {
+    return x < a ? a : x > b ? b : x;
+}
+static int abs1(int n) {
+    return n < 0 ? -n : n;
+}
+static int multi(void) {
+    return U(ROLE) == 3 && (U(CTRL) & 3) == 2;
+}
+static unsigned ident(void) {
+    return U(ROLE + 1) | (U(ROLE + 3) << 8);
+}
+extern unsigned child(unsigned, int);
+static int grid(void) {
+    if (!multi() || U(SCREEN + 7) != 5 || U(SCREEN + 2) || !WORD(SCREEN + 0x8c))
+        return 0;
+    unsigned tile = child(WORD(SCREEN + 0x8c), 11);
+    return tile && WORD(tile + 20) == (169u | 128u << 16) && WORD(tile + 24) == (310u | 231u << 16);
+}
+static int visible(void) {
+    if (!multi() || U(SCREEN + 7) != 1 || U(SCREEN + 2) || !WORD(SCREEN + 0x68))
+        return 0;
+    // The drawer's notification byte can stay latched after an upward swipe.
+    unsigned obj = child(WORD(SCREEN + 0x68), -1), attr = obj ? WORD(obj + 8) : 0;
+    return attr && *(volatile int16_t *)(attr + 18) == -360;
+}
+static const uint8_t focal[] = {0, 24, 28, 35, 50, 70, 80, 105, 135, 200};
+static unsigned max_count(unsigned p, unsigned hz) {
+    static const uint8_t limits[] = {1, 2, 3, 4, 5, 7, 9, 10, 11, 14, 19, 59, 100};
+    unsigned i = 0;
+    while (i < 12 && hz > limits[i])
+        i++;
+    return U(LIMIT + 13 * (clamp(p / 10, 2, 7) - 2) + i);
+}
+static void back(void);
+#define LINK_ROWS 16
+#define E ((LinkEdits *)((uint8_t *)S + offsetof(Panel, flags) + 1))
+#define EDIT_FIELD S->field
+#define MEMBERS S->selected
+#define ELIGIBLE S->live
+#define ZOOM_MASK 65535u
+#define HAS_ZOOM(i) 1
+#define THIRDS S->third
+#define CAP 100
+#define BOUND clamp
+#define LIMIT_N max_count
+static char *num(char *, unsigned);
+#define decimal num
+static void write_row(int i, int p, int n, int h, int z) {
+    Pulse *r = S->row + i;
+    if (r->p == p && r->n == n && r->h == h && r->z == z)
+        return;
+    *r = (Pulse){p, n, h, z};
+    S->dirty |= 1u << i;
+    S->rev++;
+}
+#define store_row(i, a) write_row(i, (a).power, (a).count, (a).hz, (a).zoom)
+#define read_row(i) ((LinkRow){S->row[i].p, S->row[i].n, S->row[i].h, S->row[i].z})
+#include "../edit.h"
+_Static_assert(offsetof(Panel, flags) + 1 + sizeof(LinkEdits) <= 0xb0, "link snapshot");
+static void open_link(void) {
+    zero_edits();
+    S->page = LINK;
+    S->field = 1;
+    S->selected = 0;
+    for (int i = 0; i < 16; i++)
+        E->base[i] = read_row(i);
+}
+enum { LINK_MARGIN = 16, LINK_HEIGHT = 78, LINK_HIT = LINK_MARGIN + LINK_HEIGHT + 6 };
+static void link_input(int x, int y) {
+    if (E->pane == PICK) {
+        if (y >= 251) {
+            if (x < 306)
+                E->pane = VALUE;
+            else
+                select_members(0);
+        } else {
+            int k = clamp((y - 18) / 77, 0, 2) * 6 + clamp((x - 8) / 77, 0, 5);
+            if (k == 17)
+                back();
+            else if (k)
+                select_members(S->selected ^ (1u << (k - 1)));
+        }
+    } else if (E->pane == PARAM) {
+        S->field = 1 + (x >= 240) + 2 * (y >= 180);
+        E->pane = VALUE;
+    } else if (y < LINK_HIT) {
+        if (x >= 394)
+            E->pane = PICK;
+        else
+            E->scope = x >= 240;
+    } else if (y >= 360 - LINK_HIT)
+        offset_edit(x < 240 ? -1 : 1);
+    else if (x < 139)
+        undo_edits();
+    else if (x >= 340)
+        commit_scope();
+    else
+        E->pane = PARAM;
+}
+unsigned local_step(unsigned dimmer, unsigned raw) {
+    if (raw == 255)
+        return dimmer ? 255 : 100;
+    return clamp((int)raw + (dimmer ? 1 : -1), 20, 100);
+}
+void zero_pulses(void) {
+    U(0x1000fe14u) = 0;
+    for (unsigned i = 0; i < sizeof(Panel); i++)
+        U(0x1000fbc0 + i) = 0;
+}
+static void init(void) {
+    if (S->started)
+        return;
+    S->live = get_mask();
+    S->third = 1;
+    unsigned p = clamp(U(POWER), 20, 100), h = clamp(U(HZ), 1, 100),
+             n = clamp(U(COUNT), 1, max_count(p, h));
+    for (int i = 0; i < 16; i++) {
+        Pulse *r = S->row + i;
+        r->p = p;
+        r->n = n;
+        r->h = h;
+        r->z = 0;
+    }
+    S->started = 1;
+}
+static void arm(void) {
+    S->dirty = 65535;
+    S->mode = 1;
+    S->channel = ident();
+    S->active = 1;
+}
+static void abandon(void) {
+    back();
+    S->page = S->field = S->down = S->key = S->active = S->menu = 0;
+}
+/* Suppress OEM shared power/count/rate and group zoom only during sender Multi.
+   Our native adapter enters the original A9 writer at the busy test. */
+void filter_old(int slot, unsigned cmd, unsigned val) {
+    if (multi() && (cmd == 0xb1 || cmd == 0xb2 || (cmd >= 0xbd && cmd <= 0xbf)))
+        return;
+    tx_native(slot, cmd, val);
+}
+static int eligible(void) {
+    return multi() && ident() == S->channel && !(U(0x20000035) & 128);
+}
+static void drain(int budget) {
+    if (S->lock)
+        return;
+    init();
+    if (!S->active || S->channel != ident() || U(LEGACY + 6) != 1)
+        arm();
+    int head = clamp(U(HEAD) & 15, 1, 9);
+    if (S->head != head) {
+        S->head = head;
+        for (int i = 0; i < 16; i++)
+            if (!S->row[i].z)
+                S->dirty |= S->live & 1u << i;
+    }
+    S->lock = 1;
+    if (S->mode && eligible()) {
+        tx_native(80, 0xb1, 2);
+        delay(500);
+        if (eligible() && U(LEGACY + 6) == 1 && (U(LEGACY + 7) & 1))
+            S->mode = 0;
+    }
+    while (budget-- > 0 && !S->mode && S->dirty && eligible()) {
+        int i = __builtin_ctz(S->dirty), bit = 1 << i, slot = ((i + 10) & 15) - 10 + SHIFT;
+        Pulse q = S->row[i];
+        int live = S->live & bit;
+        unsigned rev = S->rev;
+        unsigned char val[] = {live ? q.p : 255, q.n, q.h, focal[q.z ? q.z : head]};
+        for (int j = 0; j < (live ? 4 : 1); j++) {
+            if (!eligible())
+                goto done;
+            tx_native(slot, j == 3 ? 0xb2 : 0xbd + j, val[j]);
+            delay(500);
+        }
+        if (eligible() && S->rev == rev && U(LEGACY + 10 + ((i + 10) & 15)) == val[0])
+            S->dirty &= ~bit;
+        else
+            break;
+    }
+done:
+    S->lock = 0;
+}
+void service(unsigned full) {
+    if (!multi()) {
+        abandon();
+        legacy_poll(full);
+        return;
+    }
+    if (full)
+        arm();
+    drain(full ? 16 : 1);
+}
+unsigned gate(void) {
+    if (!multi()) {
+        abandon();
+        return legacy_gate();
+    }
+    unsigned id = ident();
+    drain(16);
+    return eligible() && id == ident() && !S->lock && !S->mode && !S->dirty;
+}
+static void choose(int i) {
+    S->offset = 0;
+    S->sel = i & 15;
+    S->top = clamp(S->top, clamp((int)S->sel - 2, 0, 13), clamp(S->sel, 0, 13));
+}
+static void toggle(void) {
+    S->dirty |= 1u << S->sel;
+    S->live ^= 1u << S->sel;
+    set_mask(S->live);
+    S->rev++;
+}
+static void change(int d) {
+    if (S->page == LINK) {
+        offset_edit(d);
+        return;
+    }
+    if (!S->field) {
+        choose(S->sel + d);
+        return;
+    }
+    unsigned mask = S->live & (1u << S->sel);
+    for (int i = 0; i < 16; i++)
+        if (mask >> i & 1) {
+            Pulse *r = S->row + i;
+            if (S->field == 1) {
+                if (S->third) {
+                    int k = clamp((r->p * 3 + 5) / 10 - d, 6, 30);
+                    r->p = (k * 10 + 1) / 3;
+                } else
+                    r->p = clamp(r->p - d, 20, 100);
+            } else if (S->field == 2)
+                r->n = clamp(r->n + d, 1, 100);
+            else if (S->field == 3)
+                r->h = clamp(r->h + d, 1, 100);
+            else
+                r->z = clamp(r->z + d, 0, 9);
+            r->n = clamp(r->n, 1, max_count(r->p, r->h));
+            S->dirty |= 1u << i;
+        }
+    S->rev++;
+}
+static void back(void) {
+    if (S->page == LINK)
+        undo_edits();
+    S->page = S->field = 0;
+}
+static void confirm(void) {
+    if (S->page == LINK && E->pane != VALUE)
+        E->pane = VALUE;
+    else if (S->page || S->field)
+        back();
+    else
+        toggle();
+}
+static void long_key(void) {
+    if (S->page == PAIR)
+        S->field = 5 - S->field;
+    else if (S->page == LINK)
+        S->field = S->field % 4 + 1;
+    else if (!S->page && (S->live >> S->sel & 1)) {
+        if (S->field == 1) {
+            S->page = PAIR;
+            S->field = 2;
+        } else
+            S->field = 1;
+    }
+}
+/* Keep the native Gr zoom widget tree and its event dispatch. Never claim a
+ * release from another screen, or enter a list during a transition. */
+extern void switch_zoom(unsigned, unsigned);
+extern int gr_set(unsigned, unsigned), gr_get(unsigned);
+static int in_zoom(void) {
+    unsigned root = WORD(SCREEN + 0x68);
+    return U(SCREEN + 7) == 1 && root && (WORD(root + 16) & 0xfe000000u) == 0x5a000000u;
+}
+int zoom_read(unsigned group) {
+    if (!multi() || !S->started || group >= 16)
+        return gr_get(group);
+    return S->row[group].z;
+}
+int zoom_write(unsigned group, unsigned z) {
+    if (!multi())
+        return gr_set(group, z);
+    if (group >= 16 || (z > 9 && z != 255))
+        return -1;
+    init();
+    if (z == 255)
+        z = 0;
+    if (S->row[group].z == z)
+        return 0;
+    S->row[group].z = z;
+    S->dirty |= 1u << group;
+    S->rev++;
+    return 1;
+}
+/* The OEM Gr list and the Multi controls share a parent. Only switch the
+ * two content panes. The bottom controls are still provided by the master. */
+static int show_zoom(unsigned root, unsigned list, int enable) {
+    unsigned body = child(root, 15);
+    if (!body || child(root, 13) != list || WORD(body + 20) != (32u << 16) ||
+        WORD(body + 24) != (479u | 303u << 16))
+        return 0;
+    U(list + 28) = (U(list + 28) & 254) | !enable;
+    U(body + 28) = (U(body + 28) & 254) | enable;
+    return 1;
+}
+static void enter_zoom(void) {
+    unsigned root = WORD(SCREEN + 0x68), list = WORD(GR_LIST);
+    if (!visible() || !root || WORD(root + 16) || !list || WORD(list + 4) != root)
+        return;
+    unsigned spec = WORD(list + 8), events = spec ? WORD(spec + 12) : 0;
+    if (!events || WORD(events) != GR_PAINT || !show_zoom(root, list, 1))
+        return;
+    S->field = S->page = S->key = 0;
+    S->zoom_owned = 1;
+    switch_zoom(root, 1);
+    invalid(root);
+}
+static int hit_row(int y) {
+    return clamp(S->top + (y - 42 + S->offset) / 86, 0, 15);
+}
+static void tap(int x, int y) {
+    if (S->page == LINK) {
+        link_input(x, y);
+        return;
+    }
+    if (S->page == PAIR && y >= 302) {
+        back();
+        return;
+    }
+    if (y < 42) {
+        if (!S->page && x >= 267 && x < 392)
+            open_link();
+        else if (!S->page && x >= 58 && x < 178)
+            S->third ^= 1;
+        return;
+    }
+    if (y >= 302) {
+        if (x < 160)
+            enter_zoom();
+        else if (x < 266 || x >= 374)
+            change(x < 266 ? -1 : 1);
+        else
+            confirm();
+        return;
+    }
+    if (S->page == PAIR) {
+        S->field = 2 + (x >= 240);
+        if (y < 129 || y >= 215)
+            change(y < 129 ? -1 : 1);
+        return;
+    }
+    int i = hit_row(y);
+    if (x < 48 && i == S->sel && !S->field)
+        toggle();
+    S->sel = i;
+    S->field = 0;
+    if (x >= 48 && (S->live >> i & 1)) {
+        if (x < 372)
+            S->field = 1;
+        else {
+            S->page = PAIR;
+            S->field = 2 + (x >= 426);
+        }
+    }
+}
+/* The touch timer is independent of LCD refresh. Accumulate relative travel
+ * below one detent, drop the remainder at reversal, and never accelerate SET. */
+static void slide_power(int x) {
+    int dx = x - S->x;
+    if (!dx)
+        return;
+    unsigned t = now(), dt = (uint16_t)(t - S->tick);
+    int rem = (int16_t)(S->tick >> 16);
+    if ((dx < 0) != (rem < 0))
+        rem = 0;
+    int span = S->third ? 18 : 14, dist = abs1(dx);
+    int gain = dt && dt <= 100 && dist * 2 >= (int)dt ? (dist >= (int)dt ? 5 : 3) : 1;
+    int v = dx * gain + rem;
+    S->tick = (uint16_t)t | ((unsigned)(v % span) << 16);
+    S->x = x;
+    if (v / span)
+        change(v / span);
+}
+static void touch(int x, int y, int down) {
+    if (!S->down) {
+        if (!down)
+            return;
+        S->down = 1;
+        S->drag = 0;
+        S->x = x;
+        S->y = y;
+        S->tick = (uint16_t)now();
+        return;
+    }
+    int dx = x - S->x, dy = S->y - y;
+    if (!S->drag && S->y >= 42 && S->y < 302) {
+        if (S->page == LINK) {
+            if (E->pane == VALUE && S->y >= LINK_HIT && S->y < 360 - LINK_HIT && S->x >= 139 &&
+                S->x < 340 && abs1(dx) >= 18 && abs1(dx) > abs1(dy))
+                S->drag = 2;
+            else if (abs1(dy) > 32 || abs1(dx) > 32)
+                S->drag = 4;
+        } else if (S->page == PAIR) {
+            if (abs1(dy) >= 18) {
+                S->drag = 3;
+                S->field = 2 + (S->x >= 240);
+            }
+        } else if (abs1(dy) >= 8 && abs1(dy) > abs1(dx)) {
+            S->drag = 1;
+            S->field = 0;
+        } else if (S->x >= 398 && dx <= -12 && -dx > abs1(dy))
+            S->drag = 5;
+        else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 8 && abs1(dx) >= abs1(dy)) {
+            S->sel = hit_row(S->y);
+            S->field = 1;
+            S->drag = 2;
+        }
+    }
+    if (S->drag == 1) {
+        int scroll = clamp(S->top * 86 + S->offset + dy, 0, 13 * 86);
+        S->top = scroll / 86;
+        S->offset = scroll % 86;
+        S->y = y;
+        S->sel = clamp(S->sel, S->top + (S->offset >= 43), S->top + 2 + (S->offset >= 43));
+    } else if (S->drag == 2 && !S->page)
+        slide_power(x);
+    else if (S->drag == 2 || S->drag == 3) {
+        int v = S->drag == 2 ? dx / 18 : dy / 18;
+        if (v) {
+            change(v);
+            S->x = x;
+            S->y = y;
+        }
+    }
+    if (!down) {
+        if (S->drag == 5 && dx <= -46 && -dx > abs1(dy))
+            enter_zoom();
+        if (S->page == LINK && S->drag != 2) {
+            if (abs1(dy) > 48 && abs1(dy) > abs1(dx)) {
+                if (E->pane == PICK && dy > 0)
+                    E->pane = VALUE;
+                else if (E->pane == VALUE && dy < 0)
+                    E->pane = PICK;
+            } else if (abs1(dx) > 48 && abs1(dx) > 2 * abs1(dy)) {
+                if (S->x >= 448 && dx < 0 && E->pane == PICK)
+                    E->pane = VALUE;
+                if (S->x < 32 && dx > 0) {
+                    if (E->pane == PICK)
+                        back();
+                    else
+                        E->pane = PICK;
+                }
+            }
+        }
+        if (!S->drag && abs1(dx) < 18 && abs1(dy) < 20)
+            tap(S->x, S->y);
+        S->down = 0;
+    }
+}
+typedef struct {
+    int16_t x, y;
+    uint32_t key, button;
+    int16_t diff;
+    uint8_t down, more;
+} Data;
+extern unsigned old_read(unsigned, Data *);
+unsigned read_input(unsigned device, Data *d) {
+    unsigned result = old_read(device, d);
+    if (multi() && in_zoom()) {
+        S->down = S->key = 0;
+        if (device == WORD(GROUP - 12)) {
+            int pressed = d->down;
+            if (!S->owner && d->down) {
+                S->owner = d->y >= 302 ? 4 : d->x < 32 ? 3 : 2;
+                S->x = d->x;
+                S->y = d->y;
+            }
+            if (S->owner >= 3) {
+                int dx = d->x - S->x, dy = abs1(d->y - S->y);
+                if (!d->down &&
+                    (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 48 && dx > 2 * dy))) {
+                    unsigned root = WORD(SCREEN + 0x68);
+                    switch_zoom(root, 0);
+                    show_zoom(root, WORD(GR_LIST), 0);
+                    S->zoom_owned = 0;
+                    invalid(root);
+                }
+                d->down = 0;
+            }
+            if (!pressed)
+                S->owner = 0;
+        }
+        return result;
+    }
+    if (S->zoom_owned) {
+        if (visible() && WORD(GR_LIST))
+            show_zoom(WORD(SCREEN + 0x68), WORD(GR_LIST), 0);
+        S->zoom_owned = S->owner = 0;
+    }
+    int g = grid();
+    if (!g && S->menu) {
+        S->menu = 0;
+        back();
+        S->down = S->key = S->owner = 0;
+    }
+    if (g && !S->menu) {
+        if (device == WORD(GROUP - 12)) {
+            if (!S->owner && d->down) {
+                S->x = d->x;
+                S->y = d->y;
+                S->owner = d->x >= 169 && d->x <= 310 && d->y >= 128 && d->y <= 231 ? 3 : 2;
+            }
+            if (S->owner >= 3) {
+                if (abs1(d->x - S->x) > 15 || abs1(d->y - S->y) > 15)
+                    S->owner = 4;
+                if (!d->down) {
+                    if (S->owner == 3) {
+                        init();
+                        S->down = S->key = 0;
+                        S->menu = 1;
+                        open_link();
+                        invalid(WORD(SCREEN + 0x8c));
+                    }
+                    S->owner = 0;
+                }
+                d->down = 0;
+            } else if (!d->down)
+                S->owner = 0;
+        }
+        return result;
+    }
+    if (!g && !visible()) {
+        S->owner = S->down = S->key = 0;
+        if (!multi())
+            abandon();
+        else if (U(SCREEN + 7) != 1)
+            back();
+        return result;
+    }
+    init();
+    int dirty = 0;
+    if (device == WORD(GROUP - 8)) {
+        dirty = d->diff || d->down != !!S->key;
+        if (d->diff)
+            change(clamp(d->diff, -100, 100));
+        if (d->down) {
+            if (!S->key) {
+                S->key = 1;
+                S->tick = now();
+            } else if (S->key == 1 && now() - S->tick >= 500) {
+                long_key();
+                S->key = 2;
+                dirty = 1;
+            }
+        } else {
+            if (S->key == 1) {
+                if (now() - S->tick >= 500)
+                    long_key();
+                else
+                    confirm();
+            }
+            S->key = 0;
+        }
+        d->diff = d->down = 0;
+    } else if (device == WORD(GROUP - 12)) {
+        if (!S->owner && d->down)
+            S->owner = !g && !S->page && (d->x < 13 || d->y < 10) ? 2 : 1;
+        if (S->owner == 1) {
+            int x = clamp(d->x, 0, 479), y = clamp(d->y, 0, 359);
+            dirty = !d->down || !S->down || S->x != x || S->y != y;
+            touch(x, y, d->down);
+            d->down = 0;
+            if (!S->down)
+                S->owner = 0;
+        } else if (!d->down)
+            S->owner = 0;
+    }
+    if (g && S->page != LINK) {
+        S->menu = S->owner = S->key = S->down = 0;
+        dirty = 1;
+    }
+    if (dirty)
+        invalid(WORD(SCREEN + (g ? 0x8c : 0x68)));
+    return result;
+}
+/* The original 32 px face still uses its own Unicode lookup and metrics. */
+static const uint8_t *unpack(const uint8_t *p) {
+    if (!p)
+        return 0;
+    uint8_t *d = SCRATCH;
+    while (*p) {
+        unsigned k = *p++, n = k < 128 ? k : k - 125;
+        if (n > 420 - (d - SCRATCH))
+            return 0;
+        if (k < 128)
+            while (n--)
+                *d++ = *p++;
+        else {
+            int gap = *p++;
+            if (!gap || gap > d - SCRATCH)
+                return 0;
+            while (n--) {
+                *d = *(d - gap);
+                d++;
+            }
+        }
+    }
+    return SCRATCH;
+}
+const uint8_t *decode(void *face, unsigned cp) {
+    return unpack(bitmap(face, cp));
+}
+#define WHITE 0xffff
+#define GREY 0xce59
+#define DIM 0x7bef
+#define ORANGE 0xfd00
+#define FILL 0x2945
+#define TILE 0x528a
+static void rect(int x, int y, int w, int h, unsigned c) {
+    if (S->clip) {
+        int end = clamp(y + h, 42, 302);
+        y = clamp(y, 42, 302);
+        h = end - y;
+    }
+    if (x < 0 || y < 0 || x + w > 480 || y + h > 360 || w <= 0 || h <= 0)
+        return;
+    uint16_t *d = S->lcd + 480 * y + x;
+    unsigned value = c | (c << 16);
+    for (; h; h--, d += 480) {
+        int i = 0;
+        if (x & 1)
+            d[i++] = c;
+        for (; i + 8 <= w; i += 8) {
+            uint32_t *t = (void *)(d + i);
+            t[0] = t[1] = t[2] = t[3] = value;
+        }
+        for (; i < w; i++)
+            d[i] = c;
+    }
+}
+static void edge(int x, int y, int w, int h, unsigned c) {
+    rect(x, y, w, 2, c);
+    rect(x, y + h - 2, w, 2, c);
+    rect(x, y, 2, h, c);
+    rect(x + w - 2, y, 2, h, c);
+}
+static void caption(int x, int y, int index, int w, int h, int col) {
+    x -= w / 2;
+    y -= h / 2;
+    if (x < 0 || x + w > 480 || y < 0 || y + h > 360)
+        return;
+    for (int half = 0; half < 2; half++) {
+        const uint8_t *p = unpack(sc_data + sc_idx[index * 2 - 26 + half]);
+        if (!p)
+            return;
+        for (int j = 0; j < h / 2; j++)
+            for (int i = 0; i < w; i++) {
+                int a = j * w + i, v = (p[a / 4] >> (6 - 2 * (a % 4))) & 3;
+                if (!v)
+                    continue;
+                uint16_t *d = S->lcd + (y + half * h / 2 + j) * 480 + x + i;
+                int k = v == 3 ? 16 : 5 * v;
+                *d = ((((col & 0xf81f) * k + (*d & 0xf81f) * (16 - k)) >> 4) & 0xf81f) |
+                     ((((col & 2016) * k + (*d & 2016) * (16 - k)) >> 4) & 2016);
+            }
+    }
+}
+static void cn(int x, int y, int start, int len, int scale, int c) {
+    int w = scale == 2 ? 36 : 30;
+    x -= w * len / 2;
+    y -= w / 2;
+    if (x < 0 || y < 0 || x + w * len > 480 || y + w > 360)
+        return;
+    for (int k = 0; k < len; k++, x += w) {
+        const uint8_t *p = unpack(sc_data + sc_idx[start + k]);
+        uint16_t *d = S->lcd + 480 * y + x;
+        for (int j = 0, a = 0; j < w; j++, d += 480)
+            for (int i = 0; i < w; i++, a++) {
+                unsigned v = (p[a / 4] >> (6 - 2 * (a & 3))) & 3;
+                if (v == 3)
+                    d[i] = c;
+                else if (v) {
+                    v *= 5;
+                    unsigned b = d[i],
+                             r = (((b & 0xf81f) * (16 - v) + (c & 0xf81f) * v) >> 4) & 0xf81f;
+                    d[i] = r | ((((b & 2016) * (16 - v) + (c & 2016) * v) >> 4) & 2016);
+                }
+            }
+    }
+}
+typedef struct {
+    unsigned v;
+    uint8_t w, h;
+    int8_t x, y;
+} Glyph;
+static int glyph(int x, int y, char ch, int sz, int c) {
+    int i = sz == 6                             ? (ch == '1' ? 7 : 5)
+            : (sz == 2 || sz == 3) && ch == 'O' ? 15
+            : (sz == 2 || sz == 3) && ch == 'F' ? 13
+            : ch >= 'a'                         ? ch - 'a' + 44
+            : ch >= 'A'                         ? ch - 'A' + 18
+            : ch >= '0'                         ? ch - '0' + (sz == 2 || sz == 3 || sz == 4 ? 3 : 7)
+            : ch == '/'                         ? 6
+            : ch == '.'                         ? 5
+            : ch == '-'                         ? 4
+            : ch == '+'                         ? 3
+                                                : 1;
+    // 4: 56px denominator. 6: the native numerator and slash.
+    int scale = sz == 4 ? 56 : sz == 2 && (ch == 'O' || ch == 'F') ? 65 : 60;
+    if (sz == 4)
+        sz = 3;
+    const Glyph *g = (const Glyph *)(sz == 6   ? FRACTION
+                                     : sz == 3 ? BIG
+                                     : sz == 2 ? LARGE
+                                     : sz      ? MED
+                                               : SMALL) +
+                     i;
+    const uint8_t *p = (const uint8_t *)(sz == 6   ? FRBITS
+                                         : sz == 3 ? BIGBITS
+                                         : sz == 2 ? LGBITS
+                                         : sz      ? MEBITS
+                                                   : SMBITS) +
+                       (g->v & 1048575);
+    int advance = (((g->v >> 20) + 8) >> 4) * scale;
+    int aw = (advance + 30) / 60;
+    if (c >= 0) {
+        int w = (g->w * scale + 30) / 60, h = (g->h * scale + 30) / 60;
+        x += (g->x * scale + 30) / 60;
+        y += ((sz == 6   ? 14
+               : sz == 3 ? 25
+               : sz == 2 ? 18
+               : sz      ? 10
+                         : 9) -
+              g->h - g->y) *
+             scale / 60;
+        if (x >= 0 && x + w <= 480) {
+            int lo = S->clip ? 42 : 0, hi = S->clip ? 302 : 360;
+            int start = clamp(lo - y, 0, h), end = clamp(hi - y, 0, h);
+            if (start >= end)
+                return aw;
+            if (!sz) {
+                p = unpack(p);
+                if (!p)
+                    return 0;
+            }
+            uint16_t *d = S->lcd + (y + start) * 480 + x;
+            for (int j = start; j < end; j++, d += 480) {
+                unsigned row = (scale == 60 ? j : (j * g->h + g->h / 2) / h) * g->w;
+                for (int k = 0; k < w; k++) {
+                    unsigned a = row + (scale == 60 ? k : (k * g->w + g->w / 2) / w);
+                    int v = (a & 1) ? p[a / 2] & 15 : p[a / 2] >> 4;
+                    if (v == 15)
+                        d[k] = c;
+                    else if (v) {
+                        unsigned bg = d[k], rb = ((c & 0xf81f) * v + (bg & 0xf81f) * (16 - v)) >> 4;
+                        d[k] = (rb & 0xf81f) |
+                               ((((c & 2016) * v + (bg & 2016) * (16 - v)) >> 4) & 2016);
+                    }
+                }
+            }
+        }
+    }
+    return aw;
+}
+static int text(int x, int y, const char *t, int sz, int c) {
+    int start = x;
+    while (*t)
+        x += glyph(x, y, *t++, sz, c);
+    return x - start;
+}
+static void center(int x, int y, const char *t, int sz, int c) {
+    text(x - text(0, 0, t, sz, -1) / 2, y, t, sz, c);
+}
+static char *num(char *t, unsigned n) {
+    if (n >= 10)
+        t = num(t, n / 10);
+    *t++ = '0' + n % 10;
+    *t = 0;
+    return t;
+}
+static void number(int x, int y, int n, int s, int c) {
+    char t[6];
+    num(t, n);
+    center(x, y, t, s, c);
+}
+// Anchor the visible body alone. Glyph advances include asymmetric side bearings.
+static void power_body(int cx, int y, int v, int local, int c) {
+    char digits[6], extra[] = "+0.0";
+    int off = v < 0, stop = off ? 0 : (v + 9) / 10;
+    int trim = off ? 0 : stop * 10 - v;
+    const char *body = "OFF";
+    int first = 15, last = 13;
+    if (!off) {
+        char *end = num(digits, 1 << stop);
+        body = digits;
+        first = digits[0] - '0' + 3;
+        last = end[-1] - '0' + 3;
+    }
+    int size = local ? 4 : 2, scale = local ? 56 : off ? 65 : 60;
+    const Glyph *font = (const Glyph *)(local ? BIG : LARGE);
+    int w = text(0, 0, body, size, -1);
+    int start = (font[first].x * scale + 30) / 60;
+    int end = w - glyph(0, 0, off ? 'F' : '0' + last - 3, size, -1) +
+              (font[last].x * scale + 30) / 60 + (font[last].w * scale + 30) / 60;
+    int left = cx - (start + end) / 2;
+    text(left, y + off, body, size, c);
+    if (off)
+        return;
+    int prefix = local ? 6 : 0;
+    text(left - (local ? 5 : 3) - text(0, 0, "1/", prefix, -1), y + (local ? 11 : 8), "1/", prefix,
+         c);
+    if (trim) {
+        extra[3] += trim;
+        text(left + w + 3, y + (local ? 16 : 8), extra, 0, c);
+    }
+}
+static void local_power(int x, int y, int v) {
+    power_body(x, y, v, 1, WHITE);
+}
+static void zoom(int x, int y, int z, int col) {
+    if (!z)
+        caption(x, y, 27, 104, 30, col);
+    else {
+        char t[10];
+        char *p = num(t, focal[z]);
+        *p++ = ' ';
+        *p++ = 'm';
+        *p++ = 'm';
+        *p = 0;
+        center(x, y, t, 0, col);
+    }
+}
+static void badge(int x, int y, int i, int c) {
+    char t[2] = {"ABCDEF0123456789"[i], 0};
+    center(x, y, t, 1, c);
+}
+static void title(void) {
+    rect(58, 0, 329, 41, 0);
+    if (!S->page)
+        center(106, 20, S->third ? "1/3" : "1/10", 0, GREY);
+    center(199, 20, "Multi", 0, WHITE);
+    badge(256, 20, S->sel, GREY);
+    if (!S->page) {
+        rect(288, 3, 88, 34, FILL);
+        cn(332, 20, 2, 2, 1, WHITE);
+    }
+}
+static void return_button(void) {
+    rect(0, 302, 480, 58, 0);
+    rect(2, 305, 476, 53, FILL);
+    cn(240, 332, 4, 2, 1, WHITE);
+}
+static void footer(void) {
+    const int top = 304, h = 56, cy = top + h / 2, zoom_width = 156;
+    rect(0, top, zoom_width, h, FILL);
+    rect(162, top, 318, h, FILL);
+    int z = S->row[S->sel].z;
+    if (z)
+        cn(34, 318, 10, 2, 1, DIM);
+    zoom(zoom_width / 2, z ? 344 : cy, z, S->field == 4 ? ORANGE : GREY);
+    rect(185, cy - 2, 26, 4, WHITE);
+    rect(311, cy - 10, 20, 20, WHITE);
+    rect(430, cy - 2, 26, 4, WHITE);
+    rect(441, cy - 13, 4, 26, WHITE);
+}
+static void pair_value(int y, Pulse r, int sel) {
+    char a[5], b[5];
+    num(a, r.n);
+    num(b, r.h);
+    int size = 1;
+    if (text(0, 0, a, 1, -1) + text(0, 0, b, 1, -1) > 88)
+        size = 0;
+    int w = text(0, 0, a, size, -1), v = text(0, 0, b, size, -1), x = 426 - (w + v + 14) / 2;
+    for (int k = 0; k < 2; k++) {
+        text(x + k, y, a, size, sel && S->field == 2 ? ORANGE : WHITE);
+        text(x + w + 14 + k, y, b, size, sel && S->field == 3 ? ORANGE : WHITE);
+    }
+    rect(x + w + 3, y - 1, 9, 3, GREY);
+    center(426, y + 26, "Hz", 0, GREY);
+}
+static void list(void) {
+    int offset = S->offset;
+    S->clip = 1;
+    for (int j = 0; j < 4 && S->top + j < 16; j++) {
+        int y = 42 + j * 86 - offset, i = S->top + j, on = (S->live >> i) & 1, sel = i == S->sel;
+        Pulse r = S->row[i];
+        rect(0, y, 480, 86, 0);
+        rect(0, y + 2, 46, 78, TILE);
+        rect(46, y + 2, 322, 78, FILL);
+        rect(372, y + 2, 108, 78, FILL);
+        badge(23, y + 37, i, on ? GREY : DIM);
+        rect(16, y + 61, 14, 4, on ? (i % 3 == 0 ? 0xf800 : i % 3 == 1 ? 0x07e0 : 0x555f) : DIM);
+        power_body(46 + 322 / 2, y + 39, on ? (int)r.p : -1, 0, WHITE);
+        if (on) {
+            pair_value(y + 29, r, sel);
+            int hot = sel && S->field == 1;
+            rect(46, y + 72, 322, 8, 0x18c3);
+            rect(46, y + 72, clamp((100 - r.p) * 322 / 80, hot ? 6 : 0, 322), 8,
+                 hot ? ORANGE : 0x528a);
+        }
+        if (sel)
+            edge(0, y, 480, 82, WHITE);
+    }
+    S->clip = 0;
+}
+static void detail(void) {
+    Pulse r = S->row[S->sel];
+    for (int f = 2; f <= 3; f++) {
+        int x = f == 2 ? 120 : 360, v = f == 2 ? r.n : r.h,
+            max = f == 2 ? max_count(r.p, r.h) : 100;
+        rect(x - 118, 130, 236, 82, 0x39c7);
+        if (f == 3) {
+            cn(x - 100, 147, 0, 1, 1, GREY);
+            cn(x - 70, 147, 7, 1, 1, GREY);
+        } else
+            cn(x - 87, 147, 8, 2, 1, GREY);
+        for (int j = -1; j < 2; j++)
+            if (v + j >= 1 && v + j <= max) {
+                int c = j ? DIM : S->field == f ? ORANGE : WHITE, y = 171 + j * 83;
+                number(x - 10, y, v + j, j ? 1 : 2, c);
+                if (f == 3)
+                    center(x + 66, y + 6, "Hz", 0, c);
+            }
+    }
+}
+static void field_name(int x, int y, int f, int c) {
+    cn(x, y, 30 + 2 * f, 2, 2, c);
+}
+static void link_grid(void) {
+    char buf[12];
+    rect(0, 0, 480, 360, 0);
+    if (E->pane == PICK) {
+        for (int j = 0; j < 18; j++) {
+            int x = 12 + j % 6 * 77, y = 23 + j / 6 * 77;
+            rect(x, y, 71, 69, FILL);
+            if (!j) {
+                center(x + 36, y + 34, "M", 1, DIM);
+                continue;
+            }
+            if (j == 17) {
+                cn(x + 36, y + 34, 30, 2, 2, WHITE);
+                continue;
+            }
+            unsigned bit = 1u << (j - 1);
+            int on = S->selected & bit, live = S->live & bit;
+            if (on)
+                edge(x, y, 71, 69, ORANGE);
+            badge(x + 36, y + 34, j - 1, !live ? DIM : on ? ORANGE : WHITE);
+            if (live)
+                rect(x + 54, y + 9, 8, 8, on ? ORANGE : WHITE);
+        }
+        rect(12, 265, 299, 69, FILL);
+        field_name(162, 299, S->field, WHITE);
+        rect(319, 265, 149, 69, FILL);
+        cn(394, 299, 40, 2, 2, S->selected ? WHITE : DIM);
+    } else if (E->pane == PARAM) {
+        for (int i = 0; i < 4; i++) {
+            int x = 12 + i % 2 * 232, y = 12 + i / 2 * 172, on = i + 1 == S->field;
+            rect(x, y, 224, 164, FILL);
+            if (on)
+                edge(x, y, 224, 164, ORANGE);
+            field_name(x + 112, y + 82, i + 1, on ? ORANGE : WHITE);
+        }
+    } else {
+        int s = E->scope, ok = enabled_field();
+        const int top = LINK_MARGIN + LINK_HEIGHT / 2, bottom = 360 - top;
+        for (int j = 0; j < 2; j++) {
+            int x = 12 + j * 232;
+            rect(x, LINK_MARGIN, 224, LINK_HEIGHT, FILL);
+            edge(x, LINK_MARGIN, 224, LINK_HEIGHT, s == j ? ORANGE : TILE);
+            if (j)
+                cn(x + 102, top, 42, 2, 2, s ? ORANGE : GREY);
+            else
+                caption(x + 112, top, 26, 72, 28, s ? GREY : ORANGE);
+            rect(x, 360 - LINK_MARGIN - LINK_HEIGHT, 224, LINK_HEIGHT, FILL);
+            rect(x + 98, bottom - 2, 28, 5, ok ? WHITE : DIM);
+            if (j)
+                rect(x + 110, bottom - 13, 5, 27, ok ? WHITE : DIM);
+        }
+        rect(28, 149, 92, 62, FILL);
+        for (int k = 0; k < 10; k++)
+            rect(415 - k, top - 5 + k, 1 + 2 * k, 1, WHITE);
+        static const uint16_t arrow[16] = {0x0000, 0x0000, 0x07cc, 0x0fec, 0x183c, 0x301c,
+                                           0x600c, 0x60fc, 0x60fc, 0x6000, 0x6000, 0x3018,
+                                           0x1830, 0x0fe0, 0x07c0, 0x0000};
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+                if (arrow[y] >> x & 1)
+                    rect(50 + x * 3, 156 + y * 3, 3, 3, pending(0) || pending(1) ? WHITE : DIM);
+        const char *t = ok ? edit_text(buf) : "--";
+        int w = 0;
+        for (int i = 0; t[i]; i++)
+            w += t[i] >= '0' ? glyph(0, 0, t[i], 3, -1) : t[i] == '.' ? 12 : 31;
+        int x = 240 - w / 2, col = ok ? WHITE : DIM;
+        for (; *t; t++)
+            if (*t >= '0')
+                x += glyph(x, 180, *t, 3, col);
+            else if (*t == '.') {
+                rect(x + 2, 202, 8, 8, col);
+                x += 12;
+            } else {
+                rect(x, 177, 25, 6, col);
+                if (*t == '+')
+                    rect(x + 10, 167, 6, 26, col);
+                x += 31;
+            }
+        rect(344, 149, 124, 62, FILL);
+        cn(406, 180, 44, 2, 2, pending(s) ? WHITE : DIM);
+    }
+}
+typedef void (*Flush)(void *, const int16_t *, uint16_t *);
+void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
+    if (p && !a[0] && !a[1] && a[2] == 479 && a[3] == 359) {
+        int mode = U(SCREEN + 7);
+        if ((U(CTRL) & 3) == 2 && !U(SCREEN + 2) &&
+            ((mode == 0 && U(ROLE) == 0) || (mode == 2 && U(ROLE) == 4))) {
+            unsigned idx = mode ? U(SLOT) : 0;
+            int v = idx <= 6 ? U(POWER + idx) : 255;
+            // Require both native +/- signs so dialogs and the drawer retain ownership.
+            if (v >= 20 && v <= 100 && p[83 * 480 + 430] == WHITE &&
+                p[83 * 480 + (mode ? 113 : 50)] == WHITE) {
+                S->lcd = p;
+                S->clip = 0;
+                int left = mode ? 133 : 80;
+                rect(left, 42, 410 - left, 83, 0);
+                local_power(mode ? 271 : 240, 82, v);
+            }
+        }
+        int g = grid();
+        if (!g && S->menu) {
+            S->menu = S->owner = S->down = S->key = 0;
+            back();
+        }
+        if (g && !S->menu) {
+            // Recover the original antialiased caption from the disabled foreground ramp.
+            for (int y = 156; y < 204; y++)
+                for (int x = 190; x < 290; x++) {
+                    uint16_t *pixel = p + y * 480 + x;
+                    int v = clamp(((*pixel >> 11) - 7) * 5 + 7, 7, 31);
+                    if (v > 7)
+                        *pixel = v * 2113 + (v >= 16 ? 32 : 0);
+                }
+        } else if (visible() && in_zoom()) {
+            S->lcd = p;
+            return_button();
+        } else if (g || visible()) {
+            init();
+            S->lcd = p;
+            if (S->page == LINK)
+                link_grid();
+            else {
+                rect(0, 41, 480, 1, 0);
+                rect(0, 302, 480, 58, 0);
+                title();
+                if (!S->page)
+                    footer();
+                else
+                    return_button();
+                if (!S->page) {
+                    rect(0, 300, 480, 2, 0);
+                    list();
+                } else {
+                    rect(0, 42, 480, 260, 0);
+                    detail();
+                }
+            }
+        }
+    }
+    flush(driver, a, p);
+}

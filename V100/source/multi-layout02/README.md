@@ -1,5 +1,11 @@
 # V100 主控频闪 Layout02 · 五卡口
 
+**V100 Multi UI R5 预发布** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-multi-ui-r5-20261215) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100-R5.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/SHA256SUMS.txt)
+
+[当前界面源码与构建步骤](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/v100-multi-ui-r5-20261215/sony-zh/master-ui)　本次仅发布 `sony-zh/master-ui/output/v100/` 下的五份固件。共用构建流程同时生成 iT32 和 iT32R 开发样本，这两个型号仍请使用仓库下载页原有版本。
+
+## 早期版本与构建基线
+
 [统一重建步骤](../../../sony-zh/) · [测试报告](../../../sony-zh/diagnostics/V100-MOUNT-SWIPE.md) · [英文 OFF 版源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [固件及使用说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/native-off-20261215/V100)
 
 统一入口先构建 Layout02，再按卡口应用 [RoleGuard](../../../sony-zh/diagnostics/v100s_guard.py)，再构建[索尼滑动修复](../../../sony-zh/diagnostics/v100s_swipe.py)和[其他四口滑动修复](../../../sony-zh/diagnostics/v100_mount_swipe.py)。最后由 [OFF 恢复脚本](../../../sony-zh/native_off.py) 将关闭组的「关」改回居中的灰色 `OFF`。仅运行本目录的 `build.py` 会生成旧基线。

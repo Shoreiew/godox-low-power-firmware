@@ -1,0 +1,589 @@
+"""Rebuild the master UI from the byte-verified native-OFF release."""
+
+import hashlib, json, os, re, struct, subprocess, sys, tempfile
+from pathlib import Path
+
+H = Path(__file__).resolve().parent
+SRC = H.parent
+V = SRC.parent / "V100/source/multi-layout02"
+sys.path.insert(0, str(SRC))
+from elf import branch, contents
+from linkbuild import RMAP, decode
+from packfont import optimal
+from local import fix_local
+from words import labels, encoded_entries
+
+parents = json.loads((H / "parents.json").read_text())
+cfg = json.loads((V / "mounts.json").read_text())
+sha = lambda b: hashlib.sha256(b).hexdigest()
+word = lambda a: struct.pack("<I", a)
+import shutil, importlib.util
+
+zig = os.environ.get("IT32_ZIG") or shutil.which("zig")
+if not zig:
+    zig = str(Path(importlib.util.find_spec("ziglang").origin).parent / "zig")
+
+
+class Image:
+    def __init__(self, name):
+        self.name = name
+        self.data = (SRC / "build" / name).read_bytes()
+        assert sha(self.data) == parents[name]
+        self.out = bytearray(self.data)
+        self.it = name.startswith("it/")
+        self.base = 0x800C000 if self.it else 0x8008000
+        self.limit = 0xA0000 if self.it else 0xB8000
+        self.edits = []
+        self.pool = []
+        self.fonts = []
+
+    def read(self, a):
+        return struct.unpack_from("<I", self.data, a - self.base)[0]
+
+    def write(self, a, b, info, old=None):
+        i = a - self.base
+        j = i + len(b)
+        assert 0 <= i < j <= self.limit
+        if old is not None:
+            assert self.data[i:j] == old, (
+                hex(a),
+                info,
+                self.data[i:j].hex(),
+                old.hex(),
+            )
+        assert all(j <= l or i >= h for l, h, _ in self.edits), (hex(a), info)
+        self.edits.append((i, j, info))
+        self.out[i:j] = b
+
+    def space(self, a, b):
+        a = (a + 3) & ~3
+        assert a < b and all(b <= l or a >= h for l, h in self.pool)
+        self.pool.append((a, b))
+
+    def compress(self, f, n, glyph):
+        desc = self.read(f + 16)
+        p, g = self.read(desc), self.read(desc + 4)
+        stride = 16 if self.it else 8
+        assert (
+            self.read(f + 4) == glyph | 1
+            and self.data.count(word(p)) == self.data.count(word(desc)) == 1
+        )
+        idx = bytearray(self.data[g - self.base : g - self.base + stride * n])
+        end = 0
+        packed = bytearray()
+        for j in range(n):
+            k = j * stride
+            if self.it:
+                off, _, x, y = struct.unpack_from("<IIHH", idx, k)
+            else:
+                off, x, y = struct.unpack_from("<IBB", idx, k)
+            size = (x * y + 1) // 2
+            assert off & 0xFFFFF == end and size <= (768 if self.it else 420)
+            if not size:
+                continue
+            raw = self.data[p - self.base + end : p - self.base + end + size]
+            z = optimal(raw)
+            assert decode(z) == raw
+            struct.pack_into("<I", idx, k, off - end + len(packed))
+            packed += z
+            end += size
+        assert p + end <= g and len(packed) < end
+        self.write(g, idx, "glyph offsets")
+        self.write(p, packed, "glyph data")
+        self.space(p + len(packed), p + end)
+        self.fonts.append(f)
+
+    def finish(self, folder, syms):
+        if self.it:
+            self.out[0xE1000:0xE1010] = hashlib.md5(self.out[:0xE1000]).digest()
+            assert (
+                self.out[0xA0000:0xE1000] == self.data[0xA0000:0xE1000]
+                and self.out[0xE1010:] == self.data[0xE1010:]
+            )
+        else:
+            assert self.out[0xB8000:] == self.data[0xB8000:]
+        assert len(self.out) == len(self.data)
+        path = folder / self.name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(self.out)
+        meta = dict(
+            parent=sha(self.data),
+            output=sha(self.out),
+            symbols=syms,
+            edits=sorted(self.edits),
+        )
+        path.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
+        print(path.name, meta["output"], flush=True)
+
+
+def link(img, t, files, defs, entry, inc=()):
+    cc = [
+        zig,
+        "cc",
+        "-target",
+        "thumb-freestanding-eabi",
+        "-mcpu=cortex_m4",
+        "-Oz",
+        "-g",
+        "-ffreestanding",
+        "-fno-builtin",
+        "-fno-stack-protector",
+        "-nostdlib",
+        "-fno-unwind-tables",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-deprecated-non-prototype",
+        "-I.",
+        *inc,
+    ]
+
+    def run(*params):
+        subprocess.run(cc + list(params), cwd=t, check=True)
+
+    objs = []
+    for f in files:
+        obj = Path(f).stem + ".o"
+        run("-c", f, "-o", obj)
+        objs.append(obj)
+
+    def assemble(body):
+        (t / "link.ld").write_text(
+            "".join(f"{k} = {v:#x};\n" for k, v in defs.items())
+            + "SECTIONS {\n"
+            + body
+            + "\n/DISCARD/ : { *(.ARM.exidx*) *(.ARM.extab*) *(.comment*) *(.note*) } }"
+        )
+        run(
+            "-Wl,--no-gc-sections",
+            "-Wl,-e," + entry,
+            "-Wl,-T,link.ld",
+            *objs,
+            "-o",
+            "master.elf",
+        )
+
+    def sections(f):
+        x = (t / f).read_bytes()
+        o = struct.unpack_from("<I", x, 32)[0]
+        s, n, j = struct.unpack_from("<HHH", x, 46)
+        tabs = [struct.unpack_from("<10I", x, o + s * i) for i in range(n)]
+        a = tabs[j][4]
+        for k in tabs:
+            if k[2] & 2 and k[5]:
+                yield x[a + k[0] : x.index(0, a + k[0])].decode(), k[5]
+
+    keys = sorted(
+        set(
+            k
+            for f in objs
+            for k, n in sections(f)
+            if k.startswith((".text", ".rodata"))
+        )
+    )
+    assemble("".join(f".link{i} : {{ *({k}) }}\n" for i, k in enumerate(keys)))
+    parts = sorted(
+        [(n, keys[int(k[5:])]) for k, n in sections("master.elf")], reverse=True
+    )
+    print(
+        img.name,
+        sum(n for n, k in parts),
+        "/",
+        sum(h - a for a, h in img.pool),
+        parts[:3],
+        flush=True,
+    )
+    alloc = {a: [] for a, h in img.pool}
+    for n, k in parts:
+        fits = [
+            (h - a - sum((v + 3) & ~3 for v, _ in alloc[a]), a) for a, h in img.pool
+        ]
+        assert max(fits)[0] >= n, (n, k, sum(v for v, a in fits), sorted(fits)[-4:])
+        a = min((v, a) for v, a in fits if v >= n)[1]
+        alloc[a].append((n, k))
+    assemble(
+        "".join(
+            f".link{a} {a:#x} : {{ "
+            + "".join("*(%s) " % k for n, k in alloc[a])
+            + "}\n"
+            for a in sorted(alloc)
+            if alloc[a]
+        )
+    )
+    chunks, syms = contents(t / "master.elf")
+    for a, h in img.pool:
+        blob = chunks.pop(a, b"")
+        assert len(blob) <= h - a
+        img.write(a, blob.ljust(h - a, b"\xff"), "master UI")
+    assert not chunks
+    return syms
+
+
+def dictionary(t):
+    chars = ""
+    glyphs = []
+    for line in (H / "subset.hex").read_text().splitlines():
+        k, v = line.split(":")
+        chars += chr(int(k, 16))
+        glyphs.append(bytes.fromhex(v))
+    mapping = {
+        k: v
+        for k, v in labels.items()
+        if k not in ("AUTO", "Auto", "Multi", "MULTI", "ALL")
+    }
+    parts = encoded_entries(mapping, chars)
+    widths = [{50: 20, 61: 22, 72: 24, 85: 26}[len(g)] for g in glyphs]
+    parts.append(b"ZoomAuto\0" + bytes(36 + chars.index(c) for c in "AUTO") + b"\0")
+
+    def block(name, data):
+        return f"static const uint8_t {name}[]={{" + ",".join(map(str, data)) + "};\n"
+
+    code = (
+        f"#define FIRST 36\n#define TOTAL {len(chars)}\n#define GROUP_END {sum(map(len, parts[:2]))}\n"
+        + block("widths", widths)
+        + block("words", b"".join(parts) + b"\0")
+    )
+    for i, g in enumerate(glyphs):
+        code += block("ch" + str(i), g)
+    code += (
+        "static const uint8_t*const chars[]={"
+        + ",".join("ch" + str(i) for i in range(len(chars)))
+        + "};\n"
+    )
+    (t / "texts.h").write_text(code)
+
+
+# All Test7 payload pools, including padding, verified by Test7/source/build.py.
+TEST7 = [
+    (0x8083F70, 572),
+    (0x8086820, 1096),
+    (0x80783B8, 452),
+    (0x8074E38, 236),
+    (0x807B6AC, 372),
+    (0x806E4D8, 4644),
+    (0x8088998, 1172),
+    (0x8079AE4, 2596),
+    (0x8064820, 652),
+    (0x8066E30, 1184),
+    (0x8069BBC, 2372),
+    (0x8078A54, 636),
+]
+RADIO = {
+    0x8027252: "multi_gr_sync",
+    0x80274AA: "multi_gr_periodic",
+    0x80272D0: "multi_sync",
+    0x802761A: "multi_periodic",
+    0x80275FA: "multi_rearm",
+    0x804FB6C: "drawer_state",
+    0x808D518: "queue6",
+    0x80A08F6: "shoot6",
+    0x8094000: "fields6",
+    0x8094004: "save6",
+    0x8094008: "apply6",
+    0x809498C: "aux6",
+    0x8090BCC: "action6",
+    0x8090972: "savemask6",
+    0x809085A: "toggle6",
+}
+RMAP.update(
+    {
+        0x807ECC8: 0x807E928,
+        0x807BEE4: 0x807BB44,
+        0x8048540: 0x80484C8,
+        0x804E5A4: 0x804E52C,
+        0x804E4B4: 0x804E43C,
+        0x804CBE6: 0x804CB6E,
+        0x804B792: 0x804B71A,
+        0x804C0BE: 0x804C046,
+        0x804842C: 0x80483B4,
+        0x804854C: 0x80484D4,
+        0x200019E8: 0x20001A2C,
+        0x200019EC: 0x20001A30,
+        0x20001058: 0x20001054,
+        0x20000AFA: 0x20000AFC,
+        0x20000B26: 0x20000B28,
+    }
+)
+
+
+def it(r, folder):
+    meta = json.loads((SRC / "build/it/manifest.json").read_text())
+    path = ["iT32/iT32_V1.18.bin", "iT32R/iT32R_V1.02.bin"][r]
+    img = Image("it/" + path)
+    old = meta[path]["symbols"]
+    edits = [(int(a, 16), int(b, 16), k) for a, b, k in meta[path]["edits"]]
+    for a, b, k in edits:
+        if k == "live group controls":
+            img.space(a, b)
+    if not r:
+        for a, n in TEST7:
+            img.space(a, a + n)
+    for f, n in (
+        [(0x8087180, 15), (0x808F488, 16), (0x8092E74, 17)]
+        if r
+        else [(0x809B17C, 16), (0x80A1C6C, 8)]
+    ):
+        img.compress(f, n, 0x8047998 - 0x78 * r)
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        dictionary(t)
+        files = [
+            H / "live.c",
+            SRC / "native.h",
+            SRC / "digits.h",
+            H / "wheel.h",
+            H / "quick.h",
+            H / "gesture.h",
+            H / "zoom.h",
+            H / "presets.h",
+            SRC / "edit.h",
+            H / ("rslots.h" if r else "slots.h"),
+            SRC / ("radioR.S" if r else "Test7/source/radio.S"),
+            SRC / ("glyphR.c" if r else "Test7/source/glyph.c"),
+        ]
+        for f in files:
+            text = f.read_text()
+            if r:
+                text = text.replace("!PTR(0x1000fa78)", "!MEM8(0x1000fcda)")
+            if f.name in ("glyph.c", "glyphR.c"):
+                text = text.replace("480-", "768-")
+
+            def relocate(m):
+                a = int(m[0], 16)
+                if 0x1000F670 <= a <= 0x1000F720:
+                    a -= 0x120
+                return hex(RMAP.get(a, a) if r else a)
+
+            (t / f.name).write_text(re.sub(r"0x[0-9a-fA-F]+", relocate, text))
+        syms = link(
+            img,
+            t,
+            ["live.c", H / "ring.S", H / "ui.c", files[-2].name, files[-1].name],
+            dict(
+                returnY=0x804E618 if r else 0x804E690,
+                original=old["original"] | 1,
+                lv_tick_get=0x8053385 if r else 0x80533FD,
+            ),
+            "liveTouch",
+            [f"-DIS_R={r}"],
+        )
+    for a, b, k in edits:
+        if k == "preset font callbacks":
+            img.write(a, word(syms["metric"] | 1) + word(syms["bitmap"] | 1), k)
+        if k in syms and k in (
+            "liveDraw",
+            "liveTouch",
+            "liveEncoder",
+            "start_edit",
+            "translate",
+            "maskR",
+            "toggleR",
+            "fieldsR",
+            "saveR",
+            "applyR",
+            "baseRows",
+            "extraRows",
+            "hideRows",
+            "showRows",
+            "drawerR",
+            "syncR",
+            "periodicR",
+            "rearmR",
+            "multi_restore",
+        ):
+            bl = k not in (
+                "liveEncoder",
+                "translate",
+                "maskR",
+                "drawerR",
+                "syncR",
+                "periodicR",
+            )
+            img.write(a, branch(a, syms[k], bl), k, branch(a, old[k], bl))
+    if not r:
+        for a, k in RADIO.items():
+            img.write(a, branch(a, syms[k], k in ("multi_rearm", "shoot6")), k)
+    # Both original and alias fonts (including the restored RX badge) must follow their readers.
+    for k, addr in [
+        ("glyph_read", old["glyph_read"] if r else 0x8086A84),
+        ("large_glyph", old["large_glyph"]),
+    ]:
+        for m in re.finditer(re.escape(word(addr | 1)), img.data[:0xA0000]):
+            a = img.base + m.start()
+            if any(x <= a < y for x, y in img.pool):
+                continue
+            assert not a % 4 and not any(x <= a < y for x, y in img.pool), (hex(a), k)
+            img.write(a, word(syms[k] | 1), k)
+    for f in img.fonts:
+        img.write(f + 4, word(syms["glyph_read"] | 1), "extended face")
+    for a, k, b in [
+        (0x80A290C, "ringHeight", bytes.fromhex("10314720")),
+        (0x80A295E, "placeRows", bytes.fromhex("2de9f041")),
+        (0x80A26B8, "restoreY", branch(0x80A26B8, 0x80A29CE)),
+    ]:
+        img.write(a, branch(a, syms[k]), k, b)
+    for pc, fn, target in (
+        [(0x809A934, "storeR", 0x809EE9C)]
+        if r
+        else [
+            (0x809466A, "compare6", 0x809446C),
+            (0x8094786, "storeAux", 0x8094832),
+            (0x8094792, "storeMain", 0x809FF48),
+        ]
+    ):
+        img.write(pc, branch(pc, syms[fn], True), fn, branch(pc, target, True))
+    offset = (0x809BE3F if r else 0x809C1CB) - img.base
+    assert img.out[offset : offset + 34] == bytes.fromhex(
+        "20fb0e061f800ef8bfddf907df04f5cf10fccffd00f8e0071f00ff071ff8e0ffd7bd"
+    )
+    img.finish(folder, syms)
+
+
+def v100(m, folder):
+    c = cfg[m]
+    img = Image("v100/" + c["name"])
+    B = img.base
+    meta = json.loads((SRC / f"build/v100/{m}.json").read_text())
+    old = meta["symbols"]
+    nav = json.loads((H / "zoom_mounts.json").read_text())[m]
+    native_digits = c["fonts"][1][2] + 0x62370 - 0x4B868
+    assert img.data[native_digits : native_digits + 8] == bytes.fromhex(
+        "6200a02f2c3c02fb"
+    )
+    fraction = c["fonts"][1][2] + 0x5A064 - 0x4B868
+    assert img.data[fraction + 44 : fraction + 48] == bytes.fromhex("0f1e00fe")
+    [(left, right)] = [
+        (a, b) for a, b, k in meta["edits"] if k == "Multi panel and transport"
+    ]
+    img.space(B + left, B + right)
+    font, _, _, n = c["fonts"][1]
+    img.compress(font + B, n, B + c["glyph"])
+    const = {
+        k.upper(): c[k]
+        for k in (
+            "role",
+            "ctrl",
+            "group",
+            "screen",
+            "power",
+            "count",
+            "hz",
+            "shift",
+            "mask",
+            "sel",
+        )
+    }
+    const.update(
+        SLOT=dict(C=0x20000553, N=0x20000513, S=0x20000555, F=0x20000503, O=0x2000054D)[
+            m
+        ],
+        HEAD=c["ctrl"] + 7,
+        LIMIT=B + c["limit"],
+        FRACTION=B + c["fonts"][1][2] + 0x5A064 - 0x4B868,
+        FRBITS=B + c["fonts"][1][2] + 0x594A8 - 0x4B868,
+        BIG=B + c["fonts"][1][2] + 0x62358 - 0x4B868,
+        BIGBITS=B + c["fonts"][1][2] + 0x5DF40 - 0x4B868,
+        SMALL=B + c["fonts"][1][1],
+        SMBITS=B + c["fonts"][1][2],
+        MED=B + c["fonts"][2][1],
+        MEBITS=B + c["fonts"][2][2],
+        LARGE=B + c["fonts"][1][2] + 0x5C974 - 0x4B868,
+        LGBITS=B + c["fonts"][1][2] + 0x5B150 - 0x4B868,
+        GR_LIST=nav.get("gr_list", 0x200015C4),
+        GR_PAINT=nav.get("gr_paint", 0x807EA75),
+    )
+    calls = dict(
+        child=c["child"],
+        legacy_init=c["init"],
+        tx_tail=c["send"] + 4,
+        old_read=c["read"],
+        legacy_poll=c["service"],
+        legacy_gate=c["oldfire"],
+        delay=c["delay"],
+        get_mask=c["api"],
+        set_mask=c["api"] + 4,
+        bitmap=c["glyph"],
+        now=c["tick"] - 20,
+        invalid=dict(S=0x34D10, F=0x34CA0, C=0x34BC4, N=0x343F0, O=0x341A4)[m],
+    )
+    defs = {k: B + a + 1 for k, a in calls.items()}
+    defs.update(switch_zoom=nav["switch"], gr_get=0x80BCE49, gr_set=0x80BCDDF)
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        (t / "cfg.h").write_text(
+            "".join(f"#define {k} {hex(v)}u\n" for k, v in const.items())
+        )
+        sources = [V / "hooks.S", H / "panel.c"]
+        options = ["-I" + str(V)]
+        if m in "CF":
+            start, pattern = {
+                "C": (0x7B66, "b07a5a2888bf5a2004d8a073142838bf142000d2a073"),
+                "F": (0x86C2, "b87a5a2888bf5a2004d8e873142838bf142000d2e873"),
+            }[m]
+            original = bytes.fromhex(pattern)
+            assert img.data[start : start + len(original)] == original
+            defs.update(
+                lamp_power=c["power"],
+                clamp_body=B + start + 5,
+                store_body=B + start + 21,
+            )
+            sources.append(H / "body.S")
+            options.append("-DBODY_" + m)
+        syms = link(img, t, sources, defs, "display", options)
+        if m in "CF":
+            img.write(
+                B + start,
+                branch(B + start, syms["body_multi"]),
+                "Retain local Multi power on invalid shoe value",
+                original[:4],
+            )
+    fix_local(img, c, syms)
+    for name, fn in [
+        ("input", "read_input"),
+        ("flush", "flush_entry"),
+        ("heap", "reset_heap"),
+        ("send", "filter_old"),
+        ("gate", "gate"),
+        ("poll", "service"),
+        ("full", "service"),
+    ]:
+        a = c[name] + B
+        bl = name != "send"
+        img.write(a, branch(a, syms[fn], bl), fn, branch(a, old[fn], bl))
+    for a, k, orig in [
+        (0x80BCDA0, "zoom_write", 0x80BCDDE),
+        (0x80BCDA4, "zoom_read", 0x80BCE48),
+    ]:
+        img.write(a, branch(a, syms[k]), k, branch(a, orig))
+    img.write(
+        B + c["fonts"][0][0] + 4,
+        word(syms["decode"] | 1),
+        "32px font decoder",
+        word(old["decode"] | 1),
+    )
+    img.write(
+        B + font + 4,
+        word(syms["decode"] | 1),
+        "small font decoder",
+        word(B + c["glyph"] + 1),
+    )
+    for lo, hi, k in meta["edits"]:
+        if k in (
+            "V100 request guard",
+            "swipe",
+            "input_gate",
+            "end_contact",
+            "defer_panel",
+            "sender_load",
+            "request",
+        ):
+            assert img.data[lo:hi] == img.out[lo:hi]
+    img.finish(folder, syms)
+
+
+if __name__ == "__main__":
+    assert __debug__ and subprocess.check_output([zig, "version"]).strip() == b"0.16.0"
+    for model in sys.argv[1:] or ["0", "1", *cfg]:
+        if model in ("0", "1"):
+            it(int(model), H / "output")
+        else:
+            v100(model, H / "output")

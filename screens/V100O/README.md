@@ -1,10 +1,12 @@
 # V100O · OM SYSTEM ／ 松下卡口
 
-> 本页保留原始回放截图。[英文 OFF 恢复版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215)已将独立的「关」改回 `OFF`。
+**V100 Multi UI R5 预发布** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-multi-ui-r5-20261215) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100-R5.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/SHA256SUMS.txt)
 
-[全部机型](../) · [V100 操作与下载](../../V100/) · [滑动修复记录](../../sony-zh/diagnostics/V100-MOUNT-SWIPE.md) · [原界面报告](../../sony-zh/REPORT.md)
+联调时，先勾选组别再点底部「功率」。顶部 ALL 调整所有开启组，「选组」仅调整勾选组。点三角返回选组，点中央数值选择功率、次数、频率或焦距。横滑读数或点加减号调节。「应用」确认当前范围，左侧复位图标撤销两个范围尚未应用的改动。
 
-在频闪页点顶栏或聚合菜单里的「联调」。勾选要单独调整的组，或留空调全部。点底部「功率」或上滑进入调值页，点左侧项目名切换四项。第二行切换「全部／选组」。两种范围独立记录，调整实时生效。「应用」确认当前范围，「复位」或退出撤销两种范围未应用的改动。可点加减或横滑读数，拨轮保持原步进。频闪参数保留到关机。
+[固件与操作说明](../../V100/) · [R5 静态样张](../V100-Multi-R5/)
+
+## 历史模拟截图
 
 以下画面沿用 12 月 14 日的离线截图，频道和电量为模拟值。
 
