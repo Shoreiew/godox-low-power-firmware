@@ -68,7 +68,15 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                 if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 &&
                     RD(0x1000fb2a) == 1 && t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0)
                     z.color = 0x73ae;
-                original(ctx, &z, &box, a + 1, 0);
+                const uint8_t *text = a + 1;
+                if (r->x == 132 && r->x2 == 180 && r->y == 3 && t[0] == 'S' && t[1] == 't' &&
+                    t[2] == 'e' && t[3] == 'p' && !t[4] && (RD(0x20000af9 + 2 * IS_R) & 3) == 2) {
+                    static const uint8_t compact[] = {COMPACT, COMPACT + 1, 0};
+                    text = compact;
+                    box.y = 0;
+                    box.y2 = 25;
+                }
+                original(ctx, &z, &box, text, 0);
                 return;
             }
             while (*a++) {

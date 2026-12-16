@@ -1,10 +1,10 @@
 # 固件界面图集
 
-[iT32 系列下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [iT32R 待机修复](../iT32R/) · [V100 滑动修复](../V100/)
+[iT32 系列下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-label-20261216) · [iT32R 待机修复](../iT32R/) · [V100 滑动修复](../V100/)
 
 ## 下拉菜单焦点
 
-**iT32、iT32R X5 联动版 · 下拉菜单焦点修复**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/SHA256SUMS.txt)
+**iT32、iT32R X5 联动版 · Multi 顶栏与菜单焦点**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-label-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-label-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-label-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-label-20261216/SHA256SUMS.txt)
 
 [普通 iT32](iT32/) · [iT32R 联动版](iT32R/)
 

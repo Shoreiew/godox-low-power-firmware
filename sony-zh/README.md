@@ -1,6 +1,6 @@
 # 固件构建和回放
 
-**iT32、iT32R X5 联动版 · 下拉菜单焦点修复**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/SHA256SUMS.txt)
+**iT32、iT32R X5 联动版 · Multi 顶栏与菜单焦点**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-label-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-label-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-label-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-label-20261216/SHA256SUMS.txt)
 
 [当前源码和重建方法](master-ui/) · [菜单专项回放](master-ui/test_drawer.py)
 

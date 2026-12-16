@@ -232,13 +232,22 @@ def dictionary(t):
     }
     parts = encoded_entries(mapping, chars)
     widths = [{50: 20, 61: 22, 72: 24, 85: 26}[len(g)] for g in glyphs]
+    # Compact 16 px 步长 for the Multi status strip. Keep drawer glyphs intact.
+    compact = len(chars) + 36
+    assert compact + 1 < 127
+    for rows in (
+        '0180 0180 1980 19fc 1980 1980 ffff 0180 0d98 199c 319e 63b0 0060 01c0 0f80 7c00',
+        '1800 1818 1830 1860 19c0 1b00 1800 ffff 1b00 1980 18c0 1860 1c30 1e1c 1b0f 1002',
+    ):
+        glyphs.append(bytes.fromhex(rows))
+        widths.append(16)
     parts.append(b"ZoomAuto\0" + bytes(36 + chars.index(c) for c in "AUTO") + b"\0")
 
     def block(name, data):
         return f"static const uint8_t {name}[]={{" + ",".join(map(str, data)) + "};\n"
 
     code = (
-        f"#define FIRST 36\n#define TOTAL {len(chars)}\n#define GROUP_END {sum(map(len, parts[:2]))}\n"
+        f"#define FIRST 36\n#define TOTAL {len(glyphs)}\n#define COMPACT {compact}\n#define GROUP_END {sum(map(len, parts[:2]))}\n"
         + block("widths", widths)
         + block("words", b"".join(parts) + b"\0")
     )
@@ -246,7 +255,7 @@ def dictionary(t):
         code += block("ch" + str(i), g)
     code += (
         "static const uint8_t*const chars[]={"
-        + ",".join("ch" + str(i) for i in range(len(chars)))
+        + ",".join("ch" + str(i) for i in range(len(glyphs)))
         + "};\n"
     )
     (t / "texts.h").write_text(code)
