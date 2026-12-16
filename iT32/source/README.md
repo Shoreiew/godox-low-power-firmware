@@ -1,8 +1,10 @@
 # iT32 固件源码
 
+[TTL 1210 接收逻辑](../../sony-zh/master-ui/ttl10.c) · [协议回放](../../sony-zh/master-ui/test_ttl10.py)
+
 [返回 iT32 下载页](../) · [Multi 顶栏 Step 字体处理](../../sony-zh/master-ui/ui.c) · [构建脚本](../../sony-zh/master-ui/build_master.py)
 
-**iT32、iT32R X5 联动版 · Multi 主控与从属**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/gr-multi-r6-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/SHA256SUMS.txt)
+**iT32、iT32R X5 联动版 · Multi 主控与从属**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-ttl1210-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/SHA256SUMS.txt)
 
 [下拉菜单绘制与输入](../../sony-zh/master-ui/live.c) · [专项回放](../../sony-zh/master-ui/test_drawer.py) · [重建方法](../../sony-zh/master-ui/)
 

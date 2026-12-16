@@ -8,8 +8,8 @@
 
 | 机型与说明 | 当前预发布版 | 固件包 | 直接下载 |
 | --- | --- | --- | --- |
-| [iT32 普通版 · X5 联动](iT32/) | V1.18 · Multi R6 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32-V1.18-Multi-R6.zip) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32_V1.18.bin) |
-| [iT32R · X5 联动](iT32R/) | V1.02 · Multi R6 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32R-V1.02-Multi-R6.zip) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32R_V1.02.bin) |
+| [iT32 普通版 · X5 联动](iT32/) | V1.18 · Multi R6 + TTL 1210 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32-V1.18-TTL1210.zip) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32_V1.18.bin) |
+| [iT32R · X5 联动](iT32R/) | V1.02 · Multi R6 + TTL 1210 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32R-V1.02-TTL1210.zip) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32R_V1.02.bin) |
 | [V100S · 索尼](V100/) | V1.06 · Multi UI R6 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100S-V1.06-Multi-UI-R6.zip) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100S_V1.06.bin) |
 | [V100C · 佳能](V100/) | V1.11 · Multi UI R6 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100C-V1.11-Multi-UI-R6.zip) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100C_V1.11.bin) |
 | [V100F · 富士](V100/) | V1.03 · Multi UI R6 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100F-V1.03-Multi-UI-R6.zip) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100F_V1.03.bin) |
@@ -18,13 +18,17 @@
 
 [普通 iT32](iT32/) · [iT32R 联动版](iT32R/) · [V100 五卡口](V100/) · [界面图集](screens/) · [源码与重建](sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
 
-**12 月 16 日 · iT32 / iT32R**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/gr-multi-r6-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Source-Rebuild.zip)
+**12 月 16 日 · iT32 / iT32R**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-ttl1210-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/Source-Rebuild.zip)
 
 **12 月 16 日 · V100 Multi UI R6** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/gr-multi-r6-20261216) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/V100-R6.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/SHA256SUMS.txt)
 
 ## 本次更新
 
-### iT32 与 iT32R · Multi R6
+### iT32 与 iT32R · Multi R6 + TTL 1210
+
+无线从属使用 TTL 和「自动跟随」时，修复 X3-F、X3 Pro-F、X3-O 和 X3 Pro-O 发送完整 Direct EV 数据但没有 B9 时可能沿用上次功率的问题。增加连续帧、残帧及组别检查。保留原生 B9 优先级、机顶算法和内嵌 X5 固件。
+
+尼康沿用 R6 逻辑。模拟丢失 B9 时，E5 反算样本与原功率码相差 1。完整收包的普通同步和高速同步回放均通过。尚未实机验证曝光精度、后帘时刻和无线可靠性。
 
 iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功率设置，最低可调至 1/1024。索尼机顶 M 档回报保护保持不变。
 

@@ -1,14 +1,18 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R6**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32-V1.18-Multi-R6.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi R6 + TTL 1210**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32-V1.18-TTL1210.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
-[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/iT32-Manual.html)
+[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32-Manual.html)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/gr-multi-r6-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-ttl1210-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
 
-## 12 月 16 日更新
+## 12 月 16 日更新 · TTL 1210
+
+无线从属使用 TTL 和「自动跟随」时，修复 X3-F、X3 Pro-F、X3-O 和 X3 Pro-O 发送完整 Direct EV 数据但没有 B9 时可能沿用上次功率的问题。增加连续帧、残帧及组别检查。保留原生 B9 优先级、机顶算法和内嵌 X5 固件。
+
+尼康沿用 R6 逻辑。模拟丢失 B9 时，E5 反算样本与原功率码相差 1。完整收包的普通同步和高速同步回放均通过。尚未实机验证曝光精度、后帘时刻和无线可靠性。
 
 iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功率设置，最低可调至 1/1024。索尼机顶 M 档回报保护保持不变。
 
@@ -19,7 +23,7 @@ iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功
 <details>
 <summary>模拟验证与已知限制</summary>
 
-[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/gr-multi-r6-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
+[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
 
 </details>
 

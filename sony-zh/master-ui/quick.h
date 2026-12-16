@@ -1,7 +1,8 @@
 /* The native Gr child array is canonical and is never permuted. Only its
  * projection changes. Keep group 0 (local M) separate from remote A. */
 typedef struct {
-    uint32_t hidden, reservedTime;
+    uint32_t hidden;
+    uint8_t directRx[4]; // FIFO transaction state in ttl10.c
     uint8_t quick, cursor, reservedTap, origin, grPress, grMoved, lastMode, edge;
     int16_t carry, prev, gx, gy;
     union {
@@ -9,6 +10,7 @@ typedef struct {
     };
     void *root;
 } Quick;
+_Static_assert(__builtin_offsetof(Quick, directRx) == 4, "Direct EV state");
 #define Q ((Quick *)0x1000f530)
 _Static_assert(sizeof(Quick) <= 32, "selection state");
 static unsigned available(void) {

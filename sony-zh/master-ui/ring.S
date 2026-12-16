@@ -23,3 +23,16 @@ pulseDrag:
  ldrb r1,[r5,#23]
  bl pulse_slide
  b.w pulseResume
+.section .text.direct_rx,"ax",%progbits
+.balign 4
+.global direct_rx
+.thumb_func
+direct_rx:
+ push {r0-r3,ip,lr}
+ bl direct_ev
+ cmp r0,#1
+ pop.w {r0-r3,ip,lr}
+ blo.w previous_rx
+ bhi.w finished_rx
+ // Use the existing linear receiver, including its brand save/restore.
+ b.w linear_rx

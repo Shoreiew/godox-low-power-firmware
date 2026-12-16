@@ -1,4 +1,13 @@
-# V100、iT32 V1.18 与 iT32R V1.02 X5 Multi R6 预发布版
+# V100、iT32 V1.18 与 iT32R V1.02 X5 Multi R6 + TTL 1210 预发布版
+
+## 12 月 10 日协议适配
+
+在无线从属 TTL Auto 下，适配 X3-F、X3 Pro-F、X3-O 和 X3 Pro-O 的 Direct EV 帧。完整 E0、E1、B3 与本组 E2 至 E5 到齐后，按 E5 最终功率码走原有线性换算，不重复叠加相机补偿。保留原生 B9 和 C0 的切换。此次没有改写机顶 TTL 算法、X5 固件或 V100。
+
+协议参考 https://github.com/shengmojiaogexing/godox-firmware-lab/commit/d03dd6c877479cc9797c15cca0050b88e33f01b0
+回放样本来自 godox-low-power-firmware 的 e07ac69 历史版本。源码包包含样本和校验脚本。源码根目录按 sony-zh/master-ui/README.md 重建后运行 python3.11 -B sony-zh/master-ui/test_ttl10.py。
+
+两款灯分别回放 22 种发送场景的 A、B、E 三组，共 132 项功率码及计时器对照，另检查预闪、未寻址组、残帧及切回原生协议。模拟器替代部分外设，尚未验证真机射频丢包、实测曝光、后帘触发时刻或相机握手。实拍建议固定场景与曝光，依次检查普通同步、HSS、补偿和后帘，再切回原生引闪器。
 
 ## V100 主控与滑条
 
@@ -61,7 +70,7 @@ python3.11 -B sony-zh/master-ui/verify_master.py
 python3.11 -B sony-zh/master-ui/regression.py
 ```
 
-这个命令各执行一次 `testit.py`、`testv.py`、`testrx.py`、`test_pulse.py`、`test_multi.py` 和 `test_link.py`，分别在 `output/` 写出同名日志。模拟器以编译后的 ARM 镜像驱动界面、计时和收发逻辑，替代部分外设。它可以验证 LCD 像素、内存值、模拟命令和时序表索引，无法测量实际闪光能量、相机握手或长时间工作的稳定性。C、F 的越界输入为人工构造的回归用例。按键和触摸场景不等同于拍摄实测。
+这个命令各执行一次 `testit.py`、`testv.py`、`testrx.py`、`test_pulse.py`、`test_multi.py`、`test_link.py` 和 `test_ttl10.py`，分别在 `output/` 写出同名日志。模拟器以编译后的 ARM 镜像驱动界面、计时和收发逻辑，替代部分外设。它可以验证 LCD 像素、内存值、模拟命令和时序表索引，无法测量实际闪光能量、相机握手或长时间工作的稳定性。C、F 的越界输入为人工构造的回归用例。按键和触摸场景不等同于拍摄实测。
 
 R3 联调页点击三角返回选组，点击中间数值切换参数。V100 主控恢复三行列表，点当前组标切换 OFF，当时的 iT32 系列使用双击，当前 Multi 主控改为单击。V100 机顶和从属 Multi 按键每次 0.1 EV。
 

@@ -326,6 +326,9 @@ def it(r, folder):
     assert any(a == hi and k == "glyph indices" for a, b, k in edits)
     img.space(lo, hi)
     if not r:
+        # Unused tail of Test5's 516-byte receiver allocation at 0x80871cc.
+        assert img.data[0x7B294:0x7B3D0] == b"\xff" * 316
+        img.space(0x8087294, 0x80873D0)
         for a, n in TEST7:
             img.space(a, a + n)
     for f, n in (
@@ -384,8 +387,18 @@ def it(r, folder):
         syms = link(
             img,
             t,
-            ["live.c", H / "ring.S", H / "ui.c", files[-2].name, files[-1].name],
+            [
+                "live.c",
+                H / "ttl10.c",
+                H / "ring.S",
+                H / "ui.c",
+                files[-2].name,
+                files[-1].name,
+            ],
             dict(
+                finished_rx=0x8026F09 if r else 0x8026F05,
+                previous_rx=0x80AA005 if r else 0x808D875,
+                linear_rx=0x809C2E1 if r else 0x809692D,
                 pulseResume=drag + 97,
                 returnY=0x804E618 if r else 0x804E690,
                 original=old["original"] | 1,
@@ -394,6 +407,15 @@ def it(r, folder):
             "liveTouch",
             [f"-DIS_R={r}"],
         )
+    offset = syms["direct_rx"] - img.base
+    assert img.out[offset : offset + 4] == bytes.fromhex("2de90f50")
+    rx = 0x802690E if r else 0x802690A
+    img.write(
+        rx,
+        branch(rx, syms["direct_rx"]),
+        "X3 F/O Direct EV",
+        branch(rx, 0x80AA004 if r else 0x808D874),
+    )
     for a, b, k in edits:
         if k == "preset font callbacks":
             img.write(a, word(syms["metric"] | 1) + word(syms["bitmap"] | 1), k)
