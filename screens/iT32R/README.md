@@ -1,5 +1,23 @@
 # iT32R · R 版 · V1.02
 
+**iT32、iT32R X5 联动版 · 下拉菜单焦点修复**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/SHA256SUMS.txt)
+
+下拉后拨轮按屏幕顺序移动白框，首尾循环。Gr 主控可依次选群拍、步长。Multi 主控跳过不可用的群拍，联调、预设和步长均可用 SET 打开。机顶和从属会跳过禁用项，滚动到步长时自动把白框带进屏幕。
+
+| Gr 群拍 | Gr 步长 |
+| --- | --- |
+| ![Gr 群拍](Drawer-Gr-Shoot.png) | ![Gr 步长](Drawer-Gr-Step.png) |
+
+| Multi 联调 | Multi 预设 |
+| --- | --- |
+| ![Multi 联调](Drawer-Multi-Link.png) | ![Multi 预设](Drawer-Multi-Preset.png) |
+
+| Multi 步长 | 从属步长 |
+| --- | --- |
+| ![Multi 步长](Drawer-Multi-Step.png) | ![从属步长](Drawer-RX-Step.png) |
+
+## 历史截图
+
 > 本页保留原始回放截图。[英文 OFF 恢复版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215)已将独立的「关」改回 `OFF`。
 
 [全部机型](../) · [iT32R 操作与下载](../../iT32R/) · [待机修复记录](../../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [原界面报告](../../sony-zh/REPORT.md)

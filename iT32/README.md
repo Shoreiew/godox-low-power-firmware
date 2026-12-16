@@ -1,12 +1,16 @@
-# 普通 iT32 V1.18 · 恢复英文 OFF
+# 普通 iT32 V1.18 · 下拉菜单焦点修复
 
-> 独立的 `OFF` 恢复原厂字体和位置。「群拍」开启时仍会高亮，其余中文标签不变。已完成独立重建和[静态核验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/native-off-static.json)，未追加模拟或实机验证。截图与回放记录沿用早期版本。
+下拉后拨轮按屏幕顺序移动白框，首尾循环。Gr 主控可依次选群拍、步长。Multi 主控跳过不可用的群拍，联调、预设和步长均可用 SET 打开。机顶和从属会跳过禁用项，滚动到步长时自动把白框带进屏幕。
 
-**2026 年 12 月 15 日预发布 · X5 联动**　仅适用普通 iT32。[iT32R 请在这里下载](../iT32R/)，两款不可互刷。
+以本地 Master UI 为基础，保留菜单布局、图标、字体和触摸区域。相较 12 月 15 日公开的英文 OFF 版，还包含本地已有的快选组、联调分页、共用焦距列表和预设组别记忆。升级前请记录常用参数和预设，先用空槽测试。iT32 与 iT32R 不可互刷。V100 与原厂 X5 存档未更新。
 
-[固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32-V1.18-Native-OFF-20261215.zip) · [直接下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32_V1.18.bin) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/iT32-Manual.html) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/SHA256SUMS.txt)
+[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/checks.json)　在两款 ARM 固件上完成 14 组下拉导航检查、10 组 SET 操作检查，204 个检查点的白框位置及卡片刷新通过核对。比较两次开关菜单、四个滚动位置的 32 张触摸画面，均与修复前本地版逐像素一致。已核对独立重建、X5 区、索尼保护及待机代码。模拟中未复现偶发图标丢失，尚未在实体灯上验证。
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [全部组别离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Source-Rebuild.zip) · [重建说明](../sony-zh/)
+**2026 年 12 月 16 日预发布 · X5 联动**　仅适用普通 iT32。[iT32R 请在这里下载](../iT32R/)，两款不可互刷。
+
+[固件与说明 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/iT32-V1.18-Drawer-Focus.zip) · [直接下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/iT32_V1.18.bin) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/iT32-Manual.html) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/SHA256SUMS.txt)
+
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [全部组别离线对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-rx-badge-20261215/Compare.html) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
 
 ## 正常闪光从属页
 
@@ -16,9 +20,25 @@
 | --- | --- |
 | ![修复前的 A 组](../screens/iT32/rx-before.png) | ![修复后的 A 组](../screens/iT32/rx-a.png) |
 
-本版保留[此前 AuxGuard](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215)的索尼机顶 M 档辅助计时保护。本次只改翻译词表和容器校验，七份 X5 镜像、功率和无线代码均未改变。[固件校验](SHA256SUMS.txt) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
+本版保留[此前 AuxGuard](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v100-guards-20261215)的索尼机顶 M 档辅助计时保护。X5 附件镜像保持不变。[固件校验](SHA256SUMS.txt) · [历史版 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5)
 
 ## 主控界面
+
+## 下拉菜单回放
+
+| Gr 群拍 | Gr 步长 |
+| --- | --- |
+| ![Gr 群拍](../screens/iT32/Drawer-Gr-Shoot.png) | ![Gr 步长](../screens/iT32/Drawer-Gr-Step.png) |
+
+| Multi 联调 | Multi 预设 |
+| --- | --- |
+| ![Multi 联调](../screens/iT32/Drawer-Multi-Link.png) | ![Multi 预设](../screens/iT32/Drawer-Multi-Preset.png) |
+
+| Multi 步长 | 从属步长 |
+| --- | --- |
+| ![Multi 步长](../screens/iT32/Drawer-Multi-Step.png) | ![从属步长](../screens/iT32/Drawer-RX-Step.png) |
+
+## 历史界面对照
 
 | 分组调节 | 频闪联调 |
 | --- | --- |
@@ -26,11 +46,11 @@
 
 ## 频闪与联调
 
-1. 在主控快捷菜单把 Gr 切到「频闪」。选组时短按 SET 切换开关。点功率后横滑或转动拨轮，松手后仍可继续用拨轮微调。点次数或频率进入双列，长按 SET 切列，短按退出。
-2. 下拉点「联调」。先点组号，橙框表示已选。只勾选 A 就能单调 A，勾选 A、B 可一起调。刚进入时没有勾选，默认用「全部」调所有已开启的组。灰色组不参与。
-3. 点底部「功率」或上滑进入调值页。点读数左侧的项目名，选择功率、次数、频率或焦距。点加减、横滑读数或转动拨轮，各组按原值相对变化。焦距按档变化，本机 M 不参与。改变功率或频率可能按灯体上限降低次数。
-4. 第二行「全部」与「选组」分开记录。调节时实时发送，数字表示当前范围的相对变化。点「应用」确认当前范围内四个项目的改动，偏移归零。两个范围的改动都要保留时，分别应用一次。
-5. 「复位」或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。在调值页短按 SET 或点右上角返回箭头可退出。
+1. 在主控下拉菜单切到 Multi。点左侧组号进入快选，双击功率区切换当前组开关。短按 SET 在组别、功率、次数和频率间切换。点焦距或从右向左滑打开焦距列表。
+2. 下拉点「联调」。先点组号，橙框表示已选。只勾选 A 就能单调 A，勾选 A、B 可一起调。刚进入时没有勾选，默认用 ALL调所有已开启的组。灰色组不参与。
+3. 点底部「功率」或上滑进入调值页。点中间读数，选择功率、次数、频率或焦距。点加减、横滑读数或转动拨轮，各组按原值相对变化。焦距按档变化，本机 M 不参与。改变功率或频率可能按灯体上限降低次数。
+4. 顶部 ALL与「选组」分开记录。调节时实时发送，数字表示当前范围的相对变化。点「应用」确认当前范围内四个项目的改动，偏移归零。两个范围的改动都要保留时，分别应用一次。
+5. 点左侧复位图标或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。在调值页短按 SET 可退出。
 6. 在「预设」中选空槽，点「保存」。勾选功率会一起保存组开关、功率、次数和频率，焦距单独勾选。旧版可能无法识别频闪预设，升级前请记录常用设置。
 
 | 勾选 A、B | 点项目名切换四项 |

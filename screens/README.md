@@ -1,6 +1,12 @@
 # 固件界面图集
 
-[iT32 系列下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/native-off-20261215) · [iT32R 待机修复](../iT32R/) · [V100 滑动修复](../V100/)
+[iT32 系列下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [iT32R 待机修复](../iT32R/) · [V100 滑动修复](../V100/)
+
+## 下拉菜单焦点
+
+**iT32、iT32R X5 联动版 · 下拉菜单焦点修复**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-drawer-focus-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-drawer-focus-20261216/SHA256SUMS.txt)
+
+[普通 iT32](iT32/) · [iT32R 联动版](iT32R/)
 
 ## 普通 iT32 正常闪光从属页
 
@@ -8,7 +14,7 @@
 
 ## 主控频闪
 
-[下载离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Preview.html) · [12 月 14 日截图和日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [本次修复记录](../sony-zh/diagnostics/) · [固件下载](../)
+[下载历史离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/native-off-20261215/Preview.html) · [12 月 14 日截图和日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Checks-LCD.zip) · [本次修复记录](../sony-zh/diagnostics/) · [固件下载](../)
 
 下图沿用 12 月 14 日版的 LCD 仿真截图。图中关闭组若显示「关」，本版对应位置已恢复为 `OFF`。iT32R 后续只更新 X5 联动版，V100 各卡口分别展示。
 

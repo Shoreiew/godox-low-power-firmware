@@ -48,6 +48,8 @@ static int menu6(Area *a) {
     if (!M10 || MEM8(0x20000be3) != 1 || !MEM8(0x20000db4) || !o || PTR(0x1000fa78) ||
         STATE->page || !NATIVE(int (*)(void *), 0x804e4b4)(o))
         return 0;
+    if (PTR((uint8_t *)o + 4) != PTR(0x20000c88))
+        return 0;
     *a = *(Area *)((uint8_t *)o + 20);
     return 1;
 }
@@ -266,6 +268,50 @@ static void draw_quick(void *c) {
         }
     }
 }
+// Wheel reserve, outside the radio bytes and touch latch.
+#define EXTRA MEM8(0x1000f71e)
+#define MENU_KEY MEM8(0x1000f71d)
+static void *drawer_focus(void);
+static uint8_t *menu_child(int i) {
+    static const uint8_t order[] = {0, 6, 2, 7, 4, 1, 5, 3, 8, 9};
+    void *grid = PTR(0x20000c88);
+    return grid ? NATIVE(void *(*)(void *, int), 0x804cbc0)(grid, order[i]) : 0;
+}
+static int extra_card(int i) {
+    return i == 5 || (IS_R && i == 6);
+}
+// Same 56-byte draw descriptor as fill_opa. The native card uses radius 8,
+// a two-pixel border and all four sides. Keep background opacity zero.
+static void menu_frame(void *c, Area a) {
+    union {
+        uint32_t align;
+        uint16_t words[28];
+        uint8_t bytes[56];
+    } style;
+    NATIVE(void (*)(void *, unsigned), 0x804b618)(&style, sizeof style);
+    style.words[0] = 8;
+    style.words[15] = 65535;
+    style.words[16] = 2;
+    style.bytes[34] = 255;
+    style.bytes[35] = 0x1e;
+    void (*draw)(void *, void *, const Area *) =
+        *(void (**)(void *, void *, const Area *))((uint8_t *)c + 16);
+    if (draw)
+        draw(c, &style, &a);
+}
+static void native_highlight(void *f) {
+    NATIVE(void (*)(void *, unsigned), IS_R ? 0x804b78e : 0x804b806)(f, 6);
+}
+static void release_extra(void) {
+    if (!EXTRA)
+        return;
+    EXTRA = MENU_KEY = 0;
+    uint8_t *f = drawer_focus();
+    if (f && PTR(f + 4) == PTR(0x20000c88)) {
+        native_highlight(f);
+        invalidate(PTR(0x20000c88));
+    }
+}
 int liveDraw(void *o, unsigned event, void *c) {
     int rc = NATIVE(int (*)(void *, unsigned, void *), IS_R ? 0x8097d14 : 0x808c826)(o, event, c);
     if (rc == 1 && c && o == top_layer()) {
@@ -280,10 +326,17 @@ int liveDraw(void *o, unsigned event, void *c) {
             a.x1 += 155;
             a.x2 += 155;
             fill(c, a, 0x18c3, 8);
+            if (drawer_focus() == PTR(0x1000ff88) && !FIELD && !EXTRA)
+                menu_frame(c, a);
             a.y1 += 15;
             label_font(c, a, "Step", 65535, 0x806ffd0);
         }
 #endif
+        if (extra_card(EXTRA) && !FIELD && here()) {
+            uint8_t *card = menu_child(EXTRA);
+            if (card)
+                menu_frame(c, *(Area *)(card + 20));
+        }
         if (FIELD && here())
             paint(c);
         else if (Q->quick && master_ready())
@@ -366,12 +419,23 @@ static void dial_link(int d, int click) {
     }
     sync_edit();
 }
+#if !IS_R
+static void open_step(void) {
+    STATE->page = 2;
+    void *display = NATIVE(void *(*)(void), 0x8042f54)();
+    STATE->screen = display ? *(void **)((uint8_t *)display + 16) : 0;
+    refresh();
+}
+#endif
 void liveTouch(void *data) {
     uint8_t *level = (uint8_t *)data + 14;
     int x = bound(((int16_t *)data)[0], 0, 319), y = bound(((int16_t *)data)[1], 0, 171),
         down = !!*level;
-    if (down)
+    if (down) {
+        if (!FIELD)
+            release_extra();
         DIAL_TAG = 0;
+    }
     if (M10)
         Q->root = 0;
     if (!master_ready()) {
@@ -451,10 +515,7 @@ void liveTouch(void *data) {
         *held = 0;
         if (!down && menu6(&a) && x >= 165 && y >= a.y1 && y <= a.y2) {
             NATIVE(void (*)(void *), 0x8091000)(data);
-            STATE->page = 2;
-            void *display = NATIVE(void *(*)(void), 0x8042f54)();
-            STATE->screen = display ? *(void **)((uint8_t *)display + 16) : 0;
-            refresh();
+            open_step();
             *level = 0;
             return;
         }
@@ -464,6 +525,69 @@ void liveTouch(void *data) {
 #endif
     NATIVE(void (*)(void *), IS_R ? 0x808abd8 : 0x8091000)(data);
 }
+// Gr uses one native object for the last two positions. Multi on R registers
+// Step before the preceding row. Navigate by screen order, never by heap order.
+static void *drawer_focus(void) {
+    void *g = PTR(0x20001058);
+    return g ? NATIVE(void *(*)(void *), 0x804854c)(g) : 0;
+}
+static void drawer_move(void) {
+    volatile int *delta = (volatile int *)0x20000094;
+    unsigned scene = MEM8(0x20000be3);
+    if (!*delta || !DRAWER || STATE->page || scene > 2 || PTR(0x1000fa78) ||
+        PTR(0x1000ffbc) || MEM8(0x20000bde))
+        return;
+    void *grid = PTR(0x20000c88), *f = drawer_focus();
+    if (!grid || !f || PTR((uint8_t *)f + 4) != grid)
+        return;
+
+    int i = 0, d = *delta > 0 ? 1 : -1;
+    while (i < 10 && menu_child(i) != f)
+        i++;
+    if (i == 10)
+        return;
+    if (extra_card(EXTRA))
+        i = EXTRA;
+    unsigned brand = MEM8(0x200000bc);
+    int shoot_enabled = brand >= 1 && brand <= 7 && brand != 6;
+    invalidate(grid);
+    if (scene == 1 && !M10 && shoot_enabled && i == 8 && !!(STATE->flags & 32) == (d < 0)) {
+        *delta = d; // native Gr virtual Step transition
+        return;
+    }
+    *delta = 0;
+    for (int n = 0; n < 10; ++n) {
+        i = (i + d + 10) % 10;
+        uint8_t *target = menu_child(i);
+        if (!target || (MEM8(target + 28) & 1))
+            continue;
+        int proxy = extra_card(i) && here();
+        if (!proxy && (MEM8(target + 32) & 128))
+            continue;
+        // Outside master mode both models supply a real Step object. Some
+        // R mounts omit the last row entirely. Never synthesize a missing tile.
+        if (i == 8 && (scene != 1 || target != PTR(0x1000ff88)))
+            continue;
+        if (i == 9 && !(IS_R ? target == PTR(0x1000fb54) : (MEM8(target + 31) & 0x40)))
+            continue;
+        if (proxy) {
+            EXTRA = i;
+            NATIVE(void (*)(void *, unsigned), IS_R ? 0x804c0c0 : 0x804c138)(f, 6);
+        } else {
+            EXTRA = 0;
+            NATIVE(void (*)(void *), 0x804842c)(target);
+            if (target == f)
+                native_highlight(f);
+        }
+        Area *a = (Area *)(target + 20);
+        if (a->y1 < 0 || a->y2 >= 172)
+            NATIVE(void (*)(void *, int, int), IS_R ? 0x804f7cc : 0x804f844)
+            (grid, (i / 2 - (i >= 2 && a->y1 >= 0)) * 81, 0);
+        if (!M10 && i == 8 && (d < 0 || !shoot_enabled))
+            *delta = 1;
+        break;
+    }
+}
 void liveEncoder(void *d, void *data) {
     if (M10 || !master_ready())
         Q->root = 0;
@@ -471,6 +595,10 @@ void liveEncoder(void *d, void *data) {
         closeLink();
     if (W->key || !M10 || (!FIELD && DRAWER))
         DIAL_TAG = 0;
+    if (!here()) {
+        release_extra();
+        MENU_KEY = 0;
+    }
     if (FIELD || wheel_live() || (gr_live() && !visible_mask()) || (Q->quick && master_ready())) {
         int v = *(volatile int *)0x20000094;
         *(volatile int *)0x20000094 = 0;
@@ -495,10 +623,35 @@ void liveEncoder(void *d, void *data) {
         *k = 0;
         return;
     }
-    W->panel = W->key = W->focus = 0;
+    W->panel = W->focus = W->key = 0;
     if (Q->hidden && gr_live())
         gr_layout(0);
+    drawer_move();
     NATIVE(void (*)(void *, void *), IS_R ? 0x809f868 : 0x809647e)(d, data);
+    int choice = extra_card(EXTRA) ? EXTRA : 0;
+#if !IS_R
+    Area a;
+    if (!choice && here() && menu6(&a) && drawer_focus() == PTR(0x1000ff88))
+        choice = 9;
+#endif
+    if (choice) {
+        uint8_t *key = (uint8_t *)data + 14;
+        int click = !*key && MENU_KEY == choice;
+        MENU_KEY = *key ? choice : 0;
+        *key = 0;
+        if (click) {
+            if (choice == 5)
+                open_link();
+#if IS_R
+            else
+                NATIVE(void (*)(unsigned), 0x80a6d6c)(5);
+#else
+            else
+                open_step();
+#endif
+        }
+    } else
+        MENU_KEY = 0;
 }
 const uint8_t *large_glyph(const void *font, unsigned cp) {
     typedef const uint8_t *(*Reader)(const void *, unsigned);

@@ -314,13 +314,24 @@ def it(r, folder):
     for a, b, k in edits:
         if k == "live group controls":
             img.space(a, b)
+    # Remaining compressed glyph storage up to the first index, fixed parent images.
+    lo, hi = (0x806EDE0, 0x806F484) if r else (0x8077978, 0x8077AD4)
+    assert any(b == lo and k == "live group controls" for a, b, k in edits)
+    assert any(a == hi and k == "glyph indices" for a, b, k in edits)
+    img.space(lo, hi)
     if not r:
         for a, n in TEST7:
             img.space(a, a + n)
     for f, n in (
         [(0x8087180, 15), (0x808F488, 16), (0x8092E74, 17)]
         if r
-        else [(0x809B17C, 16), (0x80A1C6C, 8)]
+        else [
+            (0x8097AA4, 2),
+            (0x8087BD0, 2),
+            (0x8084EE8, 2),
+            (0x809B17C, 16),
+            (0x80A1C6C, 8),
+        ]
     ):
         img.compress(f, n, 0x8047998 - 0x78 * r)
     with tempfile.TemporaryDirectory() as tmp:
