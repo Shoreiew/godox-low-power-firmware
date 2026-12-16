@@ -6,6 +6,104 @@ OUT = H / 'output/multi'
 OUT.mkdir(exist_ok=True)
 
 
+def local_controls(r, role):
+    from test_drawer import board, paths
+    b = board(r, role, 2, path=H / 'output/it' / paths[r])
+    # These tests start after reset. Supply the C runtime's whitespace table
+    # for strtol on the numeric-only labels used by the native Hz wheels.
+    table = bytearray(256)
+    for ch in b' \t\n\r\v\f':
+        table[ch] = 1
+    b.u.mem_write(0x20038000, bytes(table))
+    b.u.mem_write(b.read(0x800c7b8, 4) + 4, (0x20038000).to_bytes(4, 'little'))
+    a = 0x1000ff34 + role // 2
+    b.settle(2)
+    for step in (0, 1):
+        b.set(0x20000115, step)
+        b.tap(36, 122)
+        saved = b.read(a)
+        assert 20 < saved <= 100
+        b.tap(156, 111)
+        assert b.read(a) == 255
+        img = frame(b)
+        box = img.crop((0, 78, 320, 172)).getbbox()
+        assert abs(box[0] + box[2] - 320) <= 2 and box[3] - box[1] == 32, box
+        img.save(OUT / f'{r}-{role}-off.png')
+        b.tap(160, 111)
+        assert b.read(a) == saved
+    b.tap(250, 52)
+    img = frame(b)
+    img.save(OUT / f'{r}-{role}-Hz.png')
+    for x in (104, 216):
+        box = img.crop((x - 40, 6, x + 40, 48)).getbbox()
+        assert box[2] - box[0] >= 49 and box[3] - box[1] >= 23, box
+        b.tap(x, 105)
+        assert b.read(a) == saved
+    b.tap(284, 20)
+    assert not b.get(0x20000b1a)
+    b.drag(210, 115, 122, 115)
+    assert b.read(a) != 255
+    print('PASS local Multi OFF and Hz', r, role)
+
+
+def quick_stress(r):
+    from testit import select, mask, visible
+    b = launch(r, 2)
+    b.dir = OUT
+    select(b, [2, 5, 16])
+    assert visible(b) == mask(2, 5, 16)
+    for selected in (5, 16, 2):
+        before = frame(b).crop((3, 30, 60, 170))
+        b.touch(28, 132, 1)
+        b.call(b.sym['multi_restore'], raw=True)
+        b.touch(28, 95, 1)
+        b.touch(28, 95, 2)
+        b.settle(3)
+        assert b.read(W + 52) == selected
+        assert before != frame(b).crop((3, 30, 60, 170))
+    b.drag(300, 150, 90, 150)
+    assert params(b, 2)[0] == 100 and not b.read(W + 69)
+    b.tap(265, 53)
+    assert frame(b).getpixel((3, 64)) == (255, 255, 255)
+    b.drag(92, 92, 215, 92)
+    pixels = memoryview(b.frame).cast('H')
+    assert pixels[94 * 320 + 105] == pixels[64 * 320 + 3] == 0xfce1
+    frame(b).save(OUT / f'{r}-zoom-drag.png')
+    press(b)
+    b.settle(2)
+    assert pixels[64 * 320 + 3] == 65535
+    print('PASS quick selection, wheel, slider and zoom focus', r)
+
+
+def check_off(r):
+    b = launch(r, 2)
+    b.dir = OUT
+    b.capture(f'{r}-initial')
+    original = params(b, 1)
+    assert original[0] == 148
+    for focus in (1, 2, 3, 0, 1):
+        press(b)
+        b.settle(2)
+        assert b.read(W + 53) == focus and params(b, 1) == original
+        pixel = memoryview(b.frame).cast('H')[132 * 320 + 191]
+        assert (pixel == 0xfd00) == (focus == 1), (focus, hex(pixel))
+    frame(b).save(OUT / f'{r}-off-focus.png')
+    for power, direction in ((20, 1), (97, -1)):
+        b.u.mem_write(W + 3, bytes([power | 128, 1, 1]))
+        b.poll(direction)
+        assert params(b, 1) == (power, 1, 1)
+        b.poll(direction)
+        assert (params(b, 1)[0] - power) * direction > 0
+    toggle_power(b)
+    saved = params(b, 1)
+    assert saved[0] & 128
+    for _ in range(3):
+        press(b)
+    b.poll(1)
+    assert b.read(W + 52) != 1 and params(b, 1) == saved
+    print('PASS Multi SET OFF', r)
+
+
 def check(r):
     b = launch(r, 2)
     b.dir = OUT
@@ -97,4 +195,8 @@ def check(r):
 
 if __name__ == '__main__':
     for model in (0,1):
+        for role in (0, 2):
+            local_controls(model, role)
+        quick_stress(model)
+        check_off(model)
         check(model)

@@ -5,7 +5,13 @@ static void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
-static void refresh(void) { invalidate(top_layer()); }
+static void refresh(void) {
+    uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
+    if (display) {
+        invalidate(PTR(display + 16));
+        invalidate(PTR(display + 32));
+    }
+}
 // Wheel reserve bytes 80..84. Radio state starts at 85, touch hold at 95.
 #define DIAL_TIME (*(volatile uint32_t *)0x1000f710)
 #define DIAL_TAG MEM8(0x1000f714)
@@ -323,6 +329,20 @@ static void release_extra(void) {
         invalidate(PTR(0x20000c88));
     }
 }
+static __attribute__((noinline)) int power_header(void) {
+    return !STATE->page && !Q->quick && !FIELD && (!M10 || !W->panel) && master_ready();
+}
+// The native Multi formatter leaves the last number on screen for 0xff.
+// Use the actual local/RX power slot and keep the two remembered values separate.
+static uint8_t *local_pulse(void) {
+    unsigned role = MEM8(0x20000be3);
+    if (!M10 || STATE->page || DRAWER || MEM8(0x20000b1a) || PTR(0x1000fa78) ||
+        PTR(0x1000ffbc) || MEM8(0x20000bde) || MEM8(0x20000bdd) ||
+        !((role == 0 && MEM8(0x20000828) == 0) || (role == 2 && MEM8(0x20000828) == 4)))
+        return 0;
+    unsigned slot = role ? MEM8(0x20000b18) : 0;
+    return slot <= 16 ? (uint8_t *)(0x1000ff34 + slot) : 0;
+}
 int liveDraw(void *o, unsigned event, void *c) {
     int rc = NATIVE(int (*)(void *, unsigned, void *), IS_R ? 0x8097d14 : 0x808c826)(o, event, c);
     if (rc != 1 || !c)
@@ -334,6 +354,17 @@ int liveDraw(void *o, unsigned event, void *c) {
     if (o == PTR(display + 16) && M10 && !STATE->page && !W->panel && B10 <= 1 &&
         MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3)
         wheel_draw(c);
+    if (o == PTR(display + 16) && power_header()) {
+        fill(c, (Area){132, 2, 180, 26}, 0x18c3, 8);
+        label_font(c, (Area){132, 3, 180, 26}, "Step", 65535, 0x806ffd0);
+    }
+    if (o == PTR(display + 16)) {
+        uint8_t *p = local_pulse();
+        if (p && *p == 255) {
+            fill(c, (Area){0, 78, 319, 171}, 0, 0);
+            label_font(c, (Area){0, 97, 319, 144}, "OFF", 65535, 0x807bee4);
+        }
+    }
     // Use the grid's own clip while it slides, before DRAWER is latched.
     if (o == PTR(0x20000c88) && M10 && MEM8(0x20000be3) == 1) {
         if (!FIELD) {
@@ -351,6 +382,13 @@ int liveDraw(void *o, unsigned event, void *c) {
         }
     }
     if (o == PTR(display + 32)) {
+        if (M10 && MEM8(0x20000be3) != 1 && MEM8(0x20000b1a) == 255 && !DRAWER &&
+            !STATE->page && MEM8(0x2000152c + MEM8(0x200000d8)) != 1) {
+            // The native labels clip text to 40 px. Reuse the master caption geometry.
+            fill(c, (Area){62, 8, 257, 44}, 0, 0);
+            label_font(c, (Area){50, 15, 157, 43}, "次数", 0xce59, 0x80651ac);
+            label_font(c, (Area){162, 15, 269, 43}, "频率", 0xce59, 0x80651ac);
+        }
 #if !IS_R
         Area a;
         if (menu6(&a)) {
@@ -478,6 +516,31 @@ void liveTouch(void *data) {
     uint8_t *level = (uint8_t *)data + 14;
     int x = bound(((int16_t *)data)[0], 0, 319), y = bound(((int16_t *)data)[1], 0, 171),
         down = !!*level;
+    // Observe the native slider gesture. Only a stationary release on the number toggles.
+    uint8_t *cell = local_pulse();
+    if (cell && down && !STATE->pressed && !Q->reservedTap && x >= 68 && x < 252 && y >= 83 && y < 142) {
+        Q->reservedTap = 1;
+        Q->gx = x;
+        Q->gy = y;
+    }
+    if (Q->reservedTap) {
+        if (!cell || magnitude(x - Q->gx) > 10 || magnitude(y - Q->gy) > 10)
+            Q->reservedTap = 2;
+        if (!down) {
+            if (cell && Q->reservedTap == 1) {
+                uint8_t *saved = &Q->saved[MEM8(0x20000be3) == 2];
+                if (*cell == 255)
+                    *cell = bound(*saved, 20, active_cap());
+                else {
+                    *saved = *cell;
+                    *cell = 255;
+                }
+                NATIVE(void (*)(void), 0x8059290)();
+                refresh();
+            }
+            Q->reservedTap = 0;
+        }
+    }
     if (down) {
         if (!FIELD)
             release_extra();
@@ -572,7 +635,13 @@ void liveTouch(void *data) {
     if (down && menu6(&a) && y >= a.y1 && y <= a.y2 && x >= 165 && !STATE->pressed)
         *held = 1;
 #endif
+    // Use the native OPEN_STEP lock for release, drag cancellation and menu swipes.
+    int step = down && !STATE->pressed && x >= 132 && x <= 180 && y <= 27 && power_header();
     NATIVE(void (*)(void *), IS_R ? 0x808abd8 : 0x8091000)(data);
+    if (step && STATE->pressed) {
+        STATE->lock = 2;
+        *level = 0;
+    }
 }
 // Gr uses one native object for the last two positions. Multi on R registers
 // Step before the preceding row. Navigate by screen order, never by heap order.

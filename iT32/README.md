@@ -1,20 +1,20 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R7 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi R8 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
-[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32-Manual.html)
+[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Manual.html)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
 
-## Multi 联调 R7
+## Multi 联调 R8
 
 Gr 和 Multi 中已开启的 M、A 等组号显示白字，保留彩色下划线。Multi 联调沿用 Gr 的选灯规则，橙色表示已选。点 ALL 全选或取消全选，点右下角返回箭头退出。
 
 **选灯试闪**　勾选后仅选中的灯参与试闪，未勾选时所有已开启组参与。未选组会临时关闭，拍摄全部组前请退出联调并确认恢复。本机 M 与无线 A 独立，M 可调功率、次数和频率，焦距仅对无线组生效。
 
-iT32 和 iT32R X5 的机顶及从属页在 TTL、M、Multi 下统一显示 Step，下拉菜单保留中文「步长」。保留 TTL 1210 和索尼机顶回传保护。
+iT32 和 iT32R X5 的 Multi 机顶与从属页支持单击功率关闭，再点 OFF 恢复。主控 SET 依次选择组别、功率（含 OFF）、次数、频率。选中 OFF 时显示橙色下划线，拨轮第一格恢复功率。修复快选后组别滚轮和功率条失去响应的问题。主控功率页、机顶、从属和下拉菜单统一显示 Step，补全次数和频率标题，统一预设页中文字号。
 
 ## 12 月 16 日更新 · TTL 1210
 
@@ -31,7 +31,7 @@ iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功
 <details>
 <summary>模拟验证与已知限制</summary>
 
-[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
+[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
 
 </details>
 

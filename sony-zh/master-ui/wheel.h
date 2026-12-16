@@ -94,7 +94,7 @@ static void change10(int d, int toggle) {
         W->sel = next_group(s, bound(d, -16, 16), visible_mask());
     } else if (f == 1)
         p->power =
-            (p->power & 128) | raw12(bound(units12(p->power & 127) - d, units12(20), units12(100)));
+            raw12(bound(units12(p->power & 127) - d, units12(20), units12(100)));
     else if (f == 2)
         p->count = bound(p->count + d, 1, 100);
     else if (f == 3)
@@ -109,7 +109,7 @@ static void change10(int d, int toggle) {
         if (s)
             W->dirty |= 1u << (s - 1);
     }
-    invalidate(top_layer());
+    refresh();
 }
 static void close11(void) {
     if (W->panel == 2)
@@ -231,6 +231,8 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
     }
     if (p->power & 128) {
         native_power_off(c);
+        if (f == 1)
+            fill(c, (Area){151, 131, 231, 134}, ACC10, 2);
         return;
     }
     char b[8] = {'/'};
@@ -302,9 +304,11 @@ void multi_rf(unsigned force) {
     }
 }
 void multi_restore(void) {
+    if (M10)
+        return;
     if (!Q->quick)
         W->panel = W->key = W->press = W->focus = 0;
-    if (!EX10(9) || !tx10() || M10)
+    if (!EX10(9) || !tx10())
         return;
     EX10(7) = EX10(9) = 0;
     if (EX10(5) != MEM8(0x20000829) || EX10(6) != MEM8(0x2000082b) || EX10(8) != B10)

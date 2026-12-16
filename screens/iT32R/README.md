@@ -1,8 +1,8 @@
 # iT32R · R 版 · V1.02
 
-**iT32R V1.02 · Multi R7 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32R_V1.02.bin) · [全部机型](../../README.md#最新固件下载)
+**iT32R V1.02 · Multi R8 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32R_V1.02.bin) · [全部机型](../../README.md#最新固件下载)
 
-**iT32、iT32R X5 联动版 · Multi 主控与从属**　[正式版说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/SHA256SUMS.txt)
+**iT32、iT32R X5 联动版 · Multi 主控与从属**　[正式版说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/SHA256SUMS.txt)
 
 iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功率设置，最低可调至 1/1024。索尼机顶 M 档回报保护保持不变。
 
@@ -30,3 +30,7 @@ iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功
 | ![Multi 步长](Drawer-Multi-Step.png) | ![从属步长](Drawer-RX-Step.png) |
 
 ![Gr 已开启组号](GrBadge.png)
+
+![次数与频率](Hz.png)
+
+![预设](Preset.png)

@@ -353,11 +353,33 @@ static void long_key(void) {
 }
 /* Keep the native Gr zoom widget tree and its event dispatch. Never claim a
  * release from another screen, or enter a list during a transition. */
-extern void switch_zoom(unsigned, unsigned);
+extern void switch_zoom(unsigned, unsigned), focus_row(unsigned);
 extern int gr_set(unsigned, unsigned), gr_get(unsigned);
 static int in_zoom(void) {
     unsigned root = WORD(SCREEN + 0x68);
     return U(SCREEN + 7) == 1 && root && (WORD(root + 16) & 0xfe000000u) == 0x5a000000u;
+}
+// LVGL owns row positions, scroll physics and the native badges. Limit only
+// the list's paint pass, without changing its size, visibility or input flags.
+extern void native_child_draw(void *, unsigned);
+void multi_child_draw(void *ctx, unsigned obj) {
+    if (obj && obj == WORD(GR_LIST) && multi() && !in_zoom() && visible() &&
+        WORD(obj + 4) == WORD(SCREEN + 0x68)) {
+        if (S->page == PAIR || S->page == LINK)
+            return;
+        const int16_t **clip = (const int16_t **)((uint8_t *)ctx + 8);
+        const int16_t *old = *clip;
+        if (old && old[2] >= 46) {
+            if (old[0] >= 46)
+                return;
+            int16_t badge[4] = {old[0], old[1], 45, old[3]};
+            *clip = badge;
+            native_child_draw(ctx, obj);
+            *clip = old;
+            return;
+        }
+    }
+    native_child_draw(ctx, obj);
 }
 int zoom_read(unsigned group) {
     if (!multi() || !S->started || group >= 16)
@@ -399,8 +421,12 @@ static void enter_zoom(void) {
         return;
     S->field = S->page = S->key = 0;
     S->zoom_owned = 1;
-    scroll_by(list, 0, -*(volatile int16_t *)(spec + 18), 0);
+    int selected = ordinal(S->sel);
     switch_zoom(root, 1);
+    unsigned row = child(list, selected);
+    if (row)
+        focus_row(row);
+    scroll_by(list, 0, -86 * S->top - *(volatile int16_t *)(spec + 18), 0);
     invalid(root);
 }
 static int hit_row(int y) {
@@ -438,10 +464,12 @@ static void tap(int x, int y) {
         return;
     }
     int i = hit_row(y);
-    if (x < 48 && i == S->sel && !S->field)
-        toggle();
     S->sel = i;
     S->field = 0;
+    if (x < 48 || (x >= 100 && x < 315)) {
+        toggle();
+        return;
+    }
     if (x >= 48 && enabled(i)) {
         if (x < 372) {
             S->field = 1;
@@ -650,6 +678,8 @@ unsigned read_input(unsigned device, Data *d) {
                 if (!d->down &&
                     (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 48 && dx > 2 * dy))) {
                     unsigned root = WORD(SCREEN + 0x68);
+                    // Return the native group to the same default used by switch_zoom.
+                    focus_row(child(WORD(GR_LIST), 0));
                     switch_zoom(root, 0);
                     show_zoom(root, WORD(GR_LIST), 1);
                     S->zoom_owned = 0;
@@ -751,10 +781,16 @@ unsigned read_input(unsigned device, Data *d) {
             int body = !S->page && (S->drag == 1 && !first ||
                                     ((first ? y : S->y) >= 42 && (first ? y : S->y) < 296));
 
-            int prev_y = S->y, prev_field = S->field;
+            int prev_field = S->field;
+            int pair = S->page == PAIR;
+            Pulse before = pair ? get_row(S->sel) : (Pulse){0};
             touch(x, y, d->down);
-            dirty = !d->down || S->drag == 2 ||
-                    (S->drag == 3 && (prev_y != S->y || prev_field != S->field));
+            if (pair) {
+                Pulse after = get_row(S->sel);
+                dirty = S->page != PAIR || prev_field != S->field ||
+                        before.n != after.n || before.h != after.h;
+            } else
+                dirty = !d->down || S->drag == 2;
             if (body && d->down && (first || !S->drag || S->drag == 1)) {
                 unsigned list = WORD(GR_LIST);
 
@@ -1087,12 +1123,16 @@ static void pair_value(int y, Pulse r, int sel) {
 // Preserve the native glyph mask and colored underline. Gr uses a muted
 // foreground even for active rows. Lift just the grey text ramp to white.
 static void bright_badge(int y) {
+    // Disabled Gr badges use a darker native grey ramp (8..13).
+    int mid = clamp(y + 32, 42, 295);
+    int low = (S->lcd[480 * mid + 4] >> 11) == 8 ? 8 : 10;
+    int span = low == 8 ? 4 : 15;
     for (int j = clamp(y + 10, 42, 296); j < clamp(y + 59, 42, 296); j++) {
         uint16_t *p = S->lcd + 480 * j;
         for (int x = 3; x < 46; x++) {
             unsigned c = p[x], v = c >> 11;
-            if (v > 10 && v <= 25 && (c & 31) == v) {
-                v = 10 + ((v - 10) * 21 + 7) / 15;
+            if (v > low && v <= (low == 8 ? 13 : 25) && (c & 31) == v) {
+                v = clamp(low + ((v - low) * (31 - low) + span / 2) / span, low, 31);
                 p[x] = v * 2113 + (v >= 16 ? 32 : 0);
             }
         }
@@ -1112,8 +1152,8 @@ static void list(void) {
         rect(0, y, 2, 82, 0);
         rect(46, y + 2, 322, 78, FILL);
         rect(372, y + 2, 108, 78, FILL);
+        bright_badge(y);
         if (on) {
-            bright_badge(y);
             rect(65, y + 38, 26, 6, WHITE);
             rect(323, y + 38, 26, 6, WHITE);
             rect(333, y + 28, 6, 26, WHITE);
@@ -1286,6 +1326,12 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                 }
         } else if (visible() && in_zoom()) {
             S->lcd = p;
+            unsigned list_obj = WORD(GR_LIST);
+            if (list_obj && WORD(list_obj + 8)) {
+                int scroll = *(volatile int16_t *)(WORD(list_obj + 8) + 18);
+                for (int i = 0; i < 16 + SHIFT; i++)
+                    bright_badge(42 + scroll + 86 * i);
+            }
             return_button();
         } else if (g || visible()) {
             init();

@@ -16,12 +16,12 @@ extern void original(void *, const Style *, const Rect *, const uint8_t *, void 
 int metric(void *font, uint16_t *d, unsigned ch, unsigned next) {
     if (ch - FIRST >= TOTAL)
         return 0;
-    unsigned w = widths[ch - FIRST];
-    d[2] = w;
-    d[3] = w;
-    d[4] = w;
-    d[5] = 0;
-    d[6] = ((int)26 - (int)w) / 2;
+    const uint8_t *m = metrics + 4 * (ch - FIRST);
+    d[2] = m[0];
+    d[3] = m[1];
+    d[4] = m[2];
+    d[5] = m[3] & 15;
+    d[6] = (26 - m[0]) / 2 + (m[3] >> 4);
     ((uint8_t *)d)[14] = 1;
     return 1;
 }
@@ -47,7 +47,7 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
         return;
     }
     if (t && s->font && *t >= 'A' && *t < 0xf0 && t[1]) {
-        // All compact TTL, M and Multi header buttons. Drawer cards keep their translation.
+        // All compact TTL, M and Multi header buttons. Use the original English label in the drawer.
         if (r->x2 - r->x == 48 && r->y == 3 && t[0] == 'S' && t[1] == 't' && t[2] == 'e' &&
             t[3] == 'p' && !t[4]) {
             Style title = *s;

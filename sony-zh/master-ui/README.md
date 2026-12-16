@@ -1,6 +1,13 @@
-# V100、iT32 V1.18 与 iT32R V1.02 X5 Multi 联调 R7 正式版
+# V100、iT32 V1.18 与 iT32R V1.02 X5 · Multi R8 正式版
 
-[Multi 联调 R7 正式版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [模拟日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Checks.zip)
+[Multi R8 正式版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216)
+
+## R8 交互与验证范围
+
+iT32 和 iT32R 在机顶、从属 Multi 可单击功率切换 OFF，再点恢复。次数和频率使用完整标题。主控 SET 依次选中组别、功率（含 OFF）、次数和频率。OFF 选中时有橙色下划线，拨轮第一格恢复功率。快选返回后按可见组滚动，横拖功率条可从 OFF 开启。预设页中文统一采用 26 像素字模。
+
+V100 五个卡口共用 panel.c，各自链接原厂底包。Multi 保留 Gr 组标与惯性，限制重复绘制。点组标或中央 OFF 可直接开组。焦距页调用 Gr 原生入口和行焦点函数，保留当前滚动位置，选中行显示白框和橙条。运行 `python3.11 -B sony-zh/master-ui/testv.py N` 核对 N 口首段和末段组别。模拟帧无法验证实体屏幕扫描、实际出光或相机握手。
+
 
 ## 12 月 10 日协议适配
 
@@ -25,7 +32,7 @@ Gr 主控手动功率、Multi 主控、Multi 机顶和从属按同一次手势�
 
 `live.c` 让拨轮按可见行从左到右移动，识别 Gr 的虚拟步长和 Multi 的触摸入口。iT32 在 Multi 用灰显群拍的原生位置承载步长，白框和 SET 都指向右侧步长。iT32R 使用独立的步长对象。机顶和从属沿用各自的可用项。新增白框只绘制边框，使用原生圆角和线宽。`build_master.py` 额外无损压缩普通款的字模区，构建时校验逐字形解压结果。
 
-`ui.c` 保留原厂 Multi 标题。机顶和从属 TTL、M、Multi 顶栏显示 Step，使用原厂 Multi 字体，缺少的 e 和 p 由原厂完整字库补齐。下拉菜单保留中文。
+`ui.c` 保留原厂 Multi 标题。机顶和从属 TTL、M、Multi 顶栏显示 Step，使用原厂 Multi 字体，缺少的 e 和 p 由原厂完整字库补齐。主控功率页与下拉菜单也显示 Step。
 
 ## Multi 主控操作
 
@@ -35,7 +42,7 @@ Gr 主控手动功率、Multi 主控、Multi 机顶和从属按同一次手势�
 
 ## Multi 主控联调
 
-下拉菜单的群拍、联调、预设和步长采用 30 像素字模。可用的联调和预设保持深底白字，拨轮选中时只加白框。群拍在 Multi 下不可用。
+下拉菜单的群拍、联调、预设采用 30 像素字模。可用的联调和预设保持深底白字，拨轮选中时只加白框。群拍在 Multi 下不可用。
 
 三款灯的 Multi 选组页共用 `picker.h`，沿用 Gr 的选灯规则。选中的组高亮，最后一格 ALL 全选已开启的组，再点取消全选。右下角箭头退出。iT32 和 iT32R 也可用拨轮和 SET 操作。V100 C 口和不提供本机 M 的配置从 A 开始。
 

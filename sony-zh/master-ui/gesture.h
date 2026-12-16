@@ -147,7 +147,7 @@ static int wheel_touch(int x, int y, int down) {
     }
     int dx = x - W->x, dy = W->y - y, ax = magnitude(dx), ay = magnitude(dy);
     if (!W->moved && ((ax >= 6 && ax >= ay + 4) || ax >= 9 || ay >= 9)) {
-        if (ax > ay && W->x >= 286 && dx < 0)
+        if (ax > ay && W->x >= 286 && W->y < 140 && dx < 0)
             W->moved = 3;
         else if (ay > ax && W->x < 64) {
             W->moved = 1;
@@ -159,9 +159,9 @@ static int wheel_touch(int x, int y, int down) {
         } else
             W->moved = 4;
     }
-    if (W->moved == 1 && ay >= 32) {
-        change10(dy / 32, 0);
-        W->y -= dy / 32 * 32;
+    if (W->moved == 1 && ay >= 28) {
+        change10(dy / 28, 0);
+        W->y -= dy / 28 * 28;
     }
     if (W->moved == 2)
         power_drag(x);
@@ -215,8 +215,14 @@ static void wheel_key(int d, int down) {
         }
         return;
     }
-    if (d)
-        change10(dial_delta(-bound(d, -3, 3), W->focus, 0), 0);
+    if (d) {
+        // First detent on a focused OFF restores the remembered power exactly.
+        if (W->focus == 1 && (W->p[W->sel].power & 128)) {
+            DIAL_TAG = 0;
+            change10(0, 1);
+        } else
+            change10(dial_delta(-bound(d, -3, 3), W->focus, 0), 0);
+    }
     if (click) {
         if (W->panel == 1) {
             if (W->focus == 3)

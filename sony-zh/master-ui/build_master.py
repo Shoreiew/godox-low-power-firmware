@@ -197,15 +197,40 @@ def link(img, t, files, defs, entry, inc=()):
     def packed(name):
         return img.it and name.removeprefix(".rodata.ch").isdigit()
 
-    alloc = {a: [] for a, h in img.pool}
-    for n, k in parts:
-        fits = [
-            (h - a - sum(v if packed(key) else (v + 3) & ~3 for v, key in alloc[a]), a)
-            for a, h in img.pool
-        ]
-        assert max(fits)[0] >= n, (n, k, sum(v for v, a in fits), sorted(fits)[-4:])
-        a = min((v, a) for v, a in fits if v >= n)[1]
-        alloc[a].append((n, k))
+    # iT32 has dozens of small disjoint flash ranges. Pin the largest remaining
+    # section that fits, then fill its tail with a bounded subset of smaller ones.
+    if img.name.startswith("it/iT32/"):
+        alloc = {}
+        remaining = parts.copy()
+        ranges = [(h - a, a) for a, h in img.pool]
+        for size, a in sorted(ranges, key=lambda x: (x[0] < 64, x), reverse=True):
+            choices = {}
+            for n,k in remaining:
+                w = n if packed(k) else (n+3)&~3
+                if w > size:
+                    continue
+                if not choices:
+                    choices[w] = [(n,k)]
+                else:
+                    for total, items in list(choices.items()):
+                        if total+w <= size and total+w not in choices:
+                            choices[total+w] = items + [(n,k)]
+                if size in choices:
+                    break
+            alloc[a] = choices[max(choices)] if choices else []
+            for item in alloc[a]:
+                remaining.remove(item)
+        assert not remaining, remaining
+    else:
+        alloc = {a: [] for a, h in img.pool}
+        for n, k in parts:
+            fits = [
+                (h - a - sum(v if packed(key) else (v + 3) & ~3 for v, key in alloc[a]), a)
+                for a, h in img.pool
+            ]
+            assert max(fits)[0] >= n, (n, k, sum(v for v, a in fits), sorted(fits)[-4:])
+            a = min((v, a) for v, a in fits if v >= n)[1]
+            alloc[a].append((n, k))
     assemble(
         "".join(
             f".link{a} {a:#x} : {{ "
@@ -237,10 +262,27 @@ def dictionary(t):
     mapping = {
         k: v
         for k, v in labels.items()
-        if k not in ("AUTO", "Auto", "Multi", "MULTI", "ALL")
+        if k not in ("AUTO", "Auto", "Multi", "MULTI", "ALL", "Step")
     }
+    # Keep only glyphs reachable from the current translation table and ZoomAuto.
+    needed = set("".join(mapping.values()) + "AUTO")
+    glyphs = [g for c, g in zip(chars, glyphs) if c in needed]
+    chars = "".join(c for c in chars if c in needed)
     parts = encoded_entries(mapping, chars)
     widths = [{50: 20, 61: 22, 72: 24, 85: 26, 113: 30}[len(g)] for g in glyphs]
+    # Pack only the ink rectangle. Keep the original advance and bearing so
+    # trimming blank margins does not move the glyph on screen.
+    metrics = []
+    for i, (g, w) in enumerate(zip(glyphs, widths)):
+        bits = "".join(f"{v:08b}" for v in g)[:w*w]
+        ink = [(j % w, j // w) for j, v in enumerate(bits) if v == "1"]
+        xs, ys = zip(*ink)
+        left, top = min(xs), min(ys)
+        right, bottom = max(xs)+1, max(ys)+1
+        cropped = "".join(bits[j*w+left:j*w+right] for j in range(top, bottom))
+        glyphs[i] = int(cropped + "0" * (-len(cropped) % 8), 2).to_bytes((len(cropped)+7)//8, "big")
+        assert left < 16 and w-bottom < 16
+        metrics.extend([w, right-left, bottom-top, left | ((w-bottom)<<4)])
     parts.append(b"ZoomAuto\0" + bytes(36 + chars.index(c) for c in "AUTO") + b"\0")
 
     def block(name, data):
@@ -248,7 +290,7 @@ def dictionary(t):
 
     code = (
         f"#define FIRST 36\n#define TOTAL {len(chars)}\n#define GROUP_END {sum(map(len, parts[:2]))}\n"
-        + block("widths", widths)
+        + block("metrics", metrics)
         + block("words", b"".join(parts) + b"\0")
     )
     for i, g in enumerate(glyphs):
@@ -295,6 +337,9 @@ RADIO = {
 }
 RMAP.update(
     {
+        0x20000B18: 0x20000B1A,
+        0x20000B1A: 0x20000B1C,
+        0x8059290: 0x8059214,
         0x807ECC8: 0x807E928,
         0x807BEE4: 0x807BB44,
         0x8048540: 0x80484C8,
@@ -338,6 +383,10 @@ def it(r, folder):
         # Unused tail of Test5's 516-byte receiver allocation at 0x80871cc.
         assert img.data[0x7B294:0x7B3D0] == b"\xff" * 316
         img.space(0x8087294, 0x80873D0)
+        # Erased tail of the compressed OFF font, before its glyph table.
+        assert img.read(img.read(0x807BEE4 + 16) + 4) == 0x807BD6C
+        assert img.data[0x6F950:0x6FD68] == b"\xff" * 1048
+        img.space(0x807B950, 0x807BD68)
         for a, n in TEST7:
             img.space(a, a + n)
     for f, n in (
@@ -626,6 +675,18 @@ def v100(m, folder):
         invalid=dict(S=0x34D10, F=0x34CA0, C=0x34BC4, N=0x343F0, O=0x341A4)[m],
     )
     defs = {k: B + a + 1 for k, a in calls.items()}
+    # Only wrap the recursive child paint call in LVGL's redraw loop.
+    draw_loop = bytes.fromhex("b068006850f824102846")
+    assert img.data.count(draw_loop) == 1
+    paint = B + img.data.index(draw_loop) + len(draw_loop)
+    assert img.data[paint-B+4:paint-B+10] == bytes.fromhex("641ca045f5d8")
+    native = dict(S=0x8047214, C=0x804703C, F=0x8047174, O=0x8046648, N=0x804689C)[m]
+    defs["native_child_draw"] = native | 1
+    # Use the exact same lv_group_focus_obj as the OEM Gr zoom entry.
+    focus = dict(S=0x8036B60, C=0x8036A10, F=0x8036AF0, O=0x8035FF4, N=0x8036240)[m]
+    call = (nav["switch"] & ~1) + 56
+    assert img.data[call-B:call-B+4] == branch(call, focus, True)
+    defs["focus_row"] = focus | 1
     defs.update(switch_zoom=nav["switch"], gr_get=0x80BCE49, gr_set=0x80BCDDF)
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
@@ -660,6 +721,8 @@ def v100(m, folder):
         img.write(
             B + gr - delta, branch(B + gr - delta, syms[target]), "Gr relative travel"
         )
+    img.write(paint, branch(paint, syms["multi_child_draw"], True),
+              "Multi list paint clip", branch(paint, native, True))
     # Select the Gr content tree at construction, before the first refresh.
     # The later mode check still initializes native Multi count/rate state.
     anchor = bytes.fromhex("9c21daf8a401")

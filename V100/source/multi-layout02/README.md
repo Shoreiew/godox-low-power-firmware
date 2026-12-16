@@ -1,8 +1,8 @@
 # V100 主控频闪 Layout02 · 五卡口
 
-**V100 Multi UI R7 正式版** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100-Multi.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/SHA256SUMS.txt)
+**V100 Multi UI R8 正式版** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100-Multi.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/SHA256SUMS.txt)
 
-[当前界面源码与构建步骤](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/multi-link-r7-20261216/sony-zh/master-ui)　V100 五卡口位于 `output/v100/`，iT32 和 iT32R X5 位于 `output/it/`。
+[当前界面源码与构建步骤](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/multi-link-r8-20261216/sony-zh/master-ui)　V100 五卡口位于 `output/v100/`，iT32 和 iT32R X5 位于 `output/it/`。
 
 ## 早期版本与构建基线
 

@@ -3,7 +3,7 @@
 typedef struct {
     uint32_t hidden;
     uint8_t directRx[4]; // FIFO transaction state in ttl10.c
-    uint8_t quick, cursor, reservedTap, origin, grPress, grMoved, lastMode, edge;
+    uint8_t quick, cursor, reservedTap, origin, grPress, grMoved, saved[2];
     int16_t carry, prev, gx, gy;
     union {
         uint32_t sample, draft;
@@ -178,6 +178,7 @@ static void hide_groups(unsigned hidden) {
 }
 enum { ALL_GROUPS = 17, CANCEL = 18, ACCEPT = 19 };
 static void open_quick(void) {
+    STATE->pressed = STATE->lock = 0;
     Q->draft = visible_mask();
     Q->quick = 1;
     Q->cursor = bound(W->sel, 1 - B10, 16);

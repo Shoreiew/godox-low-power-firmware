@@ -8,31 +8,33 @@
 
 | 机型与说明 | 当前正式版 | 固件包 | 直接下载 |
 | --- | --- | --- | --- |
-| [iT32 普通版 · X5 联动](iT32/) | V1.18 · Multi R7 + TTL 1210 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32-Multi.zip) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32_V1.18.bin) |
-| [iT32R · X5 联动](iT32R/) | V1.02 · Multi R7 + TTL 1210 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32R-X5-Multi.zip) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32R_V1.02.bin) |
-| [V100S · 索尼](V100/) | V1.06 · Multi UI R7 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100S-V1.06-Multi-UI-R7.zip) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100S_V1.06.bin) |
-| [V100C · 佳能](V100/) | V1.11 · Multi UI R7 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100C-V1.11-Multi-UI-R7.zip) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100C_V1.11.bin) |
-| [V100F · 富士](V100/) | V1.03 · Multi UI R7 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100F-V1.03-Multi-UI-R7.zip) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100F_V1.03.bin) |
-| [V100N · 尼康](V100/) | V1.05 · Multi UI R7 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100N-V1.05-Multi-UI-R7.zip) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100N_V1.05.bin) |
-| [V100O · OM SYSTEM／松下](V100/) | V1.04 · Multi UI R7 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100O-V1.04-Multi-UI-R7.zip) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100O_V1.04.bin) |
+| [iT32 普通版 · X5 联动](iT32/) | V1.18 · Multi R8 + TTL 1210 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Multi.zip) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32_V1.18.bin) |
+| [iT32R · X5 联动](iT32R/) | V1.02 · Multi R8 + TTL 1210 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32R-X5-Multi.zip) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32R_V1.02.bin) |
+| [V100S · 索尼](V100/) | V1.06 · Multi UI R8 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100S-V1.06-Multi-UI-R8.zip) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100S_V1.06.bin) |
+| [V100C · 佳能](V100/) | V1.11 · Multi UI R8 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100C-V1.11-Multi-UI-R8.zip) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100C_V1.11.bin) |
+| [V100F · 富士](V100/) | V1.03 · Multi UI R8 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100F-V1.03-Multi-UI-R8.zip) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100F_V1.03.bin) |
+| [V100N · 尼康](V100/) | V1.05 · Multi UI R8 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100N-V1.05-Multi-UI-R8.zip) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100N_V1.05.bin) |
+| [V100O · OM SYSTEM／松下](V100/) | V1.04 · Multi UI R8 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100O-V1.04-Multi-UI-R8.zip) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100O_V1.04.bin) |
 
 [普通 iT32](iT32/) · [iT32R 联动版](iT32R/) · [V100 五卡口](V100/) · [界面图集](screens/) · [源码与重建](sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
 
-**12 月 16 日 · iT32 / iT32R**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip)
+**12 月 16 日 · iT32 / iT32R**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip)
 
-**12 月 16 日 · V100 Multi UI R7** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/V100-Multi.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/SHA256SUMS.txt)
+**12 月 16 日 · V100 Multi UI R8** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/V100-Multi.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/SHA256SUMS.txt)
 
-## 本次更新 · Multi 联调 R7
+## 本次更新 · Multi 联调 R8
+
+iT32 和 iT32R X5 的 Multi 机顶与从属页支持单击功率关闭，再点 OFF 恢复。主控 SET 依次选择组别、功率（含 OFF）、次数、频率。选中 OFF 时显示橙色下划线，拨轮第一格恢复功率。修复快选后组别滚轮和功率条失去响应的问题。主控功率页、机顶、从属和下拉菜单统一显示 Step，补全次数和频率标题，统一预设页中文字号。
 
 Gr 和 Multi 中已开启的 M、A 等组号显示白字，保留彩色下划线。Multi 联调沿用 Gr 的选灯规则，橙色表示已选。点 ALL 全选或取消全选，点右下角返回箭头退出。
 
 **选灯试闪**　勾选后仅选中的灯参与试闪，未勾选时所有已开启组参与。未选组会临时关闭，拍摄全部组前请退出联调并确认恢复。本机 M 与无线 A 独立，M 可调功率、次数和频率，焦距仅对无线组生效。
 
-V100 减少 Multi 主控列表和 Hz 滚轮的清屏重绘，修复模拟回放中反向滑动出现的黑条。V100S、F、O、N 支持本机 M，V100C 沿用原厂布局，从 A 组开始。
+V100 Multi 主控可直接点组标或 OFF 开组。焦距页复用 Gr 的原生选中行，保留滚动位置、白框和橙色滑条。减少快速滚动和 Hz 调节时的重复绘制。V100C 从 A 组开始，其余四个卡口支持本机 M。
 
-七份固件独立重建后 SHA-256 一致。10 套模拟测试通过，其中 V100 五卡口检查了 324 帧。实体屏幕闪烁、实际出光、无线通信和机身握手仍需实机验证。 [下载测试日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Checks.zip)
+七份固件从源码独立重建后 SHA-256 一致。V100 共用交互在 N 口验证，五卡口共检查 570 帧。模拟回放无法确认实体屏幕闪烁、实际出光、无线通信和机身握手表现。 [下载测试日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Checks.zip)
 
-### iT32 与 iT32R · Multi R7 + TTL 1210
+### iT32 与 iT32R · Multi R8 + TTL 1210
 
 无线从属使用 TTL 和「自动跟随」时，修复 X3-F、X3 Pro-F、X3-O 和 X3 Pro-O 发送完整 Direct EV 数据但没有 B9 时可能沿用上次功率的问题。增加连续帧、残帧及组别检查。保留原生 B9 优先级、机顶算法和内嵌 X5 固件。
 
@@ -64,9 +66,9 @@ iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功
 
 </details>
 
-### V100 · Multi UI R7
+### V100 · Multi UI R8
 
-![主控 Multi](screens/V100-Multi-R7/V100-Master.png)
+![主控 Multi](screens/V100-Multi-R8/V100-Master.png)
 
 V100 主控 Multi 使用 Gr 的组别列表和滑动惯性，右栏加粗显示次数与频率。Gr 与 Multi 顶栏均可切换 1/3 和 1/10 步长、进入联调。S、F、N、O 可单独调节本机 M，C 从 A 组开始。Multi 联调支持本机 M（如有）及 16 个无线组。
 
@@ -88,7 +90,7 @@ iT32 和 iT32R 在主控频闪页下拉点「联调」。V100 从顶栏或聚合
 
 | V100 · 调整次数与频率 | 调值页 · 全部已开启组 |
 | --- | --- |
-| ![V100 · 调整次数与频率](screens/V100-Multi-R7/V100-Frequency.png) | ![调值页 · 全部已开启组](screens/V100-Multi-R7/V100-Link.png) |
+| ![V100 · 调整次数与频率](screens/V100-Multi-R8/V100-Frequency.png) | ![调值页 · 全部已开启组](screens/V100-Multi-R8/V100-Link.png) |
 
 例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。
 

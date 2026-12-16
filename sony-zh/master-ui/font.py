@@ -11,8 +11,8 @@ with Path(__file__).with_name("subset.hex").open("w") as f:
         key = row.split(":")[0]
         size = (
             26
-            if chr(int(key, 16)) in "选组应用清空功率次数频焦距返回"
-            else 24
+            if chr(int(key, 16)) in "选组应用清空位功率次数频焦距返回保存删除取消确认造型灯已当前覆盖完成失败出错"
+            else 30
             if j < 8
             else 22
             if j < 43

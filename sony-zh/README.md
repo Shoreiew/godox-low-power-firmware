@@ -1,6 +1,6 @@
 # 当前固件源码
 
-[Multi 联调 R7 正式版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [模拟日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Checks.zip)
+[Multi 联调 R8 正式版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [模拟日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Checks.zip)
 
 [重建七款固件和验证 SHA-256](master-ui/) · [下载成品](../README.md#最新固件下载)
 

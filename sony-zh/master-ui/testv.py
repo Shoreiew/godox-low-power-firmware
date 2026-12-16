@@ -12,6 +12,51 @@ cfg = json.loads((V / "mounts.json").read_text())
 S = 0x1000FBC0
 
 
+def last_groups(m):
+    c = cfg[m]
+    b = Board(m, (H / 'output/v100' / c['name']).read_bytes())
+    folder = H / 'output/v100/screens' / m
+    root = b.rd(b.ui + 0x68)
+
+    def feed(x, y, state=1):
+        b.call(c['tick'], 16)
+        b.feed('touch', state, x, y)
+
+    def gesture(points):
+        for x, y in points:
+            feed(x, y)
+        feed(x, y, 0)
+        b.settle()
+
+    def shot(name):
+        b.call(c['layout'], root)
+        b.take(name, folder)
+        return memoryview(b.frames[-1]).cast('H')
+
+    shot('first-list')
+    for _ in range(6):
+        gesture([(198, y) for y in (275, 200, 114, 46)])
+        px = shot('last-list')
+        if b.u.mem_read(S + 73, 1)[0] == 13 + c['shift']:
+            break
+    assert b.u.mem_read(S + 73, 1)[0] == 13 + c['shift']
+    for top in (42, 128, 214):
+        assert sum(px[y*480+x] == 65535 for y in range(top+10, top+56)
+                   for x in range(6, 43)) > 70, (m, top)
+    for enabled in (True, False, True):
+        gesture([(190, 248)])
+        assert bool(b.rd(S + 64) & 0x80000000) == enabled, m
+    shot('last-on')
+    gesture([(85, 332)])
+    px = shot('last-zoom')
+    assert px[250 * 480] == 65535, m
+    gesture([(x, 245) for x in (90, 155, 215, 300)])
+    px = shot('last-zoom-edit')
+    assert b.u.mem_read(S + 63, 1)[0] > 0 and px[250 * 480] == 65535, m
+    assert px[290 * 480 + 70] == 0xfd20, (m, hex(px[290*480+70]))  # Native Gr zoom bar
+    print('PASS', m, '7/8/9 badges, direct OFF, native zoom focus and slider')
+
+
 def run(m):
     c = cfg[m]
     out = H / "output/v100"
@@ -192,7 +237,8 @@ def run(m):
     zoom_state(True)
     y = 164 if count == 17 else 81
     tap(399, y)
-    shot("zoomA")
+    zoom_pixels = shot("zoomA")
+    assert zoom_pixels[(118 + 86 * shift) * 480 + 70] == 0xfd20
     assert row(0)[3] == 1 and row(1)[3] == 0
     tap(417, y)
     assert row(0)[3] == 2
@@ -348,6 +394,7 @@ if __name__ == "__main__":
     for m in sys.argv[1:] or cfg:
         try:
             run(m)
+            last_groups(m)
         except Exception:
             failed.append(m)
             traceback.print_exc()
