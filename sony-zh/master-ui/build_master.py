@@ -383,6 +383,8 @@ def it(r, folder):
         # Unused tail of Test5's 516-byte receiver allocation at 0x80871cc.
         assert img.data[0x7B294:0x7B3D0] == b"\xff" * 316
         img.space(0x8087294, 0x80873D0)
+        assert img.data[0x89C0C:0x89D00] == b"\xff" * 244
+        img.space(0x8095C0C, 0x8095D00)
         # Erased tail of the compressed OFF font, before its glyph table.
         assert img.read(img.read(0x807BEE4 + 16) + 4) == 0x807BD6C
         assert img.data[0x6F950:0x6FD68] == b"\xff" * 1048
@@ -571,6 +573,35 @@ def it(r, folder):
             "Multi RX power bar",
             bytes.fromhex(before) if before else None,
         )
+    img.write(
+        0x809FBDC,
+        branch(0x809FBDC, syms["preserve_hidden"]),
+        "Preserve hidden groups across sector rollover",
+        branch(0x809FBDC, 0x80AA1D0 if r else 0x80A85D8),
+    )
+    m_col = 0x80202CC if r else 0x80202AC
+    set_col = 0x804FE74 if r else 0x804FEEC
+    img.write(
+        m_col,
+        bytes.fromhex("f0b40c245df804004ff6ff710022")
+        + branch(m_col + 14, set_col, True)
+        + bytes.fromhex("043cf6d504b000bf00bf"),
+        "M power formatter white decimal color",
+        bytes.fromhex(
+            "22f043fc0146002228462ff0cdfd22f03cfc0146002220462ff0c6fd"
+            if r
+            else "22f08ffc0146002228462ff019fe22f088fc0146002220462ff012fe"
+        ),
+    )
+    # Disable LVGL state-transition style animations (_lv_obj_style_create_transition)
+    # to prevent get_trans_style() from realloc-relocating obj->styles[] into the
+    # tail free block and fragmenting the 60 KB heap to OOM during repeated drag/scroll.
+    img.write(
+        0x8033204 if r else 0x8033244,
+        bytes.fromhex("704700bf"),
+        "Disable style transition alloc/fragmentation",
+        bytes.fromhex("2de9f047"),
+    )
     img.finish(folder, syms)
 
 

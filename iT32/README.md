@@ -1,12 +1,18 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R8 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi R9 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r9-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r9-20261216/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Manual.html)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r9-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+
+## Multi R9 更新
+
+- **主控选组隐藏关机记忆**：隐藏不需要的组别后自动写入 Sector 2 日志，Gr 与 Multi 模式互通，重启及扇区滚动擦除后保留，恢复出厂设置自动清零。
+- **M/A/B 分组 M 档小数白字修复**：修复从 TTL 切回 M 档拖动功率条时小数部分残留绿色的问题。
+- **内存碎片闪退修复**：禁用 LVGL 控件状态过渡动画（`_lv_obj_style_create_transition`）避免 `obj->styles[]` 反复 `realloc` 切碎堆空间，Unicorn 下连续 20 轮拖动/上下滑动及多轮 Gr↔Multi 切换压测 0 崩溃（实机表现仍需真机验证）。
 
 ## Multi 联调 R8
 

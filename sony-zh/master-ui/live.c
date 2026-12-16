@@ -132,10 +132,12 @@ static void write_row(int i, int p, int n, int h, int z) {
     ((LinkRow){W->p[i].power, W->p[i].count, W->p[i].hz, (i) ? STATE->zoom[(i) - 1] : 0})
 #include "edit.h"
 _Static_assert(sizeof(LinkEdits) <= 80, "edit reserve");
+static __attribute__((noinline)) unsigned hidden_flash(int write);
 void *start_edit(void *p, unsigned n) {
     // 32 bytes for quick selection, 288 more for the glyph scratch.
     for (unsigned i = 0; i < 32 + 80 + 96; i++)
         MEM8(0x1000f530 + i) = 0;
+    Q->hidden = hidden_flash(0);
     return NATIVE(void *(*)(void *, unsigned),
                   IS_R ? 0x80a8140 : 0x808e008)(p, n - 320 - 80 - (IS_R ? 96 : 0x348));
 }
@@ -742,8 +744,12 @@ void liveEncoder(void *d, void *data) {
         return;
     }
     W->panel = W->focus = W->key = 0;
-    if (Q->hidden && gr_live())
-        gr_layout(0);
+    if (Q->hidden) {
+        if (*(const volatile uint32_t *)HIDE_BASE == 0xFFFFFFFFu)
+            hidden_flash(1);
+        if (gr_live())
+            gr_layout(0);
+    }
     drawer_move();
     NATIVE(void (*)(void *, void *), IS_R ? 0x809f868 : 0x809647e)(d, data);
     int choice = extra_card(EXTRA) ? EXTRA : 0;

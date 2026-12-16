@@ -44,7 +44,7 @@ def launch(r, mode, sector=None, mount=3):
         if pc == prog:
             op, a, v = [cpu.reg_read(UC_ARM_REG_R0 + i) for i in range(3)]
             assert (
-                op == 2 and 0x800B000 <= a < 0x800B5E0 and b.read(a, 4) == 0xFFFFFFFF
+                op == 2 and 0x800A800 <= a < 0x800B5E0 and b.read(a, 4) == 0xFFFFFFFF
             ), (op, hex(a), hex(b.read(a, 4)))
             cpu.mem_write(a, struct.pack("<I", v))
             b.writes.append(a)

@@ -120,6 +120,7 @@ void placeRows(void *root, int span) {
         NATIVE(void (*)(void *, int, int, int), 0x804e5a4)(row, 0, dy, 0);
     }
 }
+static __attribute__((noinline)) void mute_hidden(void);
 static void gr_layout(int reset) {
     void *root = PTR(0x200019e8);
     if (!gr_live() || !root || !NATIVE(int (*)(void *), 0x804e4b4)(root))
@@ -141,6 +142,8 @@ static void gr_layout(int reset) {
             NATIVE(void (*)(void *, unsigned), 0x804b792)(row, 1);
     }
     if (reset || Q->hidden) {
+        if (Q->hidden)
+            mute_hidden();
         *(int16_t *)(attr + 18) = -ringHeight();
         placeRows(root, ringHeight());
         if (mask) {
@@ -152,9 +155,42 @@ static void gr_layout(int reset) {
         invalidate(root);
     }
 }
-static void hide_groups(unsigned hidden) {
-    Q->hidden = hidden & available();
-    Q->root = 0;
+#define HIDE_BASE  0x0800A800u
+#define HIDE_SLOTS 512u
+#define HIDE_MAGIC 0xA5000000u
+
+static __attribute__((noinline)) unsigned hidden_flash(int write) {
+    const volatile uint32_t *p = (const volatile uint32_t *)HIDE_BASE;
+    unsigned cur = 0, idx = 0;
+    for (; idx < HIDE_SLOTS; idx++) {
+        uint32_t w = p[idx];
+        if (!~w)
+            break;
+        if ((w >> 17) == (HIDE_MAGIC >> 17))
+            cur = w & 0x1FFFFu;
+    }
+    unsigned val = Q->hidden & 0x1FFFFu;
+    if (!write || cur == val || idx >= HIDE_SLOTS)
+        return cur;
+    uint32_t pm, fb = IS_R ? 0x08019CF0u : 0x08019DA8u;
+    __asm__ volatile("mrs %0, primask\n\tcpsid i" : "=r"(pm)::"memory");
+    if (!NATIVE(int (*)(void), fb + 216)()) {
+        *(volatile uint32_t *)0x40023C0C = 0xF3;
+        NATIVE(int (*)(uint32_t, uint32_t, uint32_t, uint32_t), fb + 20)(
+            2, (uint32_t)(p + idx), HIDE_MAGIC | val, 0);
+        NATIVE(void (*)(void), fb)();
+    }
+    __asm__ volatile("msr primask, %0" ::"r"(pm) : "memory");
+    return val;
+}
+
+int preserve_hidden(void) {
+    int rc = NATIVE(int (*)(void), IS_R ? 0x80aa1d0 : 0x80a85d8)();
+    hidden_flash(1);
+    return rc;
+}
+
+static __attribute__((noinline)) void mute_hidden(void) {
     for (unsigned g = 1 - B10; g < 17; g++)
         if (Q->hidden >> g & 1) {
             if (W->ready) {
@@ -170,6 +206,13 @@ static void hide_groups(unsigned hidden) {
                 MEM16(0x1000ff90) |= 1u << (g - 5);
             }
         }
+}
+
+static void hide_groups(unsigned hidden) {
+    Q->hidden = hidden & available();
+    hidden_flash(1);
+    Q->root = 0;
+    mute_hidden();
     W->sel = next_group(W->sel, 0, visible_mask());
     W->top = first_group(visible_mask() & ~1u);
     if (M10 && W->ready)
