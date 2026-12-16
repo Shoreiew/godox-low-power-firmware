@@ -97,8 +97,8 @@ def run(m, mode, remote=0):
         assert k == 100 - v and t == (b.rd(table + 2 * k) & 65535) and 0 < t < 65535
         return v
 
-    def feed(x, down=1):
-        b.call(c["tick"], 25)
+    def feed(x, down=1, dt=25):
+        b.call(c["tick"], dt)
         b.feed("touch", down, x, 83)
 
     def tap(x):
@@ -106,8 +106,8 @@ def run(m, mode, remote=0):
         feed(x, 0)
 
     def slide(xs):
-        for x in xs:
-            feed(x)
+        for j, x in enumerate(xs):
+            feed(x, dt=95 if j < 3 else 20)
             poll()
         feed(x, 0)
 
@@ -142,12 +142,12 @@ def run(m, mode, remote=0):
     check("fraction", 22, True)
     tap(430)
     check("plus", 21)
-    slide([365, 316, 246, 184, 121, 74])
+    slide([365, 350, 330, 316, 246, 184, 121, 74])
     lo = check("left", capture=True)
-    assert lo > 30
-    slide([139, 188, 250, 312, 360, 409])
+    assert lo == 100
+    slide([139, 154, 168, 188, 250, 312, 360, 409])
     hi = check("right", capture=True)
-    assert hi < lo
+    assert hi == 20
     wr(p, 99)
     poll()
     tap(minus)

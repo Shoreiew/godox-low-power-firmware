@@ -23,7 +23,14 @@ def fix_local(img, cfg, syms):
     # There are two native handlers, body and RX. Leave the sender's hidden
     # slider and the adjacent M/TTL paths intact.
     for a in sites("c1f1640111fb02f1ca12a2ebe171", 2):
-        for off, reg in [(24, "28"), (28, "2a"), (46, "29"), (50, "21")]:
+        img.write(
+            img.base + a + 18,
+            branch(img.base + a + 18, syms["slide_native"], True)
+            + bytes.fromhex("09e0"),
+            "Local Multi accelerated travel",
+            bytes.fromhex("50ea020424d0"),
+        )
+        for off, reg in [(46, "29"), (50, "21")]:
             edit(a + off, "06" + reg, "50" + reg, "Multi slider 80 tenths")
         edit(
             a + 4,
@@ -36,6 +43,12 @@ def fix_local(img, cfg, syms):
             "484200eb800006eb4000",
             "c1f1640000bf00bf00bf",
             "Multi slider writeback 100 - position",
+        )
+        edit(
+            a + 66,
+            "01eb810000ebc100401c",
+            "4800401c" + "00bf" * 3,
+            "Local Multi slider feedback",
         )
     for a in sites("c0f1500010fb01f0c112", 3)[:2]:
         edit(a - 14, "4f22", "a122", "Multi bar range 1..161")

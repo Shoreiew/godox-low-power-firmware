@@ -711,3 +711,26 @@ const uint8_t *large_glyph(const void *font, unsigned cp) {
         return p ? p + 1 : 0;
     return glyph_read(font, cp);
 }
+
+// Local Multi uses Gr's selected minimum and detent grid. OFF is preserved
+// until the user increases power. RX packets keep their original precision.
+unsigned pulse_step(unsigned down, unsigned p) {
+    int cap = active_cap();
+    if (p == 255)
+        return down ? p : cap;
+    unsigned step = MEM8(0x20000115) ? 3 : 1;
+    int v = NATIVE(int (*)(unsigned, unsigned, unsigned, unsigned),
+                   IS_R ? 0x802e4e4 : 0x802e504)(down, p, step, 0x20000942);
+    return bound(v, 20, cap);
+}
+unsigned pulse_slide(uint8_t *p, int last, int pos) {
+    int cap = active_cap(), v = *p == 255 ? cap : *p;
+    int next = bound(v + (last - pos) * 3 / 2, 20, cap);
+    if (MEM8(0x20000115)) {
+        int delta = last - pos;
+        next = third_to_deci(
+            bound((v * 3 + 5) / 10 + (delta + (delta > 0 ? 1 : -1)) / 2, 6, cap * 3 / 10));
+    }
+    *p = next;
+    return 100 - next;
+}

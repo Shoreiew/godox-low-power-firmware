@@ -72,9 +72,9 @@ def run(m):
 
     def zoom_state(on):
         assert ((b.rd(root + 16) & 0xFE000000) == 0x5A000000) == on
-        assert (b.rd(listing + 28) & 1) == int(not on) and (
+        assert (b.rd(listing + 28) & 1) == 0 and (
             b.rd(b.call(c["child"], root, 15) + 28) & 1
-        ) == int(on)
+        ) == 1
 
     def sync():
         b.wire.clear()
@@ -88,33 +88,66 @@ def run(m):
         print(m, "sync", a[:12])
         return a
 
-    tap(24, 78)
-    tap(24, 159)
-    tap(24, 159)
+    shift = c["shift"]
+    y = 82 + 86 * shift
+    assert count == 16 + shift
+    pix = shot("first")
+    assert len(set(pix[480 * 68 : 480 * 94])) > 8
+    if shift:
+        tap(24, 82)
+        assert u.mem_read(c["power"], 1)[0] == 255
+        tap(24, 82)
+        assert u.mem_read(c["power"], 1)[0] == 20
+    for yy in (y, y + 86):
+        tap(24, yy)
+        if not (b.rd(S + 64) >> 16 & 1 << (int(yy != y))):
+            tap(24, yy)
+    if not u.mem_read(0x2000005A, 1)[0]:
+        tap(103, 20)
+    assert u.mem_read(0x2000005A, 1)[0]
     shot("start")
     assert b.rd(S + 64) >> 16 == 3
-    for x in [249, 230, 211, 192, 173]:
-        feed(x, 164, 1, 85)
-    feed(173, 164, 0)
+    for x in [249, 230, 211, 192]:
+        feed(x, y + 86, 1, 85)
+    feed(192, y + 86, 0)
     shot("slow")
     assert row(1)[0] == 33
-    for x in [249, 230, 211, 192, 173]:
-        feed(x, 84, 1, 16)
-    feed(173, 84, 0)
-    pix = shot("fast")
-    assert row(0)[0] == 90
-    assert pix[118 * 480 + 57] == 0xFD00 and all(
-        0xFD00 not in pix[y * 480 + 55 : y * 480 + 360] for y in range(51, 108)
-    )
-    for x in [268, 201, 114]:
-        feed(x, 84)
-    feed(x, 84, 0)
+    for x, dt in [
+        (300, 16),
+        (283, 90),
+        (270, 95),
+        (224, 24),
+        (180, 20),
+        (121, 20),
+        (73, 20),
+    ]:
+        feed(x, y, 1, dt)
+    feed(73, y, 0)
     pix = shot("low")
-    assert row(0)[0] == 100 and pix[118 * 480 + 48] == 0xFD00
-    tap(428, 88)
+    assert row(0)[0] == 100 and pix[(y + 36) * 480 + 48] == 0xFD00
+    tap(105, 20)
+    assert not u.mem_read(0x2000005A, 1)[0]
+    for x, dt in [
+        (80, 16),
+        (95, 90),
+        (107, 95),
+        (165, 20),
+        (234, 20),
+        (321, 20),
+        (360, 20),
+    ]:
+        feed(x, y, 1, dt)
+    assert row(0)[0] == 20
+    feed(351, y, 1, 100)
+    assert row(0)[0] == 21
+    feed(351, y, 0)
+    drag([(330, y), (241, y), (135, y), (60, y)])
+    assert row(0)[0] == 100
+    tap(105, 20)
+    tap(428, y)
     assert byte(75) == 1
-    drag([(360, 203), (360, 130)])
-    drag([(115, 203), (115, 166)])
+    drag([(360, 203), (360, 155)])
+    drag([(115, 203), (115, 179)])
     pix = shot("frequency")
     assert row(0)[:3] == [100, 3, 5]
     assert pix[118 * 480 + 48] != 0xFD00
@@ -124,12 +157,23 @@ def run(m):
     trace = []
     for y in [253, 233, 216, 190, 179, 162, 145]:
         feed(233, y)
-        shot("slide" + str(y))
+        if trace:
+            b.take("slide" + str(y), folder)
+        assert len(set(memoryview(b.frames[-1]).cast("H")[480 * 42 : 480 * 296])) > 8
         trace.append(byte(73) * 86 + byte(80))
     feed(233, 145, 0)
-    assert trace == [0, 20, 37, 63, 74, 91, 108]
+    assert (
+        trace[0] == 0
+        and all(a < b for a, b in zip(trace, trace[1:]))
+        and trace[-1] >= 128
+    ), trace
+    b.settle()
     print(m, "scroll", trace)
     shot("settled")
+    # Return to the first row using the Gr list before editing A zoom.
+    drag([(230, 65), (230, 164), (230, 268), (230, 332)])
+    b.settle()
+    shot("top")
     tap(84, 328)
     shot("zoom")
     zoom_state(True)
@@ -185,6 +229,43 @@ def run(m):
     tap(415, 30)
     tap(429, 209)
     assert not byte(75)
+    b.nav(5)
+    u.mem_write(c["ctrl"], b"\0")
+    b.nav(1)
+    root = b.rd(b.ui + 0x68)
+    shot("Gr")
+
+    def gr_power():
+        return u.mem_read(c["ctrl"] + 13, 1)[0]
+
+    if u.mem_read(0x2000005A, 1)[0]:
+        tap(109, 19)
+    tap(24, 82)
+    b.settle()
+    tap(82, 82)
+    assert gr_power() == 1, gr_power()
+    tap(109, 19)
+    assert u.mem_read(0x2000005A, 1)[0] == 1
+    tap(82, 82)
+    assert gr_power() == 3, gr_power()
+    for path, expected in [
+        ([365, 350, 340, 290, 220, 160, 110, 70], 100),
+        ([130, 145, 160, 210, 270, 320, 380, 409], 0),
+    ]:
+        for j, x in enumerate(path):
+            feed(x, 82, 1, 90 if j < 3 else 20)
+            b.call(c["anim"], 0)
+        feed(path[-1], 82, 0)
+        b.settle()
+        assert gr_power() == expected, (expected, gr_power())
+        tap(109, 19)
+    tap(333, 19)
+    b.settle()
+    feed(0, 0, 0)
+    b.settle()
+    assert u.mem_read(b.ui + 7, 1)[0] == 5
+    assert b.rd(b.rd(b.rd(b.ui + 0x8C) + 8) + 4) == 12
+    b.take("GrLink", folder)
     print(
         "PASS", m, "relative drag, minimum, frequency, scroll, native zoom, RF and link"
     )

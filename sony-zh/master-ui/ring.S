@@ -15,3 +15,11 @@ restoreY:
  ldrh r0,[r4,#20]
  subs r0,r7,r0
  b.w returnY
+.section .text.pulseDrag,"ax",%progbits
+.global pulseDrag
+.thumb_func
+pulseDrag:
+ add r0,ip,r3
+ ldrb r1,[r5,#23]
+ bl pulse_slide
+ b.w pulseResume

@@ -1,6 +1,16 @@
-# iT32 V1.18 与 iT32R V1.02 X5 联动版 · Multi 主控与联调
+# V100、iT32 V1.18 与 iT32R V1.02 X5 Multi R6 预发布版
 
-本次以本地 Master UI 为基础，构建 `sony-zh/master-ui/output/it/iT32/` 和 `sony-zh/master-ui/output/it/iT32R/` 的两份固件。V100 五卡口仍为 R5，原厂 X5 存档不变。
+## V100 主控与滑条
+
+Multi 在构建主控界面时直接使用 Gr 的列表、组标、滚动和惯性。功率条右侧为加粗的次数和频率入口。S、F、O、N 的 M 控制本机，C 沿用原厂从 A 开始的 16 行布局。Multi 联调只编辑 16 个无线组。Gr 和 Multi 顶栏均可切换 1/3、1/10 步长并进入各自的联调页。
+
+Gr 主控手动功率、Multi 主控、Multi 机顶和从属按同一次手势的速度补偿前段慢滑行程，反向时清除前段补偿。`vslide.S` 保留原生功率换算与上限检查。S、C、F、O 的 Gr 三分之一档小数分支与 N 对齐。
+
+## iT32 系列从属 Multi
+
+加减键和滑条按 Gr 的最低功率设置及步长调节。最低功率设为 1/1024 时，支持从 1/4 调至 1/1024。回放脚本为 `test_pulse.py`。iT32R 只构建包含 X5 的版本。
+
+## iT32 系列菜单
 
 `live.c` 让拨轮按可见行从左到右移动，识别 Gr 的虚拟步长和 Multi 的触摸入口。iT32 在 Multi 用灰显群拍的原生位置承载步长，白框和 SET 都指向右侧步长。iT32R 使用独立的步长对象。机顶和从属沿用各自的可用项。新增白框只绘制边框，使用原生圆角和线宽。`build_master.py` 额外无损压缩普通款的字模区，构建时校验逐字形解压结果。
 
@@ -33,7 +43,7 @@ python3.11 -B sony-zh/master-ui/build_master.py
 python3.11 -B sony-zh/master-ui/verify_master.py
 ```
 
-第一步构建脚本会重建并校验八份历史母版，包括历史原厂 X5 对照文件。请从 `sony-zh/master-ui/output/it/` 按型号取用固件。`sony-zh/build/` 为中间产物。最终校验会核对 `expected.json`、变更范围、保护代码、容器校验及 X5 区，结果写入 `output/checks.json`。
+第一步构建脚本会重建并校验八份历史母版，包括历史原厂 X5 对照文件。请从 `sony-zh/master-ui/output/it/` 和 `sony-zh/master-ui/output/v100/` 按型号取用固件。`sony-zh/build/` 为中间产物。最终校验会核对 `expected.json`、变更范围、保护代码、容器校验及 X5 区，结果写入 `output/checks.json`。
 
 ## 界面和输入
 
@@ -45,13 +55,13 @@ python3.11 -B sony-zh/master-ui/verify_master.py
 
 运行 `python3.11 -B sony-zh/master-ui/test_drawer.py`。先读取正常刷新得到的 LCD 帧，检查白框位置，再与强制重绘后的卡片区域逐像素比对。`output/drawer/orders.json` 的键依次为机型（0 普通款、1 R）、模式、卡口代码和场景（0 机顶、1 主控、2 从属）。位置按行从 0 到 9 编号，其中 5 为联调、6 为预设、8 为群拍、9 为步长。无末行的配置单独核对首尾循环。此检查不涉及实机通信。
 
-## 历史全套离线回放
+## 离线回放
 
 ```sh
 python3.11 -B sony-zh/master-ui/regression.py
 ```
 
-这个命令各执行一次 `testit.py`、`testv.py` 和 `testrx.py`，分别在 `output/` 写出同名日志。模拟器以编译后的 ARM 镜像驱动界面、计时和收发逻辑，替代部分外设。它可以验证 LCD 像素、内存值、模拟命令和时序表索引，无法测量实际闪光能量、相机握手或长时间工作的稳定性。C、F 的越界输入为人工构造的回归用例。按键和触摸场景不等同于拍摄实测。
+这个命令各执行一次 `testit.py`、`testv.py`、`testrx.py`、`test_pulse.py`、`test_multi.py` 和 `test_link.py`，分别在 `output/` 写出同名日志。模拟器以编译后的 ARM 镜像驱动界面、计时和收发逻辑，替代部分外设。它可以验证 LCD 像素、内存值、模拟命令和时序表索引，无法测量实际闪光能量、相机握手或长时间工作的稳定性。C、F 的越界输入为人工构造的回归用例。按键和触摸场景不等同于拍摄实测。
 
 R3 联调页点击三角返回选组，点击中间数值切换参数。V100 主控恢复三行列表，点当前组标切换 OFF，当时的 iT32 系列使用双击，当前 Multi 主控改为单击。V100 机顶和从属 Multi 按键每次 0.1 EV。
 

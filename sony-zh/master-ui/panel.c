@@ -1,7 +1,7 @@
-#include <stdint.h>
-#include <stddef.h>
 #include "cfg.h"
 #include "vfont.h"
+#include <stddef.h>
+#include <stdint.h>
 #define U(a) (*(volatile uint8_t *)(uintptr_t)(a))
 #define WORD(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define LEGACY 0x1000fe38u
@@ -16,7 +16,7 @@ typedef struct {
 typedef struct {
     Pulse row[16];
     uint16_t selected, live, dirty, channel;
-    uint8_t sel, top, field, page, third, started, active, lock, offset, drag, key, head, down,
+    uint8_t sel, top, field, page, saved_m, started, active, lock, offset, drag, key, head, down,
         mode, rev, owner;
     int16_t x, y;
     unsigned tick;
@@ -24,7 +24,7 @@ typedef struct {
     union {
         uint8_t flags;
         struct {
-            uint8_t menu : 1, clip : 1, zoom_owned : 1;
+            uint8_t menu : 1, clip : 1, zoom_owned : 1, shortcut : 1;
         };
     };
 } Panel;
@@ -35,31 +35,39 @@ extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(uns
     invalid(unsigned);
 extern unsigned legacy_gate(void), get_mask(void), set_mask(unsigned), now(void);
 extern const uint8_t *bitmap(void *, unsigned);
-static int clamp(int x, int a, int b) {
-    return x < a ? a : x > b ? b : x;
-}
-static int abs1(int n) {
-    return n < 0 ? -n : n;
-}
-static int multi(void) {
-    return U(ROLE) == 3 && (U(CTRL) & 3) == 2;
-}
-static unsigned ident(void) {
-    return U(ROLE + 1) | (U(ROLE + 3) << 8);
-}
+static int clamp(int x, int a, int b) { return x < a ? a : x > b ? b : x; }
+static int abs1(int n) { return n < 0 ? -n : n; }
+static int multi(void) { return U(ROLE) == 3 && (U(CTRL) & 3) == 2; }
+static unsigned ident(void) { return U(ROLE + 1) | (U(ROLE + 3) << 8); }
 extern unsigned child(unsigned, int);
 static int grid(void) {
-    if (!multi() || U(SCREEN + 7) != 5 || U(SCREEN + 2) || !WORD(SCREEN + 0x8c))
+    if (U(ROLE) != 3 || U(SCREEN + 7) != 5 || U(SCREEN + 2) || !WORD(SCREEN + 0x8c))
         return 0;
     unsigned tile = child(WORD(SCREEN + 0x8c), 11);
     return tile && WORD(tile + 20) == (169u | 128u << 16) && WORD(tile + 24) == (310u | 231u << 16);
 }
-static int visible(void) {
-    if (!multi() || U(SCREEN + 7) != 1 || U(SCREEN + 2) || !WORD(SCREEN + 0x68))
-        return 0;
+static int master(void) { return U(ROLE) == 3 && U(SCREEN + 7) == 1 && WORD(SCREEN + 0x68); }
+static int closed(void) {
+
     // The drawer's notification byte can stay latched after an upward swipe.
     unsigned obj = child(WORD(SCREEN + 0x68), -1), attr = obj ? WORD(obj + 8) : 0;
     return attr && *(volatile int16_t *)(attr + 18) == -360;
+}
+static int visible(void) { return master() && multi() && closed(); }
+extern void navigate(int, int), event_send(unsigned, int, unsigned),
+    scroll_by(unsigned, int, int, int);
+// Gr owns the scroll position and inertia. A..9 retain the sixteen radio bits.
+#define LOCAL 16
+#define THIRD U(0x2000005a)
+static int row_id(int index) { return index < SHIFT ? LOCAL : index - SHIFT; }
+static int ordinal(int i) { return i == LOCAL ? 0 : i + SHIFT; }
+static int enabled(int i) { return i == LOCAL ? U(POWER) != 255 : (S->live >> i) & 1; }
+static unsigned max_count(unsigned, unsigned);
+static Pulse get_row(int i) {
+    if (i != LOCAL)
+        return S->row[i];
+    unsigned p = clamp(U(POWER), 20, 100), h = clamp(U(HZ), 1, 100);
+    return (Pulse){p, clamp(U(COUNT), 1, max_count(p, h)), h, 0};
 }
 static const uint8_t focal[] = {0, 24, 28, 35, 50, 70, 80, 105, 135, 200};
 static unsigned max_count(unsigned p, unsigned hz) {
@@ -77,7 +85,7 @@ static void back(void);
 #define ELIGIBLE S->live
 #define ZOOM_MASK 65535u
 #define HAS_ZOOM(i) 1
-#define THIRDS S->third
+#define THIRDS THIRD
 #define CAP 100
 #define BOUND clamp
 #define LIMIT_N max_count
@@ -95,6 +103,11 @@ static void write_row(int i, int p, int n, int h, int z) {
 #define read_row(i) ((LinkRow){S->row[i].p, S->row[i].n, S->row[i].h, S->row[i].z})
 #include "../edit.h"
 _Static_assert(offsetof(Panel, flags) + 1 + sizeof(LinkEdits) <= 0xb0, "link snapshot");
+// Main sliders and the link editor are mutually exclusive. open_link resets the snapshot.
+typedef struct {
+    int16_t fine, native_x;
+} Travel;
+#define TRAVEL ((Travel *)((uint8_t *)S + 0xac))
 static void open_link(void) {
     zero_edits();
     S->page = LINK;
@@ -149,7 +162,7 @@ static void init(void) {
     if (S->started)
         return;
     S->live = get_mask();
-    S->third = 1;
+    S->sel = row_id(0);
     unsigned p = clamp(U(POWER), 20, 100), h = clamp(U(HZ), 1, 100),
              n = clamp(U(COUNT), 1, max_count(p, h));
     for (int i = 0; i < 16; i++) {
@@ -178,9 +191,7 @@ void filter_old(int slot, unsigned cmd, unsigned val) {
         return;
     tx_native(slot, cmd, val);
 }
-static int eligible(void) {
-    return multi() && ident() == S->channel && !(U(0x20000035) & 128);
-}
+static int eligible(void) { return multi() && ident() == S->channel && !(U(0x20000035) & 128); }
 static void drain(int budget) {
     if (S->lock)
         return;
@@ -241,11 +252,21 @@ unsigned gate(void) {
     return eligible() && id == ident() && !S->lock && !S->mode && !S->dirty;
 }
 static void choose(int i) {
-    S->offset = 0;
-    S->sel = i & 15;
-    S->top = clamp(S->top, clamp((int)S->sel - 2, 0, 13), clamp(S->sel, 0, 13));
+    int count = 16 + SHIFT;
+    i = (i % count + count) % count;
+    S->sel = row_id(i);
+    int pos = 86 * S->top + S->offset;
+    scroll_by(WORD(GR_LIST), 0, pos - clamp(pos, (i - 2) * 86, i * 86), 0);
 }
 static void toggle(void) {
+    if (S->sel == LOCAL) {
+        if (enabled(LOCAL)) {
+            S->saved_m = U(POWER);
+            U(POWER) = 255;
+        } else
+            U(POWER) = clamp(S->saved_m, 20, 100);
+        return;
+    }
     S->dirty |= 1u << S->sel;
     S->live ^= 1u << S->sel;
     set_mask(S->live);
@@ -257,29 +278,32 @@ static void change(int d) {
         return;
     }
     if (!S->field) {
-        choose(S->sel + d);
+        choose(ordinal(S->sel) + d);
         return;
     }
-    unsigned mask = S->live & (1u << S->sel);
-    for (int i = 0; i < 16; i++)
-        if (mask >> i & 1) {
-            Pulse *r = S->row + i;
-            if (S->field == 1) {
-                if (S->third) {
-                    int k = clamp((r->p * 3 + 5) / 10 - d, 6, 30);
-                    r->p = (k * 10 + 1) / 3;
-                } else
-                    r->p = clamp(r->p - d, 20, 100);
-            } else if (S->field == 2)
-                r->n = clamp(r->n + d, 1, 100);
-            else if (S->field == 3)
-                r->h = clamp(r->h + d, 1, 100);
-            else
-                r->z = clamp(r->z + d, 0, 9);
-            r->n = clamp(r->n, 1, max_count(r->p, r->h));
-            S->dirty |= 1u << i;
-        }
-    S->rev++;
+    int i = S->sel;
+    if (enabled(i)) {
+        Pulse next = get_row(i), *r = &next;
+        if (S->field == 1) {
+            if (THIRD) {
+                int k = clamp((r->p * 3 + 5) / 10 - d, 6, 30);
+                r->p = (k * 10 + 1) / 3;
+            } else
+                r->p = clamp(r->p - d, 20, 100);
+        } else if (S->field == 2)
+            r->n = clamp(r->n + d, 1, 100);
+        else if (S->field == 3)
+            r->h = clamp(r->h + d, 1, 100);
+        else
+            r->z = clamp(r->z + d, 0, 9);
+        r->n = clamp(r->n, 1, max_count(r->p, r->h));
+        if (i == LOCAL) {
+            U(POWER) = r->p;
+            U(COUNT) = r->n;
+            U(HZ) = r->h;
+        } else
+            write_row(i, r->p, r->n, r->h, r->z);
+    }
 }
 static void back(void) {
     if (S->page == LINK)
@@ -299,7 +323,7 @@ static void long_key(void) {
         S->field = 5 - S->field;
     else if (S->page == LINK)
         S->field = S->field % 4 + 1;
-    else if (!S->page && (S->live >> S->sel & 1)) {
+    else if (!S->page && enabled(S->sel)) {
         if (S->field == 1) {
             S->page = PAIR;
             S->field = 2;
@@ -355,11 +379,12 @@ static void enter_zoom(void) {
         return;
     S->field = S->page = S->key = 0;
     S->zoom_owned = 1;
+    scroll_by(list, 0, -*(volatile int16_t *)(spec + 18), 0);
     switch_zoom(root, 1);
     invalid(root);
 }
 static int hit_row(int y) {
-    return clamp(S->top + (y - 42 + S->offset) / 86, 0, 15);
+    return row_id(clamp(S->top + (y - 42 + S->offset) / 86, 0, 15 + SHIFT));
 }
 static void tap(int x, int y) {
     if (S->page == LINK) {
@@ -374,7 +399,7 @@ static void tap(int x, int y) {
         if (!S->page && x >= 267 && x < 392)
             open_link();
         else if (!S->page && x >= 58 && x < 178)
-            S->third ^= 1;
+            THIRD ^= 1;
         return;
     }
     if (y >= 302) {
@@ -397,10 +422,12 @@ static void tap(int x, int y) {
         toggle();
     S->sel = i;
     S->field = 0;
-    if (x >= 48 && (S->live >> i & 1)) {
-        if (x < 372)
+    if (x >= 48 && enabled(i)) {
+        if (x < 372) {
             S->field = 1;
-        else {
+            if (x < 100 || x >= 315)
+                change(x < 100 ? -1 : 1);
+        } else {
             S->page = PAIR;
             S->field = 2 + (x >= 426);
         }
@@ -416,9 +443,22 @@ static void slide_power(int x) {
     int rem = (int16_t)(S->tick >> 16);
     if ((dx < 0) != (rem < 0))
         rem = 0;
-    int span = S->third ? 18 : 14, dist = abs1(dx);
+    int span = THIRD ? 14 : 9, dist = abs1(dx);
     int gain = dt && dt <= 100 && dist * 2 >= (int)dt ? (dist >= (int)dt ? 5 : 3) : 1;
+    // Re-price the fine part once on acceleration. Reversal clears the debt.
+    int debt = TRAVEL->fine;
+    if ((dx < 0) != (debt < 0))
+        debt = 0;
     int v = dx * gain + rem;
+    if (gain > 1) {
+        v += debt * (gain - 1);
+        debt = 0;
+    } else
+        debt = clamp(debt + dx, -64, 64);
+    TRAVEL->fine = debt;
+    int edge = dx < 0 ? x - 46 : 368 - x;
+    if (gain > 1 && edge <= 32)
+        v = (dx < 0 ? -100 : 100) * span;
     S->tick = (uint16_t)t | ((unsigned)(v % span) << 16);
     S->x = x;
     if (v / span)
@@ -433,6 +473,8 @@ static void touch(int x, int y, int down) {
         S->x = x;
         S->y = y;
         S->tick = (uint16_t)now();
+        if (!S->page)
+            TRAVEL->fine = 0;
         return;
     }
     int dx = x - S->x, dy = S->y - y;
@@ -444,31 +486,27 @@ static void touch(int x, int y, int down) {
             else if (abs1(dy) > 32 || abs1(dx) > 32)
                 S->drag = 4;
         } else if (S->page == PAIR) {
-            if (abs1(dy) >= 18) {
+            if (abs1(dy) >= 12) {
                 S->drag = 3;
                 S->field = 2 + (S->x >= 240);
             }
-        } else if (abs1(dy) >= 8 && abs1(dy) > abs1(dx)) {
+        } else if (abs1(dy) >= 6 && abs1(dy) > abs1(dx)) {
             S->drag = 1;
             S->field = 0;
         } else if (S->x >= 398 && dx <= -12 && -dx > abs1(dy))
             S->drag = 5;
-        else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 8 && abs1(dx) >= abs1(dy)) {
+        else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 6 && abs1(dx) >= abs1(dy)) {
             S->sel = hit_row(S->y);
             S->field = 1;
             S->drag = 2;
         }
     }
     if (S->drag == 1) {
-        int scroll = clamp(S->top * 86 + S->offset + dy, 0, 13 * 86);
-        S->top = scroll / 86;
-        S->offset = scroll % 86;
         S->y = y;
-        S->sel = clamp(S->sel, S->top + (S->offset >= 43), S->top + 2 + (S->offset >= 43));
     } else if (S->drag == 2 && !S->page)
         slide_power(x);
     else if (S->drag == 2 || S->drag == 3) {
-        int v = S->drag == 2 ? dx / 18 : dy / 18;
+        int v = S->drag == 2 ? dx / 12 : dy / 12;
         if (v) {
             change(v);
             S->x = x;
@@ -509,6 +547,75 @@ typedef struct {
 extern unsigned old_read(unsigned, Data *);
 unsigned read_input(unsigned device, Data *d) {
     unsigned result = old_read(device, d);
+    if (!multi() && !S->page && device == WORD(GROUP - 12) && !U(SCREEN + 2)) {
+        // Keep the native slider as the writer. Accumulate motion from the
+        // first sample, including slow travel when a swipe accelerates.
+        int local = (U(CTRL) & 3) == 2 && (U(SCREEN + 7) == 0 || U(SCREEN + 7) == 2);
+        int gr = master() && !in_zoom() && closed();
+        if (S->owner == 8 && (gr || local)) {
+            int dx = d->x - S->x, dy = d->y - S->y, dt = now() - S->tick;
+            if (!d->down) {
+                d->x = TRAVEL->native_x;
+                S->owner = 0;
+            } else if (abs1(dy) > abs1(dx) && abs1(dy) >= 6)
+                S->owner = 2;
+            else if (dx) {
+                int gain = dt > 0 && abs1(dx) * 2 >= dt ? 2 : 1;
+                int debt = TRAVEL->fine;
+                if ((dx < 0) != (debt < 0))
+                    debt = 0;
+                TRAVEL->fine = gain == 1 ? clamp(debt + dx, -60, 60) : 0;
+                S->tick = now();
+                S->x = d->x;
+                S->y = d->y;
+                int target = TRAVEL->native_x + gain * dx + (gain - 1) * debt;
+                // Limit virtual travel to the bar so reversing never has to cross a dead zone.
+                S->drag = gain > 1 ? (target <= 113 ? 1 : target >= 405 ? 2 : 0) : 0;
+                TRAVEL->native_x = clamp(target, 112, 406);
+                d->x = TRAVEL->native_x;
+            } else
+                d->x = TRAVEL->native_x;
+            return result;
+        }
+        if (!S->owner && d->down && d->x >= 120 && d->x < 402 && d->y >= 42 &&
+            ((gr && d->y < 296) || (local && d->y < 125))) {
+            S->owner = 8;
+            S->drag = 0;
+            S->tick = now();
+            S->x = d->x;
+            S->y = d->y;
+            TRAVEL->native_x = d->x;
+            TRAVEL->fine = 0;
+            return result;
+        }
+    }
+    if (S->shortcut && !U(SCREEN + 2)) {
+        S->shortcut = 0;
+        if (grid())
+            event_send(child(WORD(SCREEN + 0x8c), 11), 4, 0);
+    }
+    if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2) &&
+        device == WORD(GROUP - 12)) {
+        if (d->down && d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 387 && !S->owner)
+            S->owner = d->x < 152 ? 6 : d->x >= 267 ? 7 : 2;
+        if (S->owner >= 6) {
+            if (!d->down && d->y < 42 &&
+                (S->owner == 6 ? d->x >= 58 && d->x < 152 : d->x >= 267 && d->x < 387)) {
+                if (S->owner == 6) {
+                    THIRD ^= 1;
+                    invalid(WORD(SCREEN + 0x68));
+                } else {
+                    navigate(5, 1);
+                    S->shortcut = 1;
+                }
+            }
+            S->owner = d->down ? S->owner : 0;
+            d->down = 0;
+            return result;
+        }
+    }
+    if (multi() && S->owner >= 6)
+        S->owner = 0;
     if (multi() && in_zoom()) {
         S->down = S->key = 0;
         if (device == WORD(GROUP - 12)) {
@@ -524,7 +631,7 @@ unsigned read_input(unsigned device, Data *d) {
                     (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 48 && dx > 2 * dy))) {
                     unsigned root = WORD(SCREEN + 0x68);
                     switch_zoom(root, 0);
-                    show_zoom(root, WORD(GR_LIST), 0);
+                    show_zoom(root, WORD(GR_LIST), 1);
                     S->zoom_owned = 0;
                     invalid(root);
                 }
@@ -537,10 +644,10 @@ unsigned read_input(unsigned device, Data *d) {
     }
     if (S->zoom_owned) {
         if (visible() && WORD(GR_LIST))
-            show_zoom(WORD(SCREEN + 0x68), WORD(GR_LIST), 0);
+            show_zoom(WORD(SCREEN + 0x68), WORD(GR_LIST), 1);
         S->zoom_owned = S->owner = 0;
     }
-    int g = grid();
+    int g = multi() && grid();
     if (!g && S->menu) {
         S->menu = 0;
         back();
@@ -572,8 +679,10 @@ unsigned read_input(unsigned device, Data *d) {
         }
         return result;
     }
-    if (!g && !visible()) {
-        S->owner = S->down = S->key = 0;
+    if (!g && (!visible() || U(SCREEN + 2))) {
+        if (device == WORD(GROUP - 12) || multi())
+            S->owner = 0;
+        S->down = S->key = 0;
         if (!multi())
             abandon();
         else if (U(SCREEN + 7) != 1)
@@ -581,6 +690,7 @@ unsigned read_input(unsigned device, Data *d) {
         return result;
     }
     init();
+
     int dirty = 0;
     if (device == WORD(GROUP - 8)) {
         dirty = d->diff || d->down != !!S->key;
@@ -610,9 +720,39 @@ unsigned read_input(unsigned device, Data *d) {
             S->owner = !g && !S->page && (d->x < 13 || d->y < 10) ? 2 : 1;
         if (S->owner == 1) {
             int x = clamp(d->x, 0, 479), y = clamp(d->y, 0, 359);
-            dirty = !d->down || !S->down || S->x != x || S->y != y;
+            // Restore the row immediately after LVGL chose the scroll parent.
+            if (S->down > 1) {
+                unsigned row = child(WORD(GR_LIST), S->down - 2);
+                if (row)
+                    U(row + 28) |= 2;
+                S->down = 1;
+            }
+            int first = !S->down;
+            int body = !S->page && (S->drag == 1 && !first ||
+                                    ((first ? y : S->y) >= 42 && (first ? y : S->y) < 296));
+
             touch(x, y, d->down);
-            d->down = 0;
+            dirty = !d->down || (S->drag && S->drag != 1);
+            if (body && d->down && (first || !S->drag || S->drag == 1)) {
+                unsigned list = WORD(GR_LIST);
+
+                // At x=1 only the row itself could consume the contact. Pass
+                // vertical samples straight to the native Gr list instead.
+                d->x = 1;
+                if (first) {
+                    unsigned row = child(list, ordinal(hit_row(y)));
+                    if (row && (U(row + 28) & 2)) {
+                        U(row + 28) &= ~2;
+                        S->down = 2 + ordinal(hit_row(y));
+                    }
+                }
+                if (!S->drag)
+                    d->y = S->y;
+            } else {
+                if (body)
+                    d->x = 1;
+                d->down = 0;
+            }
             if (!S->down)
                 S->owner = 0;
         } else if (!d->down)
@@ -650,9 +790,7 @@ static const uint8_t *unpack(const uint8_t *p) {
     }
     return SCRATCH;
 }
-const uint8_t *decode(void *face, unsigned cp) {
-    return unpack(bitmap(face, cp));
-}
+const uint8_t *decode(void *face, unsigned cp) { return unpack(bitmap(face, cp)); }
 #define WHITE 0xffff
 #define GREY 0xce59
 #define DIM 0x7bef
@@ -661,8 +799,8 @@ const uint8_t *decode(void *face, unsigned cp) {
 #define TILE 0x528a
 static void rect(int x, int y, int w, int h, unsigned c) {
     if (S->clip) {
-        int end = clamp(y + h, 42, 302);
-        y = clamp(y, 42, 302);
+        int end = clamp(y + h, 42, 296);
+        y = clamp(y, 42, 296);
         h = end - y;
     }
     if (x < 0 || y < 0 || x + w > 480 || y + h > 360 || w <= 0 || h <= 0)
@@ -709,7 +847,7 @@ static void caption(int x, int y, int index, int w, int h, int col) {
     }
 }
 static void cn(int x, int y, int start, int len, int scale, int c) {
-    int w = scale == 2 ? 36 : 30;
+    int w = scale == 2 ? 36 : start == 2 ? 28 : 30;
     x -= w * len / 2;
     y -= w / 2;
     if (x < 0 || y < 0 || x + w * len > 480 || y + w > 360)
@@ -719,6 +857,8 @@ static void cn(int x, int y, int start, int len, int scale, int c) {
         uint16_t *d = S->lcd + 480 * y + x;
         for (int j = 0, a = 0; j < w; j++, d += 480)
             for (int i = 0; i < w; i++, a++) {
+                if (start == 2)
+                    a = ((j * 30 + 15) / 28) * 30 + (i * 30 + 15) / 28;
                 unsigned v = (p[a / 4] >> (6 - 2 * (a & 3))) & 3;
                 if (v == 3)
                     d[i] = c;
@@ -777,7 +917,7 @@ static int glyph(int x, int y, char ch, int sz, int c) {
               g->h - g->y) *
              scale / 60;
         if (x >= 0 && x + w <= 480) {
-            int lo = S->clip ? 42 : 0, hi = S->clip ? 302 : 360;
+            int lo = S->clip ? 42 : 0, hi = S->clip ? 296 : 360;
             int start = clamp(lo - y, 0, h), end = clamp(hi - y, 0, h);
             if (start >= end)
                 return aw;
@@ -857,9 +997,7 @@ static void power_body(int cx, int y, int v, int local, int c) {
         text(left + w + 3, y + (local ? 16 : 8), extra, 0, c);
     }
 }
-static void local_power(int x, int y, int v) {
-    power_body(x, y, v, 1, WHITE);
-}
+static void local_power(int x, int y, int v) { power_body(x, y, v, 1, WHITE); }
 static void zoom(int x, int y, int z, int col) {
     if (!z)
         caption(x, y, 27, 104, 30, col);
@@ -874,15 +1012,14 @@ static void zoom(int x, int y, int z, int col) {
     }
 }
 static void badge(int x, int y, int i, int c) {
-    char t[2] = {"ABCDEF0123456789"[i], 0};
+    char t[2] = {"ABCDEF0123456789M"[i], 0};
     center(x, y, t, 1, c);
 }
 static void title(void) {
     rect(58, 0, 329, 41, 0);
     if (!S->page)
-        center(106, 20, S->third ? "1/3" : "1/10", 0, GREY);
-    center(199, 20, "Multi", 0, WHITE);
-    badge(256, 20, S->sel, GREY);
+        center(106, 20, THIRD ? "1/3" : "1/10", 0, GREY);
+    center(208, 20, multi() ? "Multi" : "Gr", 0, WHITE);
     if (!S->page) {
         rect(288, 3, 88, 34, FILL);
         cn(332, 20, 2, 2, 1, WHITE);
@@ -897,7 +1034,7 @@ static void footer(void) {
     const int top = 304, h = 56, cy = top + h / 2, zoom_width = 156;
     rect(0, top, zoom_width, h, FILL);
     rect(162, top, 318, h, FILL);
-    int z = S->row[S->sel].z;
+    int z = get_row(S->sel).z;
     if (z)
         cn(34, 318, 10, 2, 1, DIM);
     zoom(zoom_width / 2, z ? 344 : cy, z, S->field == 4 ? ORANGE : GREY);
@@ -914,32 +1051,48 @@ static void pair_value(int y, Pulse r, int sel) {
     if (text(0, 0, a, 1, -1) + text(0, 0, b, 1, -1) > 88)
         size = 0;
     int w = text(0, 0, a, size, -1), v = text(0, 0, b, size, -1), x = 426 - (w + v + 14) / 2;
-    for (int k = 0; k < 2; k++) {
-        text(x + k, y, a, size, sel && S->field == 2 ? ORANGE : WHITE);
-        text(x + w + 14 + k, y, b, size, sel && S->field == 3 ? ORANGE : WHITE);
+    // Thicken both strokes around the existing center without changing digit advances.
+    for (int k = -1; k <= 1; k++) {
+        int baseline = y + (k == 0);
+        text(x + k, baseline, a, size, sel && S->field == 2 ? ORANGE : WHITE);
+        text(x + w + 14 + k, baseline, b, size, sel && S->field == 3 ? ORANGE : WHITE);
     }
-    rect(x + w + 3, y - 1, 9, 3, GREY);
+    rect(x + w + 2, y - 2, 10, 5, WHITE);
     center(426, y + 26, "Hz", 0, GREY);
 }
 static void list(void) {
     int offset = S->offset;
+    unsigned native = WORD(GR_LIST);
+    if (native && WORD(native + 8))
+        offset = -*(volatile int16_t *)(WORD(native + 8) + 18) - 86 * S->top;
     S->clip = 1;
-    for (int j = 0; j < 4 && S->top + j < 16; j++) {
-        int y = 42 + j * 86 - offset, i = S->top + j, on = (S->live >> i) & 1, sel = i == S->sel;
-        Pulse r = S->row[i];
-        rect(0, y, 480, 86, 0);
-        rect(0, y + 2, 46, 78, TILE);
+    if (offset < 0)
+        rect(0, 42, 480, -offset, 0);
+    if (S->top == 13 + SHIFT && offset > 0)
+        rect(0, 296 - offset, 480, offset, 0);
+    for (int j = 0; j < 4 && S->top + j < 16 + SHIFT; j++) {
+        int y = 42 + j * 86 - offset, i = row_id(S->top + j), on = enabled(i), sel = i == S->sel;
+        Pulse r = get_row(i);
+        if (y >= 296 || y + 86 <= 42)
+            continue;
+        rect(46, y, 434, 86, 0);
+        rect(0, y, 46, 2, 0);
+        rect(0, y + 80, 46, 6, 0);
+        rect(0, y, 2, 82, 0);
         rect(46, y + 2, 322, 78, FILL);
         rect(372, y + 2, 108, 78, FILL);
-        badge(23, y + 37, i, on ? GREY : DIM);
-        rect(16, y + 61, 14, 4, on ? (i % 3 == 0 ? 0xf800 : i % 3 == 1 ? 0x07e0 : 0x555f) : DIM);
+        if (on) {
+            rect(65, y + 38, 26, 6, WHITE);
+            rect(323, y + 38, 26, 6, WHITE);
+            rect(333, y + 28, 6, 26, WHITE);
+        }
         power_body(46 + 322 / 2, y + 39, on ? (int)r.p : -1, 0, WHITE);
         if (on) {
             pair_value(y + 29, r, sel);
             int hot = sel && S->field == 1;
             rect(46, y + 72, 322, 8, 0x18c3);
             rect(46, y + 72, clamp((100 - r.p) * 322 / 80, hot ? 6 : 0, 322), 8,
-                 hot ? ORANGE : 0x528a);
+                 (hot || sel) ? ORANGE : 0x39c7);
         }
         if (sel)
             edge(0, y, 480, 82, WHITE);
@@ -947,7 +1100,7 @@ static void list(void) {
     S->clip = 0;
 }
 static void detail(void) {
-    Pulse r = S->row[S->sel];
+    Pulse r = get_row(S->sel);
     for (int f = 2; f <= 3; f++) {
         int x = f == 2 ? 120 : 360, v = f == 2 ? r.n : r.h,
             max = f == 2 ? max_count(r.p, r.h) : 100;
@@ -966,9 +1119,7 @@ static void detail(void) {
             }
     }
 }
-static void field_name(int x, int y, int f, int c) {
-    cn(x, y, 30 + 2 * f, 2, 2, c);
-}
+static void field_name(int x, int y, int f, int c) { cn(x, y, 30 + 2 * f, 2, 2, c); }
 static void link_grid(void) {
     char buf[12];
     rect(0, 0, 480, 360, 0);
@@ -1069,10 +1220,14 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                 local_power(mode ? 271 : 240, 82, v);
             }
         }
-        int g = grid();
+        int g = multi() && grid();
         if (!g && S->menu) {
             S->menu = S->owner = S->down = S->key = 0;
             back();
+        }
+        if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2)) {
+            S->lcd = p;
+            title();
         }
         if (g && !S->menu) {
             // Recover the original antialiased caption from the disabled foreground ramp.
@@ -1100,7 +1255,16 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                 else
                     return_button();
                 if (!S->page) {
-                    rect(0, 300, 480, 2, 0);
+                    rect(0, 296, 480, 6, 0);
+                    unsigned l = WORD(GR_LIST);
+                    if (l && WORD(l + 4) == WORD(SCREEN + 0x68) && WORD(l + 8)) {
+                        int pos =
+                            clamp(-*(volatile int16_t *)(WORD(l + 8) + 18), 0, (13 + SHIFT) * 86);
+                        S->top = pos / 86;
+                        S->offset = pos % 86;
+                        int k = (pos + 43) / 86;
+                        S->sel = row_id(clamp(ordinal(S->sel), k, k + 2));
+                    }
                     list();
                 } else {
                     rect(0, 42, 480, 260, 0);

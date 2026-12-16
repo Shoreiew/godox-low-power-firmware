@@ -309,6 +309,12 @@ def it(r, folder):
     meta = json.loads((SRC / "build/it/manifest.json").read_text())
     path = ["iT32/iT32_V1.18.bin", "iT32R/iT32R_V1.02.bin"][r]
     img = Image("it/" + path)
+    step = 0x802E9F0 - 32 * r
+    drag = 0x80267BC + 4 * r
+    # Reclaim only the replaced whole-stop paths, up to their join points.
+    img.space(step + 4, step + 88)
+    img.space(drag + 4, drag + 96)
+    img.space(drag + 116, drag + 142)
     old = meta[path]["symbols"]
     edits = [(int(a, 16), int(b, 16), k) for a, b, k in meta[path]["edits"]]
     for a, b, k in edits:
@@ -327,6 +333,9 @@ def it(r, folder):
         if r
         else [
             (0x8087E68, 2),
+            (0x807EECC, 3),
+            (0x8084404, 3),
+            (0x809B27C, 3),
             (0x809B4DC, 2),
             (0x8097AA4, 2),
             (0x8087BD0, 2),
@@ -358,7 +367,10 @@ def it(r, folder):
             if r:
                 text = text.replace("!PTR(0x1000fa78)", "!MEM8(0x1000fcda)")
             if f.name == "native.h":
-                text = text.replace("static void label_font(", "static __attribute__((noinline)) void label_font(")
+                text = text.replace(
+                    "static void label_font(",
+                    "static __attribute__((noinline)) void label_font(",
+                )
             if f.name in ("glyph.c", "glyphR.c"):
                 text = text.replace("480-", "768-")
 
@@ -374,6 +386,7 @@ def it(r, folder):
             t,
             ["live.c", H / "ring.S", H / "ui.c", files[-2].name, files[-1].name],
             dict(
+                pulseResume=drag + 97,
                 returnY=0x804E618 if r else 0x804E690,
                 original=old["original"] | 1,
                 lv_tick_get=0x8053385 if r else 0x80533FD,
@@ -450,6 +463,33 @@ def it(r, folder):
     assert img.out[offset : offset + 34] == bytes.fromhex(
         "20fb0e061f800ef8bfddf907df04f5cf10fccffd00f8e0071f00ff071ff8e0ffd7bd"
     )
+    img.write(
+        step,
+        branch(step, syms["pulse_step"]),
+        "Multi Gr step",
+        bytes.fromhex("28b1ff29"),
+    )
+    img.write(
+        drag,
+        branch(drag, syms["pulseDrag"]),
+        "Multi relative drag",
+        bytes.fromhex("1cf80300"),
+    )
+    bar = 0x80595EA - 124 * r
+    for delta, before, after in [
+        (-16, "4222", "5022"),
+        (0, "c0f14600", "c0f16401"),
+        (4, None, "00bf" * 10),
+        (26, "491c", "00bf"),
+        (38, "0522", "5022"),
+        (50, "0528", "5028"),
+    ]:
+        img.write(
+            bar + delta,
+            bytes.fromhex(after),
+            "Multi RX power bar",
+            bytes.fromhex(before) if before else None,
+        )
     img.finish(folder, syms)
 
 
@@ -472,6 +512,8 @@ def v100(m, folder):
     img.space(B + left, B + right)
     font, _, _, n = c["fonts"][1]
     img.compress(font + B, n, B + c["glyph"])
+    extra = 0x8061364 + c["fonts"][1][2] - 0x4B868
+    img.compress(extra, 32, B + c["glyph"])
     const = {
         k.upper(): c[k]
         for k in (
@@ -506,7 +548,29 @@ def v100(m, folder):
         GR_LIST=nav.get("gr_list", 0x200015C4),
         GR_PAINT=nav.get("gr_paint", 0x807EA75),
     )
+    # The +0.3 path on four mounts still branches into the second half
+    # of the Gr cap call. Match N and join before the shared clamp/write.
+    prefix = bytes.fromhex("032101eb4201")
+    suffix = bytes.fromhex("7be77be7" if m == "N" else "19547be7")
+    assert img.data.count(prefix + suffix) == 1
+    gr = img.data.index(prefix + suffix)
+    assert img.data[gr - 252 : gr - 248] == bytes.fromhex("c0f16500")
+    if m != "N":
+        img.write(
+            B + gr + 6, bytes.fromhex("7be7"), "Gr thirds shared clamp", suffix[:2]
+        )
+    for delta, target, op in [
+        (556, "gr_thirds", "c9b2b2b3"),
+        (534, "gr_tenths", "42b1642a"),
+    ]:
+        assert img.data[gr - delta : gr - delta + 4] == bytes.fromhex(op)
     calls = dict(
+        grid_thirds=gr - 322,
+        grid_tenths=gr - 488,
+        navigate=c["nav"],
+        event_send=0x2D718 + dict(S=0x920, C=0x7D0, N=0, F=0x8B0, O=-0x24C)[m],
+        scroll_by=dict(C=0x3DD44, N=0x3D570, S=0x3DE90, F=0x3DE20, O=0x3D324)[m]
+        - 0x8000,
         child=c["child"],
         legacy_init=c["init"],
         tx_tail=c["send"] + 4,
@@ -527,7 +591,7 @@ def v100(m, folder):
         (t / "cfg.h").write_text(
             "".join(f"#define {k} {hex(v)}u\n" for k, v in const.items())
         )
-        sources = [V / "hooks.S", H / "panel.c"]
+        sources = [V / "hooks.S", H / "panel.c", H / "vslide.S"]
         options = ["-I" + str(V)]
         if m in "CF":
             start, pattern = {
@@ -551,6 +615,20 @@ def v100(m, folder):
                 "Retain local Multi power on invalid shoe value",
                 original[:4],
             )
+    for delta, target in [(556, "gr_thirds"), (534, "gr_tenths")]:
+        img.write(
+            B + gr - delta, branch(B + gr - delta, syms[target]), "Gr relative travel"
+        )
+    # Select the Gr content tree at construction, before the first refresh.
+    # The later mode check still initializes native Multi count/rate state.
+    anchor = bytes.fromhex("9c21daf8a401")
+    assert img.data.count(anchor) == 1
+    site = img.data.index(anchor) - 84
+    assert img.data[site - 6 : site] == bytes.fromhex("02294ff00101")
+    img.write(B + site, b"\x00\xbf", "Multi uses Gr list", b"\x39\xd0")
+    img.write(
+        extra + 4, word(syms["decode"] | 1), "Gr font decoder", word(B + c["glyph"] + 1)
+    )
     fix_local(img, c, syms)
     for name, fn in [
         ("input", "read_input"),
