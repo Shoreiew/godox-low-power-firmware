@@ -8,6 +8,10 @@ E = 0x1000F550
 
 
 def run(r):
+    b = launch(r,0)
+    b.capture('GrBadge')
+    for y in (49,120):
+        assert frame(b).crop((12,y,42,y+33)).histogram()[255]>40
     b = launch(r, 2)
     toggle_power(b)
     drawer(b, 0)
@@ -34,13 +38,44 @@ def run(r):
             assert b.read(E+78) == cursor, (event, b.read(E+78), cursor)
 
     step('set', 0, cursor=1)
+    from unicorn import UC_HOOK_CODE
+    from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR
+    # Stop at the actual Multi call target in each pinned image.
+    local=[]
+    def observe(cpu,pc,*_):
+        local.append(pc)
+        cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
+    driver=0x8020f84 if r else 0x8020ef4
+    b.u.hook_add(UC_HOOK_CODE,observe,begin=driver,end=driver)
+    def check_lights(mask):
+        local.clear()
+        b.call(0x80181f4)
+        assert local==([driver] if mask&1 else []),(mask,local)
+        b.frames.clear()
+        b.call(b.sym['multi_rf'],1,raw=True)
+        power={i:v for _,i,k,v in b.frames if k==189}
+        assert len(power)==16 and all(v==255 for i,v in power.items() if i!=10)
+        assert (power[10]!=255)==bool(mask&2) and b.read(0x200009fa)==mask
+    step((25,23),0,cursor=0)
+    check_lights(1)
+    step((110,150),1)
+    step((60,150),1)
+    assert b.read(W)>20 and b.read(W+3)==20
+    step((35,95),1)
+    assert b.read(W)==20
+    step((284,24),0)
+    step('set',0)
+    step(-1,0,cursor=1)
     step('set', 0)
+    check_lights(2)
     assert b.read(W+76, 4) == 2
     step(-1, 0, cursor=17)
     step(-1, 0, cursor=18)
     frame(b).save(OUT / f'{r}-pick.png')
     step(-1, 0, cursor=19)
-    step((260, 150), 0, cursor=18)
+    step((286, 108), 0, cursor=17)
+    assert b.read(W+76,4)==3
+    step('set',0,cursor=17)
     assert not b.read(W+76, 4)
     step((78,24), 0, cursor=1)
     step((80,150), 1)
@@ -80,7 +115,10 @@ def run(r):
     step(1, 1, 6)
     step('set', 0, cursor=1)
     step(-1, 0, cursor=17)
+    step(-1, 0, cursor=18)
+    step(-1, 0, cursor=19)
     step('set', 0, field=0)
+    check_lights(3)
     frame(b).save(OUT / f'{r}-return.png')
     assert frame(b).crop((165,91,310,162)).tobytes() == img.crop((165,91,310,162)).tobytes()
     b = launch(r, 2)
@@ -95,7 +133,7 @@ def run(r):
     step('set', 1, 1)
     step(-1, 1, 4)
     step((285,20), 0, cursor=18)
-    step(1, 0, cursor=17)
+    step(1, 0, cursor=19)
     step('set', 0, field=0)
     print('PASS Multi link',r)
 

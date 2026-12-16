@@ -1,4 +1,6 @@
-# V100、iT32 V1.18 与 iT32R V1.02 X5 Multi R6 + TTL 1210 正式版
+# V100、iT32 V1.18 与 iT32R V1.02 X5 Multi 联调 R7 正式版
+
+[Multi 联调 R7 正式版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [模拟日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Checks.zip)
 
 ## 12 月 10 日协议适配
 
@@ -11,7 +13,7 @@
 
 ## V100 主控与滑条
 
-Multi 在构建主控界面时直接使用 Gr 的列表、组标、滚动和惯性。功率条右侧为加粗的次数和频率入口。S、F、O、N 的 M 控制本机，C 沿用原厂从 A 开始的 16 行布局。Multi 联调只编辑 16 个无线组。Gr 和 Multi 顶栏均可切换 1/3、1/10 步长并进入各自的联调页。
+Multi 在构建主控界面时直接使用 Gr 的列表、组标、滚动和惯性。功率条右侧为加粗的次数和频率入口。S、F、O、N 的 M 控制本机，C 沿用原厂从 A 开始的 16 行布局。Multi 联调沿用同一组别范围。M 仅调本机功率、次数、频率，不占用无线组地址。Gr 和 Multi 顶栏均可切换 1/3、1/10 步长并进入各自的联调页。
 
 Gr 主控手动功率、Multi 主控、Multi 机顶和从属按同一次手势的速度补偿前段慢滑行程，反向时清除前段补偿。`vslide.S` 保留原生功率换算与上限检查。S、C、F、O 的 Gr 三分之一档小数分支与 N 对齐。
 
@@ -23,7 +25,7 @@ Gr 主控手动功率、Multi 主控、Multi 机顶和从属按同一次手势�
 
 `live.c` 让拨轮按可见行从左到右移动，识别 Gr 的虚拟步长和 Multi 的触摸入口。iT32 在 Multi 用灰显群拍的原生位置承载步长，白框和 SET 都指向右侧步长。iT32R 使用独立的步长对象。机顶和从属沿用各自的可用项。新增白框只绘制边框，使用原生圆角和线宽。`build_master.py` 额外无损压缩普通款的字模区，构建时校验逐字形解压结果。
 
-`ui.c` 保留原厂 Multi 标题。机顶和从属 Multi 顶栏显示 Step，使用原厂 Multi 字体，缺少的 e 和 p 由原厂完整字库补齐。下拉菜单保留中文。
+`ui.c` 保留原厂 Multi 标题。机顶和从属 TTL、M、Multi 顶栏显示 Step，使用原厂 Multi 字体，缺少的 e 和 p 由原厂完整字库补齐。下拉菜单保留中文。
 
 ## Multi 主控操作
 
@@ -35,7 +37,11 @@ Gr 主控手动功率、Multi 主控、Multi 机顶和从属按同一次手势�
 
 下拉菜单的群拍、联调、预设和步长采用 30 像素字模。可用的联调和预设保持深底白字，拨轮选中时只加白框。群拍在 Multi 下不可用。
 
-选组页用拨轮在已开启的组、返回箭头、参数栏和清空之间移动。按 SET 勾选组或执行当前操作。没有选中组时跳过清空。
+三款灯的 Multi 选组页共用 `picker.h`，沿用 Gr 的选灯规则。选中的组高亮，最后一格 ALL 全选已开启的组，再点取消全选。右下角箭头退出。iT32 和 iT32R 也可用拨轮和 SET 操作。V100 C 口和不提供本机 M 的配置从 A 开始。
+
+勾选后仅勾选组参与试闪。没有勾选时按原有开启组试闪。调值页的 ALL 和选组控制调节范围。联调期间未选组会收到临时关闭值，退出联调后恢复。拍摄全部组前请先退出联调。灰色组表示未开启或当前配置不支持。测试时先用低功率分别勾选 M、A 和 ALL，按 TEST 核对实际出光和退出恢复。
+
+V100 的 Multi 列表沿用 Gr 惯性，限制越界回弹。功率和 Hz 区域直接写入目标底色，避免先填黑再重画。`test_frames.py` 检查绘制完成的帧，不模拟实体屏幕扫描和总线争用。
 
 进入调值页后拨轮直接调值。短按 SET 切换到白框导航，拨轮选择中央数值、应用、复位、ALL、选组或上箭头，按 SET 执行。没有待处理改动时跳过应用和复位。中央数值上按 SET 可选功率、次数、频率和焦距，再按 SET 回到调值。上箭头回选组页，选组页的返回箭头退出联调，未应用的调整会撤销。
 
@@ -70,7 +76,7 @@ python3.11 -B sony-zh/master-ui/verify_master.py
 python3.11 -B sony-zh/master-ui/regression.py
 ```
 
-这个命令各执行一次 `testit.py`、`testv.py`、`testrx.py`、`test_pulse.py`、`test_multi.py`、`test_link.py` 和 `test_ttl10.py`，分别在 `output/` 写出同名日志。模拟器以编译后的 ARM 镜像驱动界面、计时和收发逻辑，替代部分外设。它可以验证 LCD 像素、内存值、模拟命令和时序表索引，无法测量实际闪光能量、相机握手或长时间工作的稳定性。C、F 的越界输入为人工构造的回归用例。按键和触摸场景不等同于拍摄实测。
+这个命令各执行一次 `testit.py`、`testv.py`、`testrx.py`、`test_pulse.py`、`test_multi.py`、`test_link.py`、`test_ttl10.py`、`test_step.py`、`test_drawer.py` 和 `test_frames.py`，分别在 `output/` 写出同名日志。模拟器以编译后的 ARM 镜像驱动界面、计时和收发逻辑，替代部分外设。它可以验证 LCD 像素、内存值、模拟命令和时序表索引，无法测量实际闪光能量、相机握手或长时间工作的稳定性。C、F 的越界输入为人工构造的回归用例。按键和触摸场景不等同于拍摄实测。
 
 R3 联调页点击三角返回选组，点击中间数值切换参数。V100 主控恢复三行列表，点当前组标切换 OFF，当时的 iT32 系列使用双击，当前 Multi 主控改为单击。V100 机顶和从属 Multi 按键每次 0.1 EV。
 

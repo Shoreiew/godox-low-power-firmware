@@ -37,10 +37,19 @@ static const struct {
     unsigned attributes, data, fallback, user;
 } face = {metric, bitmap, 26, 0, 0x1fe00};
 void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void *hint) {
+    // The left Gr badge is a one-character label. Preserve its color strip,
+    // and leave OFF, the drawer and disabled picker cells untouched.
+    if (t && *t && !t[1] && r->x >= 0 && r->x2 < 48 && s->color == 0xce59 &&
+        RD(0x20000be3 + 4 * IS_R) == 1 && (RD(0x20000af9 + 2 * IS_R) & 3) != 2) {
+        Style badge = *s;
+        badge.color = 0xffff;
+        original(ctx, &badge, r, t, hint);
+        return;
+    }
     if (t && s->font && *t >= 'A' && *t < 0xf0 && t[1]) {
-        // Only the compact Multi header button. Drawer cards keep their translation.
+        // All compact TTL, M and Multi header buttons. Drawer cards keep their translation.
         if (r->x2 - r->x == 48 && r->y == 3 && t[0] == 'S' && t[1] == 't' && t[2] == 'e' &&
-            t[3] == 'p' && !t[4] && (RD(0x20000af9 + 2 * IS_R) & 3) == 2) {
+            t[3] == 'p' && !t[4]) {
             Style title = *s;
             // The stock Multi subset lacks e and p. Use the matching full face for those.
             const uint32_t *multi = (const uint32_t *)(IS_R ? 0x806afb4 : 0x806b22c);

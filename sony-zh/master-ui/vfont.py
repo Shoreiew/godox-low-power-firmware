@@ -36,7 +36,7 @@ offset.extend([0] * 14)
 for word, w, h in [("ALL", 72, 28), ("AUTO", 104, 30)]:
     face = ImageFont.truetype(sys.argv[1], 44)
     face.set_variation_by_axes([900 if word == "AUTO" else 750])
-    assert w * h % 8 == 0 and w * h // 8 <= 420
+    assert w * h % 8 == 0 and w * h // 8 <= 404
     pic = Image.new("L", (200, 72))
     ImageDraw.Draw(pic).text((0, 0), word, font=face, fill=255)
     bounds = pic.getbbox()

@@ -32,6 +32,7 @@ static void draw_u_arrow(void *c, Area a, int unused) {
     a.y1 += (a.y2 - a.y1 - 20) / 2;
     label_font(c, a, "\xee\x9a\x92", 65535, 0x8087910);
 }
+#define SEL (*(volatile unsigned *)0x1000f70c)
 #include "wheel.h"
 #include "presets.h"
 #if IS_R
@@ -55,7 +56,7 @@ static int menu6(Area *a) {
 _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 #define FIELD MEM8(0x1000f709)
 #define ARM MEM8(0x1000f70a)
-#define SEL (*(volatile unsigned *)0x1000f70c)
+
 #define DRAWER MEM8(0x20000db4)
 static int here(void) {
     return M10 && B10 <= 1 && DRAWER && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 &&
@@ -132,6 +133,9 @@ void *start_edit(void *p, unsigned n) {
     return NATIVE(void *(*)(void *, unsigned),
                   IS_R ? 0x80a8140 : 0x808e008)(p, n - 320 - 80 - (IS_R ? 96 : 0x348));
 }
+#define PICK_ROW(k) (k)
+static void route_test(void) { W->dirty = 65535; }
+#include "picker.h"
 static void sync_edit(void) {
     mirror10();
     refresh();
@@ -149,6 +153,8 @@ static void open_link(void) {
     refresh();
 }
 static void closeLink(void) {
+    SEL = 0;
+    route_test();
     if (B10 <= 1) {
         undo_edits();
         if (M10 && MEM8(0x20000be3) == 1)
@@ -156,7 +162,6 @@ static void closeLink(void) {
     }
     DIAL_TAG = 0;
     FIELD = ARM = W->press = W->key = 0;
-    SEL = 0;
     refresh();
 }
 #define SHADE 0x18c3
@@ -195,7 +200,7 @@ static void paint(void *c) {
             char n[2] = {groups11[i], 0};
             int live = (m >> i) & 1, on = SEL >> i & 1;
             if (i == 17)
-                keybox(c, x, y, 50, 40, BACK, 0, 0x8087910);
+                button(c, x, y, 50, 40, "ALL", !m ? -1 : SEL == m);
             else
                 button(c, x, y, 50, 40, n, !live ? -1 : on);
             if (live)
@@ -204,7 +209,7 @@ static void paint(void *c) {
                 fill(c, (Area){x + 12, y + 36, x + 37, y + 37}, 65535, 0);
         }
         button(c, 8, 134, 217, 33, fields[FIELD - 1], 0);
-        button(c, 232, 134, 80, 33, "Clear", SEL ? 0 : -1);
+        keybox(c, 232, 134, 80, 33, BACK, 0, 0x8087910);
         if (E->cursor >= 18)
             menu_frame(c, E->cursor == 18 ? (Area){8, 134, 224, 166} : (Area){232, 134, 311, 166});
         for (int k = 0; k < 5; k++)
@@ -326,8 +331,8 @@ int liveDraw(void *o, unsigned event, void *c) {
     if (!display)
         return rc;
     // Screen post-draw precedes the native drawer, including partial scroll frames.
-    if (o == PTR(display + 16) && M10 && !STATE->page && !W->panel &&
-        B10 <= 1 && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3)
+    if (o == PTR(display + 16) && M10 && !STATE->page && !W->panel && B10 <= 1 &&
+        MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3)
         wheel_draw(c);
     // Use the grid's own clip while it slides, before DRAWER is latched.
     if (o == PTR(0x20000c88) && M10 && MEM8(0x20000be3) == 1) {
@@ -391,18 +396,14 @@ static void item(int x, int y) {
             if (x < 228)
                 E->pane = VALUE;
             else {
-                E->cursor = 18;
-                select_members(0);
-            }
-        } else {
-            unsigned i = bound((y - 3) / 42, 0, 2) * 6 + bound((x - 1) / 52, 0, 5);
-            if (i == 17) {
                 closeLink();
                 return;
             }
-            if (enabled() >> i & 1) {
+        } else {
+            unsigned i = bound((y - 3) / 42, 0, 2) * 6 + bound((x - 1) / 52, 0, 5);
+            if (pick_bits(i, enabled()) & enabled()) {
                 E->cursor = i;
-                select_members(SEL ^ (1u << i));
+                pick_light(i);
             }
         }
     } else if (E->pane == PARAM) {
@@ -447,20 +448,17 @@ static void dial_link(int d, int click) {
             FIELD = 1 + (FIELD - 1 + (d < 0 ? 3 : 1)) % 4;
     } else if (click) {
         int i = E->cursor;
-        if (i < 17)
-            select_members(SEL ^ (1u << i));
-        else if (i == 17) {
-            closeLink();
-            return;
-        } else if (i == 18)
+        if (i < 18)
+            pick_light(i);
+        else if (i == 18)
             E->pane = VALUE;
         else {
-            select_members(0);
-            E->cursor = 18;
+            closeLink();
+            return;
         }
     } else if (d) {
         int i = E->cursor;
-        unsigned valid = enabled() | (3u << 17) | (!!SEL << 19);
+        unsigned m = enabled(), valid = m | (!!m << 17) | (3u << 18);
         do
             i = (i + (d < 0 ? 19 : 1)) % 20;
         while (!(valid >> i & 1));

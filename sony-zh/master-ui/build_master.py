@@ -78,7 +78,7 @@ class Image:
             else:
                 off, x, y = struct.unpack_from("<IBB", idx, k)
             size = (x * y + 1) // 2
-            assert off & 0xFFFFF == end and size <= (768 if self.it else 420)
+            assert off & 0xFFFFF == end and size <= (768 if self.it else 404)
             if not size:
                 continue
             raw = self.data[p - self.base + end : p - self.base + end + size]
@@ -192,10 +192,16 @@ def link(img, t, files, defs, entry, inc=()):
         parts[:3],
         flush=True,
     )
+
+    # Byte arrays need no padding when placed after the aligned sections.
+    def packed(name):
+        return img.it and name.removeprefix(".rodata.ch").isdigit()
+
     alloc = {a: [] for a, h in img.pool}
     for n, k in parts:
         fits = [
-            (h - a - sum((v + 3) & ~3 for v, _ in alloc[a]), a) for a, h in img.pool
+            (h - a - sum(v if packed(key) else (v + 3) & ~3 for v, key in alloc[a]), a)
+            for a, h in img.pool
         ]
         assert max(fits)[0] >= n, (n, k, sum(v for v, a in fits), sorted(fits)[-4:])
         a = min((v, a) for v, a in fits if v >= n)[1]
@@ -203,7 +209,10 @@ def link(img, t, files, defs, entry, inc=()):
     assemble(
         "".join(
             f".link{a} {a:#x} : {{ "
-            + "".join("*(%s) " % k for n, k in alloc[a])
+            + "".join(
+                "*(%s) " % k
+                for n, k in sorted(alloc[a], key=lambda item: packed(item[1]))
+            )
             + "}\n"
             for a in sorted(alloc)
             if alloc[a]
@@ -356,6 +365,7 @@ def it(r, folder):
             SRC / "native.h",
             SRC / "digits.h",
             H / "wheel.h",
+            H / "picker.h",
             H / "quick.h",
             H / "gesture.h",
             H / "zoom.h",
@@ -551,7 +561,16 @@ def v100(m, folder):
             "sel",
         )
     }
+    # Same TEST tail as the native Gr picker. Verify the load before binding it.
+    site = dict(C=0x869A, F=0x9206, N=0x840A, O=0x85B2, S=0x91FE)[m] + 10
+    assert img.data[site + 1 : site + 8] == bytes.fromhex("480078002818bf")
+    local_test = img.read(B + ((site + 4) & ~3) + 4 * img.data[site])
+    assert (
+        local_test
+        == dict(C=0x2000058B, F=0x2000053C, N=0x2000054A, O=0x20000586, S=0x2000058C)[m]
+    )
     const.update(
+        LOCAL_TEST=local_test,
         SLOT=dict(C=0x20000553, N=0x20000513, S=0x20000555, F=0x20000503, O=0x2000054D)[
             m
         ],

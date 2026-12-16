@@ -1,12 +1,20 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R6 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32-V1.18-TTL1210.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi R7 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
-[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32-Manual.html)
+[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/iT32-Manual.html)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-ttl1210-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r7-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+
+## Multi 联调 R7
+
+Gr 和 Multi 中已开启的 M、A 等组号显示白字，保留彩色下划线。Multi 联调沿用 Gr 的选灯规则，橙色表示已选。点 ALL 全选或取消全选，点右下角返回箭头退出。
+
+**选灯试闪**　勾选后仅选中的灯参与试闪，未勾选时所有已开启组参与。未选组会临时关闭，拍摄全部组前请退出联调并确认恢复。本机 M 与无线 A 独立，M 可调功率、次数和频率，焦距仅对无线组生效。
+
+iT32 和 iT32R X5 的机顶及从属页在 TTL、M、Multi 下统一显示 Step，下拉菜单保留中文「步长」。保留 TTL 1210 和索尼机顶回传保护。
 
 ## 12 月 16 日更新 · TTL 1210
 
@@ -16,14 +24,14 @@
 
 iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功率设置，最低可调至 1/1024。索尼机顶 M 档回报保护保持不变。
 
-主控 Multi 单击中央功率数字或 OFF 切换当前组开关。横滑从当前值开始，慢滑微调，快滑加速。OFF 和功率分母居中，频率和焦距字高各增加 6 像素。主控画面在下拉菜单下方绘制，修正菜单遮挡和进入时短暂显示原厂频闪页的问题。下拉菜单的群拍、预设、联调和步长使用 30 像素字模。可用的联调和预设保持深底白字，选中时仅加白框。Multi 下群拍仍不可用。机顶和从属 Multi 顶栏保留 Step。
+主控 Multi 单击中央功率数字或 OFF 切换当前组开关。横滑从当前值开始，慢滑微调，快滑加速。OFF 和功率分母居中，频率和焦距字高各增加 6 像素。主控画面在下拉菜单下方绘制，修正菜单遮挡和进入时短暂显示原厂频闪页的问题。下拉菜单的群拍、预设、联调和步长使用 30 像素字模。可用的联调和预设保持深底白字，选中时仅加白框。Multi 下群拍仍不可用。机顶和从属 TTL、M、Multi 顶栏显示 Step。
 
 升级前请记录常用参数和预设，先用空槽测试。iT32 与 iT32R 不可互刷。原厂 X5 存档未更新。
 
 <details>
 <summary>模拟验证与已知限制</summary>
 
-[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
+[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r7-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
 
 </details>
 
@@ -60,7 +68,7 @@ iT32 与 iT32R X5 的从属 Multi 加减键和滑条跟随 Gr 步长与最低功
 2. 下拉点「联调」。先点组号，橙框表示已选。只勾选 A 就能单调 A，勾选 A、B 可一起调。刚进入时没有勾选，默认用 ALL 调所有已开启的组。灰色组不参与。
 3. 点底部「功率」或上滑进入调值页。点中间读数，选择功率、次数、频率或焦距。点加减、横滑读数或转动拨轮，各组按原值相对变化。焦距按档变化，本机 M 不参与。改变功率或频率可能按灯体上限降低次数。
 4. 顶部 ALL 与「选组」分开记录。调节时实时发送，数字表示当前范围的相对变化。点「应用」确认当前范围内四个项目的改动，偏移归零。两个范围的改动都要保留时，分别应用一次。
-5. 点左侧复位图标或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。联调选组页用拨轮选择已开启的组、返回箭头、参数栏或清空。调值页短按 SET 进入白框导航，转动拨轮选择控件，再按 SET 确认。选中中央读数后按 SET 可切换参数。点右上角三角回选组页，再点返回箭头退出。
+5. 点左侧复位图标或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。点 ALL 全选或取消全选，右下角箭头退出联调。联调选组页用拨轮选择已开启的组、ALL、参数栏或返回箭头。调值页短按 SET 进入白框导航，转动拨轮选择控件，再按 SET 确认。选中中央读数后按 SET 可切换参数。点右上角三角回选组页，再点返回箭头退出。
 6. 在「预设」中选空槽，点「保存」。勾选功率会一起保存组开关、功率、次数和频率，焦距单独勾选。旧版可能无法识别频闪预设，升级前请记录常用设置。
 
 例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。

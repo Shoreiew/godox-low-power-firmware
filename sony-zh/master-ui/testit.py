@@ -366,7 +366,7 @@ def run(r):
     assert params(b, 2)[0] == 100 and params(b, 1)[0] == snapshot[3]
     b.tap(269, 106)
     b.tap(284, 24)
-    pick(b, 17)
+    b.tap(270, 150)
     assert params(b, 2)[0] == 100
     b.tap(70, 120)
     b.capture("preset")

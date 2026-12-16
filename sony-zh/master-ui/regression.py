@@ -25,5 +25,21 @@ def replay(name):
 if __name__ == "__main__":
     assert __debug__
     with ThreadPoolExecutor(max_workers=3) as pool:
-        ok = list(pool.map(replay, ["testit", "testv", "testrx", "test_pulse", "test_multi", "test_link", "test_ttl10"]))
+        ok = list(
+            pool.map(
+                replay,
+                [
+                    "testit",
+                    "testv",
+                    "testrx",
+                    "test_pulse",
+                    "test_multi",
+                    "test_link",
+                    "test_ttl10",
+                    "test_step",
+                    "test_drawer",
+                    "test_frames",
+                ],
+            )
+        )
     sys.exit(0 if all(ok) else 1)

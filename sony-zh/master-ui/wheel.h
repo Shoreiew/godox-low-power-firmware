@@ -55,10 +55,14 @@ static void start10(void) {
     }
     W->sel = next_group(W->sel, 0, visible_mask());
 }
+static int included(unsigned row) {
+    unsigned mask = SEL;
+    return !mask || (mask >> row & 1);
+}
 static void mirror10(void) {
     unsigned mask = 0;
     for (unsigned i = 0; i < 4; i++) {
-        unsigned on = !(W->p[i + 1 - B10].power & 128);
+        unsigned on = included(i + 1 - B10) && !(W->p[i + 1 - B10].power & 128);
         MEM8(0x20000b3c + i) = on;
         mask |= on << i;
     }
@@ -68,12 +72,8 @@ static void mirror10(void) {
     MEM8(0x20000ae0) = p->count;
     MEM8(0x20000ae2) = p->hz;
 }
-static int units12(int v) {
-    return MEM8(0x20000115) ? (v * 3 + 5) / 10 : v;
-}
-static int raw12(int v) {
-    return MEM8(0x20000115) ? third_to_deci(v) : v;
-}
+static int units12(int v) { return MEM8(0x20000115) ? (v * 3 + 5) / 10 : v; }
+static int raw12(int v) { return MEM8(0x20000115) ? third_to_deci(v) : v; }
 static void clamp12(void) {
     if (!W->ready)
         return;
@@ -254,9 +254,7 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
 #define SEND10 NATIVE(void (*)(unsigned, unsigned, unsigned), 0x8022dbc)
 #define WAIT10 NATIVE(void (*)(unsigned), 0x8036c28)
 #define EX10(i) MEM8(0x1000f710 + (i))
-static int tx10(void) {
-    return MEM8(0x20000828) == 3 && !(MEM8(0x200000a5) & 128) && B10 <= 1;
-}
+static int tx10(void) { return MEM8(0x20000828) == 3 && !(MEM8(0x200000a5) & 128) && B10 <= 1; }
 void multi_rf(unsigned force) {
     if (!tx10() || !M10)
         return;
@@ -281,6 +279,8 @@ void multi_rf(unsigned force) {
             continue;
         unsigned addr = (i + B10 - (i >= 6 ? 16 : 0)) & 255;
         Pulse p = W->p[i + 1];
+        if (!included(i + 1))
+            p.power |= 128;
         unsigned z = zoom_choice(i);
         unsigned mm = z && z <= 9 ? focal_steps[z].mm : MEM8(0x200009f7);
         unsigned values[] = {p.power & 128 ? 255 : p.power, p.count, p.hz, mm};

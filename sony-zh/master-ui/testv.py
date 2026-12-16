@@ -105,7 +105,20 @@ def run(m):
     if not u.mem_read(0x2000005A, 1)[0]:
         tap(103, 20)
     assert u.mem_read(0x2000005A, 1)[0]
-    shot("start")
+
+    def check_badges(pixels):
+        for row_id in range(1 + shift):
+            top = 42 + 86 * row_id
+            assert (
+                sum(
+                    pixels[y * 480 + x] == 65535
+                    for y in range(top + 10, top + 59)
+                    for x in range(4, 45)
+                )
+                > 90
+            ), (m, row_id)
+
+    check_badges(shot("start"))
     assert b.rd(S + 64) >> 16 == 3
     for x in [249, 230, 211, 192]:
         feed(x, y + 86, 1, 85)
@@ -200,7 +213,65 @@ def run(m):
     original = bytes(u.mem_read(S, 64))
     tap(332, 18)
     assert byte(75) == 3
-    shot("linkPick")
+    pick = shot("linkPick")
+    for i in range(1 - shift, 3):
+        assert any(
+            pick[480 * y + x] == 65535
+            for y in range(40, 68)
+            for x in range(35 + 75 * i, 75 + 75 * i)
+        )
+
+    def selected():
+        return b.rd(S + 104)
+
+    def test_key(local):
+        from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_R0
+        from vsim import BASE, SP
+
+        pc = BASE + dict(C=0x869A, F=0x9206, N=0x840A, O=0x85B2, S=0x91FE)[m]
+        saved = u.context_save()
+        stop = pc + 16  # after CMP, before the conditional return
+        b.wire.clear()
+        u.reg_write(UC_ARM_REG_SP, SP)
+        u.emu_start(pc | 1, stop, count=1000000)
+        assert u.reg_read(UC_ARM_REG_PC) == stop and u.reg_read(UC_ARM_REG_SP) == SP, (
+            m,
+            hex(u.reg_read(UC_ARM_REG_PC)),
+            local,
+        )
+        assert (u.reg_read(UC_ARM_REG_R0) == 0) == local
+        u.context_restore(saved)
+        assert b.wire.count(bytes.fromhex("7fd509353b")) == 1
+        return {
+            b.wire[i + 2]: b.wire[i + 4]
+            for i in range(len(b.wire) - 6)
+            if b.wire[i : i + 2] == b"\x7f\xa9" and b.wire[i + 3] == 189
+        }
+
+    tap(430, 200)
+    assert selected() == 3 + (shift << 16), selected()
+    tap(430, 200)
+    assert not selected()
+    tap(55, 53)
+    assert selected() == shift << 16
+    if shift:
+        powers = test_key(True)
+        assert len(powers) == 16 and set(powers.values()) == {255}, powers
+        tap(119, 277)
+        tap(100, 302)
+        assert (
+            u.mem_read(c["power"], 1)[0] == 23 and bytes(u.mem_read(S, 64)) == original
+        )
+        tap(74, 180)
+        assert u.mem_read(c["power"], 1)[0] == 20
+        tap(415, 30)
+        tap(55, 53)
+    tap(130, 53)
+    powers = test_key(False)
+    assert powers[10] == 100 and powers[11] == 255, powers
+    tap(394, 299)
+    assert not selected() and (11, 189, 33) in sync()
+    tap(332, 18)
     tap(119, 277)
     shot("linkValue")
     b.feed("wheel", diff=1)
@@ -215,7 +286,7 @@ def run(m):
     assert row(0) == [97, 3, 5, 2] and row(1)[0] == 33
     tap(406, 180)
     tap(415, 30)
-    tap(429, 209)
+    tap(394, 299)
     assert not byte(75) and row(0) == [97, 3, 5, 2] and row(1)[0] == 33
     tap(332, 18)
     tap(119, 277)
@@ -227,13 +298,13 @@ def run(m):
     tap(74, 180)
     assert row(0) == [97, 3, 5, 2]
     tap(415, 30)
-    tap(429, 209)
+    tap(394, 299)
     assert not byte(75)
     b.nav(5)
     u.mem_write(c["ctrl"], b"\0")
     b.nav(1)
     root = b.rd(b.ui + 0x68)
-    shot("Gr")
+    check_badges(shot("Gr"))
 
     def gr_power():
         return u.mem_read(c["ctrl"] + 13, 1)[0]
