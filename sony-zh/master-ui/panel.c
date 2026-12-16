@@ -562,7 +562,7 @@ static void touch(int x, int y, int down) {
         }
     }
     if (!down) {
-        if (S->drag == 5 && dx <= -46 && -dx > abs1(dy))
+        if (S->drag == 5 && dx <= -36 && -dx > abs1(dy))
             enter_zoom();
         if (S->page == LINK && S->drag != 2) {
             if (abs1(dy) > 48 && abs1(dy) > abs1(dx)) {
@@ -644,15 +644,16 @@ unsigned read_input(unsigned device, Data *d) {
             S->gr_shortcut = 1;
         }
     }
-    if (S->gr_shortcut) {
-        if (U(SCREEN + 7) != 5 || multi())
-            S->gr_shortcut = 0;
-        else if (!U(SCREEN + 2) && grid() && !(U(WORD(SCREEN + 0x8c) + 28) & 1)) {
+    if (!multi() && !U(SCREEN + 2) && grid()) {
+        if (U(WORD(SCREEN + 0x8c) + 28) & 1)
+            S->gr_shortcut = 1;
+        else if (S->gr_shortcut) {
             S->gr_shortcut = 0;
             navigate(1, 0);
             return result;
         }
-    }
+    } else if (U(SCREEN + 7) != 5 || multi())
+        S->gr_shortcut = 0;
     if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2) &&
         device == WORD(GROUP - 12)) {
         if (d->down && d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392 && !S->owner)
@@ -680,14 +681,14 @@ unsigned read_input(unsigned device, Data *d) {
         if (device == WORD(GROUP - 12)) {
             int pressed = d->down;
             if (!S->owner && d->down) {
-                S->owner = d->y >= 302 ? 4 : d->x < 32 ? 3 : 2;
+                S->owner = d->y >= 302 ? 4 : d->x < 40 ? 3 : 2;
                 S->x = d->x;
                 S->y = d->y;
             }
             if (S->owner >= 3) {
                 int dx = d->x - S->x, dy = abs1(d->y - S->y);
                 if (!d->down &&
-                    (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 48 && dx > 2 * dy))) {
+                    (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 36 && dx * 2 > dy * 3))) {
                     unsigned root = WORD(SCREEN + 0x68);
                     // Return the native group to the same default used by switch_zoom.
                     focus_row(child(WORD(GR_LIST), 0));

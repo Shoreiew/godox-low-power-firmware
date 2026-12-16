@@ -5,7 +5,7 @@ static void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
-static void refresh(void) {
+static __attribute__((noinline)) void refresh(void) {
     uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
     if (display) {
         invalidate(PTR(display + 16));
@@ -150,6 +150,7 @@ static void sync_edit(void) {
 }
 static void open_link(void) {
     start10();
+    Q->origin = 0;
     W->press = W->key = W->panel = 0;
     FIELD = 1;
     SEL = 0;
@@ -758,6 +759,10 @@ void liveEncoder(void *d, void *data) {
         *k = 0;
         return;
     }
+    if (!DRAWER || !M10)
+        Q->origin = 0;
+    else if (W->panel == 2)
+        Q->origin = 1;
     W->panel = W->focus = W->key = 0;
     if (Q->hidden) {
         if (*(const volatile uint32_t *)HIDE_BASE == 0xFFFFFFFFu)

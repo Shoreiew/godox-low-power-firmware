@@ -79,14 +79,14 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
         ((int16_t *)data)[1] = W->y;
         return 0;
     }
+    if (!W->moved && W->x < 48 && edge_ok(dx, dy))
+        W->moved = 3;
     if (zoom) {
         unsigned mask = visible_mask() & ~1u;
         if (!mask) {
             close11();
             return 1;
         }
-        if (!W->moved && W->x < 48 && edge_ok(dx, dy))
-            W->moved = 3;
         if (!W->moved && W->x >= 54 && magnitude(dx) >= 5 && magnitude(dx) >= magnitude(dy) + 3) {
             unsigned g = zoom_hit(W->y);
             if (g) {
@@ -105,7 +105,7 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
             W->y = y;
             W->moved = 1;
         }
-    } else if (magnitude(dy) >= 16 && W->y >= 40) {
+    } else if (W->moved != 3 && magnitude(dy) >= 16 && W->y >= 40) {
         change10(dy / 16, 0);
         W->y = y;
         W->moved = 1;
@@ -229,6 +229,11 @@ static int wheel_touch(void *data, int x, int y, int down) {
 }
 static void wheel_key(int d, int down) {
     start10();
+    if (Q->origin) {
+        Q->origin = 0;
+        W->panel = 2;
+        refresh();
+    }
     int click = !down && W->key;
     W->key = down;
     if (!visible_mask()) {
