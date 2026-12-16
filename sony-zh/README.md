@@ -1,5 +1,7 @@
 # 固件构建和回放
 
+[全部固件下载](../README.md#最新固件下载) · [iT32 源码](../iT32/source/) · [iT32R 源码](../iT32R/source/) · [V100 源码](../V100/source/)
+
 **iT32、iT32R X5 联动版 · Multi 顶栏 Step 与菜单焦点**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-step-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/SHA256SUMS.txt)
 
 [当前源码和重建方法](master-ui/) · [菜单专项回放](master-ui/test_drawer.py)

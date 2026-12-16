@@ -1,6 +1,6 @@
 # 固件界面图集
 
-[iT32 系列下载](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-step-20261216) · [iT32R 待机修复](../iT32R/) · [V100 滑动修复](../V100/)
+[全部固件下载](../README.md#最新固件下载) · [普通 iT32](iT32/) · [iT32R 联动版](iT32R/) · [V100 五卡口](../V100/)
 
 ## 下拉菜单焦点
 
