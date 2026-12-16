@@ -1,23 +1,23 @@
-# 普通 iT32 V1.18 · Multi 顶栏 Step 与菜单焦点
+# 普通 iT32 V1.18 · Multi 主控与联调
 
-**iT32 V1.18 · Multi Step**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32-V1.18-Multi-Step.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi Master**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32-V1.18-Multi-Master.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
-[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32-Manual.html)
+[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32-Manual.html)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-step-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-master-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
 
 ## 12 月 16 日更新
 
-保留原厂 Multi 标题，机顶和从属的 Multi 顶栏改用英文 Step，沿用 Multi 字体，缺少的 e、p 由原厂完整字库补齐。下拉菜单保留中文「步长」。主控布局和菜单字号不变。下拉后拨轮按屏幕顺序移动白框，首尾循环。Gr 主控可依次选群拍、步长。Multi 主控跳过不可用的群拍，联调、预设和步长均可用 SET 打开。机顶和从属会跳过禁用项，滚动到步长时自动把白框带进屏幕。
+主控 Multi 单击中央功率数字或 OFF 切换当前组开关。横滑从当前值开始，慢滑微调，快滑加速。OFF 和功率分母居中，频率和焦距字高各增加 6 像素。主控画面在下拉菜单下方绘制，修正菜单遮挡和进入时短暂显示原厂频闪页的问题。下拉菜单的群拍、预设、联调和步长使用 30 像素字模。可用的联调和预设保持深底白字，选中时仅加白框。Multi 下群拍仍不可用。机顶和从属 Multi 顶栏保留 Step。
 
-以本地 Master UI 为基础，保留菜单布局、图标、字体和触摸区域。相较 12 月 15 日公开的英文 OFF 版，还包含本地已有的快选组、联调分页、共用焦距列表和预设组别记忆。升级前请记录常用参数和预设，先用空槽测试。iT32 与 iT32R 不可互刷。V100 与原厂 X5 存档未更新。
+升级前请记录常用参数和预设，先用空槽测试。iT32 与 iT32R 不可互刷。V100 与原厂 X5 存档未更新。
 
 <details>
 <summary>模拟验证与已知限制</summary>
 
-[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/checks.json)　顶栏 Step 在点击进入再返回、功率调节、收起菜单与拨轮操作后通过 16 项核对。两款各三种角色、两种语言设置共 12 组 Multi 画面对比通过。在两款 ARM 固件上完成 14 组下拉导航检查、10 组 SET 操作检查，204 个检查点的白框位置及卡片刷新通过核对。比较两次开关菜单、四个滚动位置的 32 张触摸画面，均与修复前本地版逐像素一致。已核对独立重建、X5 区、索尼保护及待机代码。模拟中未复现偶发图标丢失，尚未在实体灯上验证。
+[专项检查记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/checks.json)　两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
 
 </details>
 
@@ -31,7 +31,10 @@
 | --- | --- |
 | ![机顶](../screens/iT32/Multi-Top.png) | ![从属](../screens/iT32/Multi-RX.png) |
 
-[主控画面](../screens/iT32/Multi-Master.png)
+| 主控功率 | 关闭当前组 |
+| --- | --- |
+| ![功率](../screens/iT32/Multi-Master.png) | ![OFF](../screens/iT32/Multi-OFF.png) |
+| ![选组](../screens/iT32/Link-Pick.png) | ![调值](../screens/iT32/Link-Value.png) |
 
 | Gr 群拍 | Gr 步长 |
 | --- | --- |
@@ -47,11 +50,11 @@
 
 
 
-1. 在主控下拉菜单切到 Multi。点左侧组号进入快选，双击功率区切换当前组开关。短按 SET 在组别、功率、次数和频率间切换。点焦距或从右向左滑打开焦距列表。
+1. 在主控下拉菜单切到 Multi。点左侧组号进入快选，单击中央功率数字或 OFF 切换当前组开关。短按 SET 在组别、功率、次数和频率间切换。点焦距或从右向左滑打开焦距列表。
 2. 下拉点「联调」。先点组号，橙框表示已选。只勾选 A 就能单调 A，勾选 A、B 可一起调。刚进入时没有勾选，默认用 ALL 调所有已开启的组。灰色组不参与。
 3. 点底部「功率」或上滑进入调值页。点中间读数，选择功率、次数、频率或焦距。点加减、横滑读数或转动拨轮，各组按原值相对变化。焦距按档变化，本机 M 不参与。改变功率或频率可能按灯体上限降低次数。
 4. 顶部 ALL 与「选组」分开记录。调节时实时发送，数字表示当前范围的相对变化。点「应用」确认当前范围内四个项目的改动，偏移归零。两个范围的改动都要保留时，分别应用一次。
-5. 点左侧复位图标或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。在调值页短按 SET 可退出。
+5. 点左侧复位图标或退出联调会撤销两个范围未应用的改动，保留已经确认的参数。点顶栏带箭头的「选组」或下滑回选组页。「清空」取消勾选并撤回尚未应用的选组偏移。联调选组页用拨轮选择已开启的组、返回箭头、参数栏或清空。调值页短按 SET 进入白框导航，转动拨轮选择控件，再按 SET 确认。选中中央读数后按 SET 可切换参数。点右上角三角回选组页，再点返回箭头退出。
 6. 在「预设」中选空槽，点「保存」。勾选功率会一起保存组开关、功率、次数和频率，焦距单独勾选。旧版可能无法识别频闪预设，升级前请记录常用设置。
 
 例如 A 为 1/1024，B 为 1/512。勾选 A、B，在「选组」下把功率加三分之一档，点「应用」。两组分别变为 **1/1024 +0.3** 和 **1/512 +0.3**。这时回到选组页取消 B，再调整就只改变 A。
@@ -64,7 +67,7 @@
 
 ## 中文菜单与群拍
 
-「群拍」「预设」「联调」「步长」用 24 像素粗体，约占 72 像素菜单块高度的三分之一。简中菜单使用「预设」「步长」「选组」「全部」「返回」等中文标签。Gr 下点「群拍」切换，黄字表示开启，白字表示关闭。灰字表示当前不可用，频闪下无法打开群拍。
+「群拍」「预设」「联调」「步长」用 30 像素粗体。简中菜单使用「预设」「步长」「选组」「全部」「返回」等中文标签。Gr 下点「群拍」切换，黄字表示开启，白字表示关闭。灰字表示当前不可用，频闪下无法打开群拍。
 
 ## 沿用的 TTL 与机顶操作
 

@@ -1,8 +1,8 @@
 /* The native Gr child array is canonical and is never permuted. Only its
  * projection changes. Keep group 0 (local M) separate from remote A. */
 typedef struct {
-    uint32_t hidden, tapTime;
-    uint8_t quick, cursor, tap, origin, grPress, grMoved, lastMode, edge;
+    uint32_t hidden, reservedTime;
+    uint8_t quick, cursor, reservedTap, origin, grPress, grMoved, lastMode, edge;
     int16_t carry, prev, gx, gy;
     union {
         uint32_t sample, draft;
@@ -153,7 +153,6 @@ static void gr_layout(int reset) {
 static void hide_groups(unsigned hidden) {
     Q->hidden = hidden & available();
     Q->root = 0;
-    Q->tap = 0;
     for (unsigned g = 1 - B10; g < 17; g++)
         if (Q->hidden >> g & 1) {
             if (W->ready) {
@@ -180,7 +179,7 @@ static void open_quick(void) {
     Q->draft = visible_mask();
     Q->quick = 1;
     Q->cursor = bound(W->sel, 1 - B10, 16);
-    W->key = W->press = Q->tap = 0;
+    W->key = W->press = 0;
     refresh();
 }
 static void zoom_window(void);

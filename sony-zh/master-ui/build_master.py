@@ -231,7 +231,7 @@ def dictionary(t):
         if k not in ("AUTO", "Auto", "Multi", "MULTI", "ALL")
     }
     parts = encoded_entries(mapping, chars)
-    widths = [{50: 20, 61: 22, 72: 24, 85: 26}[len(g)] for g in glyphs]
+    widths = [{50: 20, 61: 22, 72: 24, 85: 26, 113: 30}[len(g)] for g in glyphs]
     parts.append(b"ZoomAuto\0" + bytes(36 + chars.index(c) for c in "AUTO") + b"\0")
 
     def block(name, data):
@@ -326,6 +326,8 @@ def it(r, folder):
         [(0x8087180, 15), (0x808F488, 16), (0x8092E74, 17)]
         if r
         else [
+            (0x8087E68, 2),
+            (0x809B4DC, 2),
             (0x8097AA4, 2),
             (0x8087BD0, 2),
             (0x8084EE8, 2),
@@ -355,6 +357,8 @@ def it(r, folder):
             text = f.read_text()
             if r:
                 text = text.replace("!PTR(0x1000fa78)", "!MEM8(0x1000fcda)")
+            if f.name == "native.h":
+                text = text.replace("static void label_font(", "static __attribute__((noinline)) void label_font(")
             if f.name in ("glyph.c", "glyphR.c"):
                 text = text.replace("480-", "768-")
 

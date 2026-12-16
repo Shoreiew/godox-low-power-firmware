@@ -92,7 +92,6 @@ static void change10(int d, int toggle) {
         p->power ^= 128;
     else if (!f) {
         W->sel = next_group(s, bound(d, -16, 16), visible_mask());
-        Q->tap = 0;
     } else if (f == 1)
         p->power =
             (p->power & 128) | raw12(bound(units12(p->power & 127) - d, units12(20), units12(100)));
@@ -175,7 +174,7 @@ static __attribute__((noinline)) void detail_draw11(void *c) {
 #include "zoom.h"
 
 static void native_power_off(void *c) {
-    label_font(c, (Area){66, 83, 317, 128}, "OFF", 65535, 0x807ecc8);
+    label_font(c, (Area){64, 87, 318, 128}, "OFF", 65535, 0x807bee4);
 }
 static __attribute__((noinline)) void wheel_draw(void *c) {
     start10();
@@ -209,24 +208,27 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
     }
     char pair[16], mm[10];
     char *q = num10(pair, p->count);
-    *q++ = ' ';
     *q++ = '-';
-    *q++ = ' ';
     q = num10(q, p->hz);
     *q++ = ' ';
     *q++ = 'H';
     *q++ = 'z';
     *q = 0;
-    text10(c, 65, 41, 162, pair, 65535, 0x806ac48);
+    // Native 20/17 px glyphs with vertical overstrike for 21/19 px ink height.
+    const char *focal = mm11(s, mm);
+    for (int i = 0; i < 5; i++) {
+        int z = i >= 2, x = (z ? 216 : 62) + (i & 1);
+        label_font(c, (Area){x, 36 + i, x + (z ? 102 : 152), 69}, z ? focal : pair,
+                   z && !s ? 0x8c71 : 65535, z ? 0x80747a8 : 0x8078024);
+    }
     if (f == 2 || f == 3) {
-        int mid = f == 2 ? 116 : 153;
+        int mid = f == 2 ? 108 : 143;
         if (f == 2 && p->hz >= 10)
             mid -= 6;
         if (f == 3 && p->count >= 10)
             mid += 6;
         fill(c, (Area){mid - 10, 66, mid + 10, 68}, ACC10, 1);
     }
-    text10(c, 232, 42, 86, mm11(s, mm), s ? 65535 : 0x8c71, 0x80679f0);
     if (p->power & 128) {
         native_power_off(c);
         return;
@@ -236,7 +238,8 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
     unsigned col = p->power & 128 ? 0x8c71 : 65535;
     int extra = v * 10 - raw;
     int width = 23 + 25 * (v == 10 ? 4 : v >= 7 ? 3 : v >= 4 ? 2 : 1);
-    int left = 191 - (width + (extra ? 42 : 0)) / 2;
+    // Anchor the denominator. The prefix and tenths occupy the side margins.
+    int left = 191 - 23 - (width - 23) / 2;
     text10(c, left, 87, width + 2, b, col, GRDIGITS);
     if (extra) {
         char suffix[] = {'+', '0', '.', '0' + extra, 0};

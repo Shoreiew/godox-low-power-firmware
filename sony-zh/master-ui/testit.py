@@ -81,10 +81,9 @@ def show(b, title):
     b.capture(title)
 
 
-def double(b):
-    for _ in range(2):
-        b.touch(170, 102, 1)
-        b.touch(170, 102, 2)
+def toggle_power(b):
+    b.touch(170, 102, 1)
+    b.touch(170, 102, 2)
     b.settle(2)
 
 
@@ -215,7 +214,7 @@ def parity(r):
             assert b.read(W + 52) == 16 and b.read(W + 69) == 2
             b.tap(195, 16)
             assert not b.read(W + 69) and b.read(W + 52) == 16
-            double(b)
+            toggle_power(b)
             assert not params(b, 16)[0] & 128
             b.frames.clear()
             b.call(0x8027230)
@@ -287,7 +286,7 @@ def run(r):
     assert b.read(W + 52) == 2
     press(b)
     assert b.read(W + 53) == 1
-    double(b)
+    toggle_power(b)
     assert params(b, 2)[0] == 20
     b.drag(265, 150, 69, 150)
     show(b, "low")
@@ -295,10 +294,10 @@ def run(r):
     b.tap(292, 102)
     show(b, "third")
     assert params(b, 2)[0] == 97
-    double(b)
+    toggle_power(b)
     show(b, "off")
     assert params(b, 2)[0] == 225
-    double(b)
+    toggle_power(b)
     assert params(b, 2)[0] == 97
     for f in [2, 3, 0]:
         press(b)
@@ -385,7 +384,7 @@ def run(r):
     print(
         "PASS",
         r,
-        "Multi, dial, SET, power, double tap, count/Hz, zoom, quick, RF, link, cold presets",
+        "Multi, dial, SET, power, single tap, count/Hz, zoom, quick, RF, link, cold presets",
     )
 
 

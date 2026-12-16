@@ -12,7 +12,6 @@ static void open_zoom(void) {
     W->origin = W->sel;
     W->sel = next_group(W->sel, 0, mask);
     W->focus = 0;
-    Q->tap = 0;
     zoom_window();
     refresh();
 }
@@ -115,10 +114,16 @@ static void power_drag(int x) {
     Q->sample = now;
     Q->prev = x;
     int speed = dt && magnitude(dx) * 2 >= (int)dt ? (magnitude(dx) >= (int)dt ? 5 : 3) : 1;
-    int span = MEM8(0x20000115) ? 14 : 10;
-    int sum = dx * speed + ((dx < 0) == (Q->carry < 0) ? Q->carry : 0);
-    int delta = sum / span;
-    Q->carry = sum % span;
+    // Feed relative, speed-weighted travel to the Gr slider. Its anchor and
+    // end-stop handling operate on the Multi range 1/4 through 1/1024.
+    int raw = W->p[W->sel].power & 127;
+    int span = MEM8(0x20000115) ? 12 : 8;
+    int sum = dx * speed + Q->carry;
+    STATE->drag_x = 0;
+    STATE->drag_carry = units12(100 - raw);
+    int next = 20 + adaptive_drag_power(sum, 80, units12(80) * span);
+    int delta = units12(raw) - units12(next);
+    Q->carry = (next == 20 && sum > 0) || (next == 100 && sum < 0) ? 0 : sum - delta * span;
     if (delta)
         change10(delta, 0);
 }
@@ -141,14 +146,13 @@ static int wheel_touch(int x, int y, int down) {
         return 1;
     }
     int dx = x - W->x, dy = W->y - y, ax = magnitude(dx), ay = magnitude(dy);
-    if (!W->moved && (ax >= 9 || ay >= 9)) {
-        Q->tap = 0;
+    if (!W->moved && ((ax >= 6 && ax >= ay + 4) || ax >= 9 || ay >= 9)) {
         if (ax > ay && W->x >= 286 && dx < 0)
             W->moved = 3;
         else if (ay > ax && W->x < 64) {
             W->moved = 1;
             W->focus = 0;
-        } else if (ax >= ay && W->x >= 64 && W->y >= 76) {
+        } else if (ax >= ay + 4 && W->x >= 64 && W->y >= 76) {
             W->moved = 2;
             W->focus = 1;
             refresh();
@@ -171,7 +175,6 @@ static int wheel_touch(int x, int y, int down) {
                 return 1;
             }
             if (W->y < 76) {
-                Q->tap = 0;
                 if (W->x < 230) {
                     W->panel = 1;
                     W->focus = W->x < 150 ? 2 : 3;
@@ -181,18 +184,9 @@ static int wheel_touch(int x, int y, int down) {
             } else {
                 W->focus = 1;
                 if (W->y < 132 && (W->x < 114 || W->x >= 269)) {
-                    Q->tap = 0;
                     change10(W->x < 114 ? -1 : 1, 0);
                 } else {
-                    unsigned now = lv_tick_get();
-                    if (Q->tap == W->sel + 1 && now - Q->tapTime <= 340) {
-                        Q->tap = 0;
-                        change10(0, 1);
-                    } else {
-                        Q->tap = W->sel + 1;
-                        Q->tapTime = now;
-                        refresh();
-                    }
+                    change10(0, 1);
                 }
             }
         }
@@ -203,8 +197,6 @@ static void wheel_key(int d, int down) {
     start10();
     int click = !down && W->key;
     W->key = down;
-    if (d || click)
-        Q->tap = 0;
     if (!visible_mask()) {
         if (click)
             open_quick();

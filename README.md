@@ -8,8 +8,8 @@
 
 | 机型与说明 | 当前预发布版 | 固件包 | 直接下载 |
 | --- | --- | --- | --- |
-| [iT32 普通版 · X5 联动](iT32/) | V1.18 · Multi Step | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32-V1.18-Multi-Step.zip) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32_V1.18.bin) |
-| [iT32R · X5 联动](iT32R/) | V1.02 · Multi Step | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32R-V1.02-Multi-Step.zip) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32R_V1.02.bin) |
+| [iT32 普通版 · X5 联动](iT32/) | V1.18 · Multi Master | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32-V1.18-Multi-Master.zip) | [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32_V1.18.bin) |
+| [iT32R · X5 联动](iT32R/) | V1.02 · Multi Master | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32R-V1.02-Multi-Master.zip) | [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32R_V1.02.bin) |
 | [V100S · 索尼](V100/) | V1.06 · Multi UI R5 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100S-V1.06-Multi-UI-R5.zip) | [V100S_V1.06.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100S_V1.06.bin) |
 | [V100C · 佳能](V100/) | V1.11 · Multi UI R5 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100C-V1.11-Multi-UI-R5.zip) | [V100C_V1.11.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100C_V1.11.bin) |
 | [V100F · 富士](V100/) | V1.03 · Multi UI R5 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100F-V1.03-Multi-UI-R5.zip) | [V100F_V1.03.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100F_V1.03.bin) |
@@ -18,26 +18,33 @@
 
 [普通 iT32](iT32/) · [iT32R 联动版](iT32R/) · [V100 五卡口](V100/) · [界面图集](screens/) · [源码与重建](sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
 
-**12 月 16 日 · iT32 / iT32R**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-step-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Source-Rebuild.zip)
+**12 月 16 日 · iT32 / iT32R**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-master-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/Source-Rebuild.zip)
 
 **12 月 15 日 · V100 Multi UI R5** · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-multi-ui-r5-20261215) · [五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/V100-R5.zip) · [界面对照](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Preview.html) · [源码与固定输入](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-multi-ui-r5-20261215/SHA256SUMS.txt)
 
 ## 本次更新
 
-### iT32 与 iT32R · Multi Step
+### iT32 与 iT32R · Multi Master
 
-机顶和从属的 Multi 顶栏显示英文 Step，下拉菜单保留中文「步长」。拨轮按可用项目移动白框。Gr 可依次选中群拍和步长，Multi 跳过灰显的群拍，支持用 SET 打开联调、预设和步长。
+主控 Multi 单击中央功率数字或 OFF 切换当前组开关。横滑从当前值开始，慢滑微调，快滑加速。OFF 和功率分母居中，频率和焦距字高各增加 6 像素。主控画面在下拉菜单下方绘制，修正菜单遮挡和进入时短暂显示原厂频闪页的问题。
 
-| iT32 机顶 | iT32R 从属 |
+下拉菜单的群拍、预设、联调和步长使用 30 像素字模。可用的联调和预设保持深底白字，选中时仅加白框。Multi 下群拍仍不可用。机顶和从属 Multi 顶栏保留 Step。
+
+联调选组页用拨轮选择已开启的组、返回箭头、参数栏或清空。调值页短按 SET 进入白框导航，转动拨轮选择控件，再按 SET 确认。选中中央读数后按 SET 可切换参数。点右上角三角回选组页，再点返回箭头退出。
+
+| iT32 · 主控功率 | iT32R · 关闭当前组 |
 | --- | --- |
-| ![机顶 Step](screens/iT32/Multi-Top.png) | ![从属 Step](screens/iT32R/Multi-RX.png) |
+| ![主控](screens/iT32/Multi-Master.png) | ![OFF](screens/iT32R/Multi-OFF.png) |
+| ![下拉过程](screens/iT32/Multi-Slide.png) | ![联调导航](screens/iT32R/Link-Value.png) |
 
-本版包含主控快选组、联调分页、共用焦距列表和预设组别记忆。iT32R 待机逻辑未改，偶发不休眠尚未实机确认。
+本次不改 TTL、V100 或待机逻辑。iT32R 偶发不休眠仍待实机确认。
 
 <details>
 <summary>查看菜单与待机模拟结果</summary>
 
-顶栏 Step 在点击进入再返回、功率调节、收起菜单与拨轮操作后通过 16 项核对。两款各三种角色、两种语言设置共 12 组 Multi 画面对比通过。在两款 ARM 固件上完成 14 组下拉导航检查、10 组 SET 操作检查，204 个检查点的白框位置及卡片刷新通过核对。比较两次开关菜单、四个滚动位置的 32 张触摸画面，均与修复前本地版逐像素一致。已核对独立重建、X5 区、索尼保护及待机代码。模拟中未复现偶发图标丢失，尚未在实体灯上验证。 iT32R X5 待机逻辑本次未改。机顶和主控的本地模拟均到达 STOP 入口。六卡口机顶收到完整的半按测光帧后均恢复显示，索尼另测仅熄屏、主控及恢复后首帧即测光。索尼 Multi 机顶与主控另用修改模式位并重算校验的模拟帧，验证熄屏后测光、空闲后重入 STOP、首帧测光及空闲帧后测光。输入 M 档测光帧会切回 M，实机首帧尚未采集。USB 连接、机顶 M 档开启 S1/S2 光控会阻止深睡。屏幕关闭和整机待机分别计时。未测实机电流、首帧电气时序或实际放电，偶发不休眠原因仍待确认。
+两款固件通过 14 组菜单导航、10 组 SET 操作和 204 个画面检查点。另已回放主控首帧、下拉与回弹、单击开关、快慢滑动、联调、焦距、无线发包和预设恢复。独立重建与 BIN 校验一致。未在实体灯或机身上验证，实际出光与无线通信仍需实测。
+
+此前的 iT32R X5 待机回放记录如下。机顶和主控的本地模拟均到达 STOP 入口。六卡口机顶收到完整的半按测光帧后均恢复显示，索尼另测仅熄屏、主控及恢复后首帧即测光。索尼 Multi 机顶与主控另用修改模式位并重算校验的模拟帧，验证熄屏后测光、空闲后重入 STOP、首帧测光及空闲帧后测光。输入 M 档测光帧会切回 M，实机首帧尚未采集。USB 连接、机顶 M 档开启 S1/S2 光控会阻止深睡。屏幕关闭和整机待机分别计时。未测实机电流、首帧电气时序或实际放电，偶发不休眠原因仍待确认。
 
 </details>
 

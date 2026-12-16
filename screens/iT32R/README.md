@@ -1,16 +1,19 @@
 # iT32R · R 版 · V1.02
 
-**iT32R V1.02 · Multi Step**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32R-V1.02-Multi-Step.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/iT32R_V1.02.bin) · [全部机型](../../README.md#最新固件下载)
+**iT32R V1.02 · Multi Master**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32R-V1.02-Multi-Master.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/iT32R_V1.02.bin) · [全部机型](../../README.md#最新固件下载)
 
-**iT32、iT32R X5 联动版 · Multi 顶栏 Step 与菜单焦点**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-step-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-step-20261216/SHA256SUMS.txt)
+**iT32、iT32R X5 联动版 · Multi 主控与联调**　[预发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-multi-master-20261216) · [菜单截图](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/Preview.html) · [可重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/Source-Rebuild.zip) · [附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-multi-master-20261216/SHA256SUMS.txt)
 
-保留原厂 Multi 标题，机顶和从属的 Multi 顶栏改用英文 Step，沿用 Multi 字体，缺少的 e、p 由原厂完整字库补齐。下拉菜单保留中文「步长」。主控布局和菜单字号不变。下拉后拨轮按屏幕顺序移动白框，首尾循环。Gr 主控可依次选群拍、步长。Multi 主控跳过不可用的群拍，联调、预设和步长均可用 SET 打开。机顶和从属会跳过禁用项，滚动到步长时自动把白框带进屏幕。
+主控 Multi 单击中央功率数字或 OFF 切换当前组开关。横滑从当前值开始，慢滑微调，快滑加速。OFF 和功率分母居中，频率和焦距字高各增加 6 像素。主控画面在下拉菜单下方绘制，修正菜单遮挡和进入时短暂显示原厂频闪页的问题。下拉菜单的群拍、预设、联调和步长使用 30 像素字模。可用的联调和预设保持深底白字，选中时仅加白框。Multi 下群拍仍不可用。机顶和从属 Multi 顶栏保留 Step。
 
 | Multi 机顶 | Multi 从属 |
 | --- | --- |
 | ![机顶](Multi-Top.png) | ![从属](Multi-RX.png) |
 
-[主控画面](Multi-Master.png)
+| 主控功率 | 关闭当前组 |
+| --- | --- |
+| ![功率](Multi-Master.png) | ![OFF](Multi-OFF.png) |
+| ![选组](Link-Pick.png) | ![调值](Link-Value.png) |
 
 | Gr 群拍 | Gr 步长 |
 | --- | --- |

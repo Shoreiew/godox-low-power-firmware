@@ -5,9 +5,7 @@ static void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
-static void refresh(void) {
-    invalidate(top_layer());
-}
+static void refresh(void) { invalidate(top_layer()); }
 // Wheel reserve bytes 80..84. Radio state starts at 85, touch hold at 95.
 #define DIAL_TIME (*(volatile uint32_t *)0x1000f710)
 #define DIAL_TAG MEM8(0x1000f714)
@@ -29,9 +27,7 @@ static int dial_delta(int d, unsigned field, unsigned linked) {
     return d * (1 + (rate < prior ? rate : prior));
 }
 #include "digits.h"
-static Area zoom_back_bounds(void) {
-    return (Area){177, 1, 223, 28};
-}
+static Area zoom_back_bounds(void) { return (Area){177, 1, 223, 28}; }
 static void draw_u_arrow(void *c, Area a, int unused) {
     a.y1 += (a.y2 - a.y1 - 20) / 2;
     label_font(c, a, "\xee\x9a\x92", 65535, 0x8087910);
@@ -54,7 +50,8 @@ static int menu6(Area *a) {
     return 1;
 }
 #endif
-// Bytes 73..79 are between the wheel and Test7's radio state. No new heap allocations.
+// Bytes 73..79 are between the wheel and Test7's radio state. No new heap
+// allocations.
 _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 #define FIELD MEM8(0x1000f709)
 #define ARM MEM8(0x1000f70a)
@@ -147,7 +144,8 @@ static void open_link(void) {
     zero_edits();
     for (int i = 0; i < 17; i++)
         E->base[i] = read_row(i);
-    E->cursor = W->sel;
+    E->cursor = (enabled() >> W->sel & 1) ? W->sel : 18;
+    MEM8(0x1000f70b) = 0;
     refresh();
 }
 static void closeLink(void) {
@@ -181,6 +179,12 @@ static const char *const fields[] = {"Power", "Count", "Freq", "焦距"};
 static void button(void *c, int x, int y, int w, int h, const char *t, int on) {
     keybox(c, x, y, w, h, t, on, 0x806ffd0);
 }
+static void menu_frame(void *, Area);
+// VALUE starts in direct edit. SET switches to navigation without undoing
+// edits.
+static uint8_t *const nav = (uint8_t *)0x1000f70b;
+static const Area actions[] = {{90, 61, 227, 110}, {228, 66, 314, 105}, {5, 66, 88, 105},
+                               {10, 8, 153, 39},   {166, 8, 266, 39},   {267, 8, 309, 39}};
 static void paint(void *c) {
     char buf[12];
     unsigned m = enabled();
@@ -201,6 +205,8 @@ static void paint(void *c) {
         }
         button(c, 8, 134, 217, 33, fields[FIELD - 1], 0);
         button(c, 232, 134, 80, 33, "Clear", SEL ? 0 : -1);
+        if (E->cursor >= 18)
+            menu_frame(c, E->cursor == 18 ? (Area){8, 134, 224, 166} : (Area){232, 134, 311, 166});
         for (int k = 0; k < 5; k++)
             for (int d = -1; d <= 1; d += 2) {
                 int x = 156 + (4 - k) * d;
@@ -237,6 +243,8 @@ static void paint(void *c) {
         if (*t == '+')
             fill(c, (Area){x + 6, 77, x + 10, 93}, 65535, 0);
         label_font(c, (Area){x + 7, 68, x + 38 + w, 104}, t + 1, ok ? 65535 : DIM, 0x807bee4);
+        if (*nav)
+            menu_frame(c, actions[*nav - 1]);
     }
 }
 static void draw_quick(void *c) {
@@ -277,9 +285,7 @@ static uint8_t *menu_child(int i) {
     void *grid = PTR(0x20000c88);
     return grid ? NATIVE(void *(*)(void *, int), 0x804cbc0)(grid, order[i]) : 0;
 }
-static int extra_card(int i) {
-    return i == 5 || (IS_R && i == 6);
-}
+static int extra_card(int i) { return i == 5 || (IS_R && i == 6); }
 // Same 56-byte draw descriptor as fill_opa. The native card uses radius 8,
 // a two-pixel border and all four sides. Keep background opacity zero.
 static void menu_frame(void *c, Area a) {
@@ -314,7 +320,32 @@ static void release_extra(void) {
 }
 int liveDraw(void *o, unsigned event, void *c) {
     int rc = NATIVE(int (*)(void *, unsigned, void *), IS_R ? 0x8097d14 : 0x808c826)(o, event, c);
-    if (rc == 1 && c && o == top_layer()) {
+    if (rc != 1 || !c)
+        return rc;
+    uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
+    if (!display)
+        return rc;
+    // Screen post-draw precedes the native drawer, including partial scroll frames.
+    if (o == PTR(display + 16) && M10 && !STATE->page && !W->panel &&
+        B10 <= 1 && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3)
+        wheel_draw(c);
+    // Use the grid's own clip while it slides, before DRAWER is latched.
+    if (o == PTR(0x20000c88) && M10 && MEM8(0x20000be3) == 1) {
+        if (!FIELD) {
+            // These actions are backed by disabled native objects. Paint the normal
+            // card first.
+            for (int i = 5; i <= 5 + IS_R; i++) {
+                uint8_t *o = menu_child(i);
+                if (o && !(MEM8(o + 28) & 1)) {
+                    Area box = *(Area *)(o + 20);
+                    fill(c, box, SHADE, 8);
+                    box.y1 += 23;
+                    label_font(c, box, i == 5 ? "Link" : "Preset", 65535, 0x806ffd0);
+                }
+            }
+        }
+    }
+    if (o == PTR(display + 32)) {
 #if !IS_R
         Area a;
         if (menu6(&a)) {
@@ -344,7 +375,7 @@ int liveDraw(void *o, unsigned event, void *c) {
         else if ((STATE->page == 1 && gr_live() && visible_mask()) ||
                  (W->panel == 2 && wheel_live()))
             zoom_list(c, M10);
-        else if (wheel_live())
+        else if (W->panel == 1 && wheel_live())
             wheel_draw(c);
         else if (gr_live() && !visible_mask()) {
             fill(c, (Area){0, 29, 319, 171}, 0, 0);
@@ -354,12 +385,15 @@ int liveDraw(void *o, unsigned event, void *c) {
     return rc;
 }
 static void item(int x, int y) {
+    *nav = 0;
     if (E->pane == PICK) {
         if (y >= 130) {
             if (x < 228)
                 E->pane = VALUE;
-            else
+            else {
+                E->cursor = 18;
                 select_members(0);
+            }
         } else {
             unsigned i = bound((y - 3) / 42, 0, 2) * 6 + bound((x - 1) / 52, 0, 5);
             if (i == 17) {
@@ -391,16 +425,26 @@ static void item(int x, int y) {
 }
 static void dial_link(int d, int click) {
     if (E->pane == VALUE) {
-        if (d)
-            offset_edit(dial_delta(d, FIELD, 1));
-        if (click) {
-            closeLink();
+        if (!*nav) {
+            if (click)
+                *nav = 1;
+            else
+                offset_edit(dial_delta(d, FIELD, 1));
+        } else if (click) {
+            Area a = actions[*nav - 1];
+            item(a.x1, a.y1);
             return;
+        } else {
+            do {
+                *nav = 1 + (*nav + (d < 0 ? 4 : 6)) % 6;
+            } while ((*nav == 2 && !pending(E->scope)) ||
+                     (*nav == 3 && !pending(0) && !pending(1)));
         }
     } else if (E->pane == PARAM) {
-        FIELD = 1 + (FIELD - 1 + d + 4) % 4;
         if (click)
             E->pane = VALUE;
+        else
+            FIELD = 1 + (FIELD - 1 + (d < 0 ? 3 : 1)) % 4;
     } else if (click) {
         int i = E->cursor;
         if (i < 17)
@@ -408,13 +452,18 @@ static void dial_link(int d, int click) {
         else if (i == 17) {
             closeLink();
             return;
-        } else
+        } else if (i == 18)
             E->pane = VALUE;
+        else {
+            select_members(0);
+            E->cursor = 18;
+        }
     } else if (d) {
         int i = E->cursor;
+        unsigned valid = enabled() | (3u << 17) | (!!SEL << 19);
         do
-            i = (i + (d < 0 ? 18 : 1)) % 19;
-        while (i < 17 && !(enabled() >> i & 1));
+            i = (i + (d < 0 ? 19 : 1)) % 20;
+        while (!(valid >> i & 1));
         E->cursor = i;
     }
     sync_edit();
@@ -440,7 +489,7 @@ void liveTouch(void *data) {
         Q->root = 0;
     if (!master_ready()) {
         Q->root = 0;
-        Q->grPress = Q->quick = Q->tap = 0;
+        Q->grPress = Q->quick = 0;
     } else if (quick_touch(x, y, down) || badge_touch(x, y, down)) {
         *level = 0;
         return;
@@ -463,6 +512,7 @@ void liveTouch(void *data) {
             if (down) {
                 if (W->moved != 3 && E->pane == VALUE && W->y >= 54 && W->y < 126 && W->x >= 90 &&
                     W->x < 228 && magnitude(dx) >= 16) {
+                    *nav = 0;
                     offset_edit(bound(dx / 16, -5, 5));
                     W->x = x;
                     W->moved = 2;
@@ -472,6 +522,7 @@ void liveTouch(void *data) {
             } else {
                 W->press = 0;
                 if (W->moved == 3) {
+                    *nav = 0;
                     if (E->pane == PICK && dy <= -32)
                         E->pane = VALUE;
                     else if (E->pane == VALUE && dy >= 32)
@@ -534,8 +585,8 @@ static void *drawer_focus(void) {
 static void drawer_move(void) {
     volatile int *delta = (volatile int *)0x20000094;
     unsigned scene = MEM8(0x20000be3);
-    if (!*delta || !DRAWER || STATE->page || scene > 2 || PTR(0x1000fa78) ||
-        PTR(0x1000ffbc) || MEM8(0x20000bde))
+    if (!*delta || !DRAWER || STATE->page || scene > 2 || PTR(0x1000fa78) || PTR(0x1000ffbc) ||
+        MEM8(0x20000bde))
         return;
     void *grid = PTR(0x20000c88), *f = drawer_focus();
     if (!grid || !f || PTR((uint8_t *)f + 4) != grid)
@@ -582,7 +633,7 @@ static void drawer_move(void) {
         Area *a = (Area *)(target + 20);
         if (a->y1 < 0 || a->y2 >= 172)
             NATIVE(void (*)(void *, int, int), IS_R ? 0x804f7cc : 0x804f844)
-            (grid, (i / 2 - (i >= 2 && a->y1 >= 0)) * 81, 0);
+        (grid, (i / 2 - (i >= 2 && a->y1 >= 0)) * 81, 0);
         if (!M10 && i == 8 && (d < 0 || !shoot_enabled))
             *delta = 1;
         break;

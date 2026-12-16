@@ -21,7 +21,7 @@ int metric(void *font, uint16_t *d, unsigned ch, unsigned next) {
     d[3] = w;
     d[4] = w;
     d[5] = 0;
-    d[6] = (26 - w) / 2;
+    d[6] = ((int)26 - (int)w) / 2;
     ((uint8_t *)d)[14] = 1;
     return 1;
 }
@@ -74,11 +74,6 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                                  (RD(0x20000af9 + 2 * IS_R) & 3) != 2;
                     z.color = !active ? 0x73ae : RD(0x1000ff84) == 165 ? 0xfea0 : 0xffff;
                 }
-                if (p >= words + GROUP_END &&
-                    ((uintptr_t)s->font == (IS_R ? 0x80aa09c : 0x80ab66c) ||
-                     (IS_R && (uintptr_t)s->font == 0x8099c80)) &&
-                    RD(0x20000be3 + 4 * IS_R) == 1 && (RD(0x20000af9 + 2 * IS_R) & 3) == 2)
-                    z.color = 65535;
                 if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 &&
                     RD(0x1000fb2a) == 1 && t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0)
                     z.color = 0x73ae;
