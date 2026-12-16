@@ -135,7 +135,7 @@ static void open_link(void) {
     for (int i = 0; i < LINK_ROWS; i++)
         E->base[i] = read_row(i);
 }
-enum { LINK_MARGIN = 16, LINK_HEIGHT = 78, LINK_HIT = LINK_MARGIN + LINK_HEIGHT + 6 };
+enum { LINK_MARGIN = 18, LINK_HEIGHT = 68, LINK_HIT = LINK_MARGIN + LINK_HEIGHT + 8 };
 static void link_input(int x, int y) {
     if (E->pane == PICK) {
         if (y >= 251) {
@@ -885,6 +885,17 @@ static void edge(int x, int y, int w, int h, unsigned c) {
     rect(x, y, 2, h, c);
     rect(x + w - 2, y, 2, h, c);
 }
+static void rrect(int x, int y, int w, int h, int r, unsigned c) {
+    static const uint8_t cut[6] = {4, 2, 1, 1, 0, 0};
+    for (int j = 0; j < h; j++) {
+        int d = j < r ? cut[j] : j >= h - r ? cut[h - 1 - j] : 0;
+        rect(x + d, y + j, w - 2 * d, 1, c);
+    }
+}
+static void redge(int x, int y, int w, int h, int r, unsigned c, unsigned bg) {
+    rrect(x, y, w, h, r, c);
+    rrect(x + 2, y + 2, w - 4, h - 4, r > 2 ? r - 2 : 0, bg);
+}
 static void caption(int x, int y, int index, int w, int h, int col) {
     x -= w / 2;
     y -= h / 2;
@@ -906,8 +917,8 @@ static void caption(int x, int y, int index, int w, int h, int col) {
             }
     }
 }
-static void cn(int x, int y, int start, int len, int scale, int c) {
-    int w = scale == 2 ? 36 : start == 2 ? 28 : 30;
+static void cn(int x, int y, int start, int len, int w, int c) {
+    int src_w = start >= 30 ? 36 : 30;
     x -= w * len / 2;
     y -= w / 2;
     if (x < 0 || y < 0 || x + w * len > 480 || y + w > 360)
@@ -915,11 +926,11 @@ static void cn(int x, int y, int start, int len, int scale, int c) {
     for (int k = 0; k < len; k++, x += w) {
         const uint8_t *p = unpack(sc_data + sc_idx[start + k]);
         uint16_t *d = S->lcd + 480 * y + x;
-        for (int j = 0, a = 0; j < w; j++, d += 480)
-            for (int i = 0; i < w; i++, a++) {
-                if (start == 2)
-                    a = ((j * 30 + 15) / 28) * 30 + (i * 30 + 15) / 28;
-                unsigned v = (p[a / 4] >> (6 - 2 * (a & 3))) & 3;
+        for (int j = 0; j < w; j++, d += 480) {
+            int sy = w == src_w ? j : (j * src_w + w / 2) / w;
+            for (int i = 0; i < w; i++) {
+                int sx = w == src_w ? i : (i * src_w + w / 2) / w;
+                unsigned a = sy * src_w + sx, v = (p[a / 4] >> (6 - 2 * (a & 3))) & 3;
                 if (v == 3)
                     d[i] = c;
                 else if (v) {
@@ -929,6 +940,7 @@ static void cn(int x, int y, int start, int len, int scale, int c) {
                     d[i] = r | ((((b & 2016) * (16 - v) + (c & 2016) * v) >> 4) & 2016);
                 }
             }
+        }
     }
 }
 typedef struct {
@@ -1039,18 +1051,19 @@ static void power_body(int cx, int y, int v, int local, int c) {
         first = digits[0] - '0' + 3;
         last = end[-1] - '0' + 3;
     }
-    int size = local ? 4 : 2, scale = local ? 56 : off ? 65 : 60;
-    const Glyph *font = (const Glyph *)(local ? BIG : LARGE);
+    int size = local ? (stop == 10 && trim ? 2 : 4) : 2;
+    int scale = size == 4 ? 56 : off ? 65 : 60;
+    const Glyph *font = (const Glyph *)(size == 4 ? BIG : LARGE);
     int w = text(0, 0, body, size, -1);
     int start = (font[first].x * scale + 30) / 60;
     int end = w - glyph(0, 0, off ? 'F' : '0' + last - 3, size, -1) +
               (font[last].x * scale + 30) / 60 + (font[last].w * scale + 30) / 60;
-    int left = cx - (start + end) / 2;
+    int left = cx - (start + end) / 2 - (!local && trim && stop >= 9 ? 10 : 0);
     text(left, y + off, body, size, c);
     if (off)
         return;
     int prefix = local ? 6 : 0;
-    text(left - (local ? 5 : 3) - text(0, 0, "1/", prefix, -1), y + (local ? 11 : 8), "1/", prefix,
+    text(left - (local ? 4 : 3) - text(0, 0, "1/", prefix, -1), y + (local ? 11 : 8), "1/", prefix,
          c);
     if (trim) {
         extra[3] += trim;
@@ -1060,7 +1073,7 @@ static void power_body(int cx, int y, int v, int local, int c) {
 static void local_power(int x, int y, int v) { power_body(x, y, v, 1, WHITE); }
 static void zoom(int x, int y, int z, int col) {
     if (!z)
-        caption(x, y, 27, 104, 30, col);
+        center(x, y, "AUTO", 0, col);
     else {
         char t[10];
         char *p = num(t, focal[z]);
@@ -1081,23 +1094,22 @@ static void title(void) {
         center(106, 20, THIRD ? "1/3" : "1/10", 0, GREY);
     center(208, 20, multi() ? "Multi" : "Gr", 0, WHITE);
     if (!S->page) {
-        rect(288, 3, 88, 34, FILL);
-        cn(332, 20, 2, 2, 1, WHITE);
+        rrect(290, 5, 84, 30, 4, FILL);
+        cn(332, 20, 2, 2, 22, WHITE);
     }
 }
 static void return_button(void) {
     rect(0, 302, 480, 58, 0);
-    rect(2, 305, 476, 53, FILL);
-    cn(240, 332, 4, 2, 1, WHITE);
+    rrect(6, 306, 468, 50, 4, FILL);
+    cn(240, 331, 4, 2, 26, WHITE);
 }
 static void footer(void) {
     const int top = 304, h = 56, cy = top + h / 2, zoom_width = 156;
     rect(0, top, zoom_width, h, FILL);
     rect(162, top, 318, h, FILL);
     int z = get_row(S->sel).z;
-    if (z)
-        cn(34, 318, 10, 2, 1, DIM);
-    zoom(zoom_width / 2, z ? 344 : cy, z, S->field == 4 ? ORANGE : GREY);
+    cn(28, 317, 10, 2, 18, DIM);
+    zoom(zoom_width / 2 + 6, 342, z, S->field == 4 ? ORANGE : GREY);
     rect(185, cy - 2, 26, 4, WHITE);
     rect(311, cy - 10, 20, 20, WHITE);
     rect(430, cy - 2, 26, 4, WHITE);
@@ -1178,57 +1190,61 @@ static void detail(void) {
             max = f == 2 ? max_count(r.p, r.h) : 100;
         rect(x - 118, 130, 236, 82, 0x39c7);
         if (f == 3) {
-            cn(x - 100, 147, 0, 1, 1, GREY);
-            cn(x - 70, 147, 7, 1, 1, GREY);
+            cn(x + 54, 155, 0, 1, 22, GREY);
+            cn(x + 76, 155, 7, 1, 22, GREY);
         } else
-            cn(x - 87, 147, 8, 2, 1, GREY);
+            cn(x + 60, 171, 8, 2, 24, GREY);
         for (int j = -1; j < 2; j++)
             if (v + j >= 1 && v + j <= max) {
                 int c = j ? DIM : S->field == f ? ORANGE : WHITE, y = 171 + j * 83;
-                number(x - 10, y, v + j, j ? 1 : 2, c);
+                number(x - 24, y, v + j, j ? 1 : 2, c);
                 if (f == 3)
-                    center(x + 66, y + 6, "Hz", 0, c);
+                    center(x + 65, j ? y + 4 : 187, "Hz", 0, c);
             }
     }
 }
-static void field_name(int x, int y, int f, int c) { cn(x, y, 30 + 2 * f, 2, 2, c); }
+static void field_name(int x, int y, int f, int c) { cn(x, y, 30 + 2 * f, 2, 28, c); }
+static void back_icon(int cx, int cy, int col) {
+    rect(cx - 11, cy - 8, 18, 3, col);
+    rect(cx - 11, cy + 7, 18, 3, col);
+    rect(cx + 7, cy - 6, 3, 14, col);
+    for (int i = 0; i < 8; i++) {
+        rect(cx - 15 + i, cy - 7 - i, 3, 3, col);
+        rect(cx - 15 + i, cy - 7 + i, 3, 3, col);
+    }
+}
 static void link_grid(void) {
     char buf[12];
     rect(0, 0, 480, 360, 0);
     if (E->pane == PICK) {
         for (int j = 0; j < 18; j++) {
             int x = 20 + j % 6 * 75, y = 20 + j / 6 * 73;
-            rect(x, y, 70, 66, FILL);
             unsigned bits = pick_bits(j, ELIGIBLE);
             int live = !!(bits & ELIGIBLE), on = live && (S->selected & bits) == bits;
             int color = !live ? DIM : on ? ORANGE : WHITE;
             if (on)
-                edge(x, y, 70, 66, ORANGE);
+                redge(x, y, 70, 66, 5, ORANGE, FILL);
+            else
+                rrect(x, y, 70, 66, 5, FILL);
             if (j == 17)
                 center(x + 35, y + 33, "ALL", 0, color);
             else {
                 badge(x + 35, y + 33, PICK_ROW(j), color);
                 if (live)
-                    rect(x + 43, y + 11, 9, 9, on ? ORANGE : WHITE);
+                    rrect(x + 48, y + 11, 9, 9, 3, on ? ORANGE : WHITE);
             }
         }
-        rect(20, 262, 298, 66, FILL);
+        rrect(20, 262, 298, 66, 5, FILL);
         field_name(169, 295, S->field, WHITE);
-        rect(327, 262, 138, 66, FILL);
-        rect(383, 286, 20, 4, WHITE);
-        rect(383, 304, 20, 4, WHITE);
-        for (int i = 0; i < 10; i++) {
-            rect(379 + i, 286 - i, 5, 4, WHITE);
-            rect(379 + i, 286 + i, 5, 4, WHITE);
-            rect(402 + (i < 4 ? i : 4), 287 + i, 5, 4, WHITE);
-            rect(402 + (i < 4 ? i : 4), 304 - i, 5, 4, WHITE);
-        }
+        rrect(327, 262, 138, 66, 5, FILL);
+        back_icon(396, 295, WHITE);
     } else if (E->pane == PARAM) {
         for (int i = 0; i < 4; i++) {
             int x = 12 + i % 2 * 232, y = 12 + i / 2 * 172, on = i + 1 == S->field;
-            rect(x, y, 224, 164, FILL);
             if (on)
-                edge(x, y, 224, 164, ORANGE);
+                redge(x, y, 224, 164, 5, ORANGE, FILL);
+            else
+                rrect(x, y, 224, 164, 5, FILL);
             field_name(x + 112, y + 82, i + 1, on ? ORANGE : WHITE);
         }
     } else {
@@ -1236,27 +1252,20 @@ static void link_grid(void) {
         const int top = LINK_MARGIN + LINK_HEIGHT / 2, bottom = 360 - top;
         for (int j = 0; j < 2; j++) {
             int x = 12 + j * 232;
-            rect(x, LINK_MARGIN, 224, LINK_HEIGHT, FILL);
-            edge(x, LINK_MARGIN, 224, LINK_HEIGHT, s == j ? ORANGE : TILE);
+            redge(x, LINK_MARGIN, 224, LINK_HEIGHT, 5, s == j ? ORANGE : TILE, FILL);
             if (j)
-                cn(x + 102, top, 42, 2, 2, s ? ORANGE : GREY);
+                cn(x + 100, top, 42, 2, 28, s ? ORANGE : GREY);
             else
                 caption(x + 112, top, 26, 72, 28, s ? GREY : ORANGE);
-            rect(x, 360 - LINK_MARGIN - LINK_HEIGHT, 224, LINK_HEIGHT, FILL);
+            rrect(x, 360 - LINK_MARGIN - LINK_HEIGHT, 224, LINK_HEIGHT, 5, FILL);
             rect(x + 98, bottom - 2, 28, 5, ok ? WHITE : DIM);
             if (j)
                 rect(x + 110, bottom - 13, 5, 27, ok ? WHITE : DIM);
         }
-        rect(28, 149, 92, 62, FILL);
-        for (int k = 0; k < 10; k++)
-            rect(415 - k, top - 5 + k, 1 + 2 * k, 1, WHITE);
-        static const uint16_t arrow[16] = {0x0000, 0x0000, 0x07cc, 0x0fec, 0x183c, 0x301c,
-                                           0x600c, 0x60fc, 0x60fc, 0x6000, 0x6000, 0x3018,
-                                           0x1830, 0x0fe0, 0x07c0, 0x0000};
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-                if (arrow[y] >> x & 1)
-                    rect(50 + x * 3, 156 + y * 3, 3, 3, pending(0) || pending(1) ? WHITE : DIM);
+        rrect(28, 150, 92, 60, 5, FILL);
+        for (int k = 0; k < 8; k++)
+            rect(415 - k, top - 4 + k, 1 + 2 * k, 1, WHITE);
+        back_icon(74, 180, pending(0) || pending(1) ? WHITE : DIM);
         const char *t = ok ? edit_text(buf) : "--";
         int w = 0;
         for (int i = 0; t[i]; i++)
@@ -1274,8 +1283,8 @@ static void link_grid(void) {
                     rect(x + 10, 167, 6, 26, col);
                 x += 31;
             }
-        rect(344, 149, 124, 62, FILL);
-        cn(406, 180, 44, 2, 2, pending(s) ? WHITE : DIM);
+        rrect(344, 150, 124, 60, 5, FILL);
+        cn(406, 180, 44, 2, 28, pending(s) ? WHITE : DIM);
     }
 }
 typedef void (*Flush)(void *, const int16_t *, uint16_t *);
