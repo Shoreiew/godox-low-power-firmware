@@ -1,6 +1,6 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-**iT32R V1.02 · Multi R6 + TTL 1210**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32R-V1.02-TTL1210.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32R_V1.02.bin)
+**iT32R V1.02 · Multi R6 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32R-V1.02-TTL1210.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-ttl1210-20261216/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
