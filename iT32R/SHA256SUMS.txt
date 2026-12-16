@@ -1,2 +1,1 @@
 46fec6ab6d52dad1b88e5c227acdbf8daf9a68cc3e8b558b7c29dc7040553bc4  iT32R_V1.02.bin
-bc4736e039a6980a54f310dca7f90e010ce1fff4de1f9f1528f5e2b2472e97ce  stock-X5/iT32R_V1.02.bin

@@ -75,30 +75,6 @@ iT32 和 iT32R 在主控频闪页下拉点「联调」。V100 从顶栏或聚合
 
 先记录重要设置和预设，备好原固件。文件名和设备版本号沿用原厂编号，下载后请按型号和校验值区分。用 Godox G3 V1.1 或更高版本刷写，普通 iT32 可在关机时按住 SET 再连接 USB。旧版可能无法读取新频闪预设，建议先用空槽测试。
 
-### 历史版本与回退资料
+[神牛固件](https://godox.com/firmware-flash/) · [Godox G3](https://www.godox.com/firmware-launcher-installers/)
 
-此前版本可查阅 [iT32 从属组标](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-rx-badge-20261215) 和 [iT32R 待机 Test2 与 V100 滑动 Test1](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-standby-v100-swipe-20261215)。
-
-[此前的辅助计时与切页日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v100-guards-20261215/Replay-Logs.zip) · [12 月 14 日历史合集，不含后续修复](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-sony-zh-20261214/Multi-Sony-ZH-20261214-All.zip)
-
-[12 月 14 日发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-sony-zh-20261214) · [12 月 14 日验证报告](sony-zh/REPORT.md)
-
-[普通 iT32 Test5](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-x5-ttl-test5) · [iT32R Test8](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32r-v1.02-test8) · [V100 RC9 休眠修正版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-rtc-standby-test1) · [V100 R5 群拍无预设版](V100/stable/) · [iT32 分区闪光实验版](iT32/experimental/selective-flash/)
-
-[神牛固件](https://godox.com/firmware-flash/) · [V100 支持页](https://www.godox.com/product-b/Flash/V100.html) · [Godox G3](https://www.godox.com/firmware-launcher-installers/) · [其他闪光灯固件](https://github.com/shengmojiaogexing/godox-firmware-lab)
-
-<details>
-<summary>仓库内 8 份 BIN 的 SHA-256（含存档的原厂 X5 版）</summary>
-
-```text
-e7587f93518434a63aba0bca9fedc7e750feee01732a5829d0783edbe4632a9f  V100/V100C_V1.11.bin
-cb8ff60eedbe24819eb85b5e9ee6f15c469e678bd8423c9ef4db3bea4151cd21  V100/V100F_V1.03.bin
-5614b70f64ea773c5c97814bd61f3ea8f6e828d43bcb128cd38262e9a731f399  V100/V100N_V1.05.bin
-576e9460736046263efda9c34526ce65787f52d9a2672bf05f19a6bc4835d13b  V100/V100O_V1.04.bin
-708a1bcb4c50d761c9f8e96efb6eaacc7240e741588949eb808786ffaf2f7152  V100/V100S_V1.06.bin
-7fc5d0450b193b45f05502c331663ae86431bdd1e751353b527aadc7b7d513ee  iT32/iT32_V1.18.bin
-46fec6ab6d52dad1b88e5c227acdbf8daf9a68cc3e8b558b7c29dc7040553bc4  iT32R/iT32R_V1.02.bin
-bc4736e039a6980a54f310dca7f90e010ce1fff4de1f9f1528f5e2b2472e97ce  iT32R/stock-X5/iT32R_V1.02.bin
-```
-
-</details>
+[七款固件 SHA-256](SHA256SUMS.txt)
