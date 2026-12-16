@@ -1,12 +1,16 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-**iT32R V1.02 · Multi R9 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r9-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r9-20261216/iT32R_V1.02.bin)
+**iT32R V1.02 · Multi R10 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r10-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r10-20261216/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32R/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r9-20261216) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r10-20261216) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+
+## Multi R10 更新
+
+- **焦距页纯线性相对滑动（Gr / Multi 共用）**：替换原有窄区间绝对 X 映射，改为每 `15 px` 走 1 档（全程 9 档约 `135 px` 半程滑完），无左右死区、无加速、无跨次余量残留，碰头反向即刻回退，保留 `+`/`-` 点击微调。
 
 ## Multi R9 更新
 

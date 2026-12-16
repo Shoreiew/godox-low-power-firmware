@@ -204,7 +204,7 @@ def parity(r):
             assert b.read(W + 53) == 4
             b.poll(1)
             assert b.read(0x1000FD80) == 8
-            b.drag(122, 134, 241, 134)
+            b.drag(122, 134, 257, 134)
             assert b.read(0x1000FD8F) == 9
             b.tap(22, 65)
             pick(b, 1)

@@ -637,6 +637,10 @@ void liveTouch(void *data) {
     if (down && menu6(&a) && y >= a.y1 && y <= a.y2 && x >= 165 && !STATE->pressed)
         *held = 1;
 #endif
+    if (STATE->page == 1 && down && !STATE->pressed) {
+        Q->prev = x;
+        Q->carry = 0;
+    }
     // Use the native OPEN_STEP lock for release, drag cancellation and menu swipes.
     int step = down && !STATE->pressed && x >= 132 && x <= 180 && y <= 27 && power_header();
     NATIVE(void (*)(void *), IS_R ? 0x808abd8 : 0x8091000)(data);

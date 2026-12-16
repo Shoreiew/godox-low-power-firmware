@@ -385,6 +385,7 @@ def it(r, folder):
         img.space(0x8087294, 0x80873D0)
         assert img.data[0x89C0C:0x89D00] == b"\xff" * 244
         img.space(0x8095C0C, 0x8095D00)
+        img.space(0x8033248, 0x8033368)
         # Erased tail of the compressed OFF font, before its glyph table.
         assert img.read(img.read(0x807BEE4 + 16) + 4) == 0x807BD6C
         assert img.data[0x6F950:0x6FD68] == b"\xff" * 1048
@@ -602,6 +603,30 @@ def it(r, folder):
         "Disable style transition alloc/fragmentation",
         bytes.fromhex("2de9f047"),
     )
+    # Linear relative zoom drag (15 px/step, ~half bar full sweep) for Gr zoom page,
+    # sharing zoom_rel() with Multi zoom.
+    if r:
+        img.write(
+            0x808B7B6,
+            bytes.fromhex("0399") + branch(0x808B7B8, syms["gr_zoom_drag"], True) + bytes.fromhex("00bf") * 15,
+            "Gr zoom linear relative drag (continue)",
+        )
+        img.write(
+            0x808BDA0,
+            bytes.fromhex("20460399") + branch(0x808BDA4, syms["gr_zoom_drag"], True) + bytes.fromhex("0de0"),
+            "Gr zoom linear relative drag (start)",
+        )
+    else:
+        img.write(
+            0x80A6744,
+            bytes.fromhex("4146") + branch(0x80A6746, syms["gr_zoom_drag"], True) + bytes.fromhex("00bf") * 15,
+            "Gr zoom linear relative drag (continue)",
+        )
+        img.write(
+            0x80A6D4E,
+            bytes.fromhex("20464146") + branch(0x80A6D52, syms["gr_zoom_drag"], True) + bytes.fromhex("0de0"),
+            "Gr zoom linear relative drag (start)",
+        )
     img.finish(folder, syms)
 
 

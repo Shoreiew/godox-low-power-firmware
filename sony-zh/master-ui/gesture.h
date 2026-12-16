@@ -33,6 +33,19 @@ static unsigned zoom_hit(int y) {
         return 0;
     return next_group(W->top, y >= 101, m);
 }
+static __attribute__((noinline)) int zoom_rel(int x, int cur) {
+    int sum = x - Q->prev + Q->carry, step = sum / 15, raw = cur + step, next = bound(raw, 0, 9);
+    Q->prev = x;
+    Q->carry = raw == next ? sum - step * 15 : 0;
+    return next - cur;
+}
+int gr_zoom_drag(unsigned group, int x) {
+    int cur = (int)zoom_choice(group);
+    int delta = zoom_rel(x, cur);
+    return delta ? NATIVE(int (*)(unsigned, unsigned), IS_R ? 0x80a8a30 : 0x80aac5c)(
+                       group, (unsigned)(cur + delta))
+                 : 0;
+}
 static int detail11(int x, int y, int down) {
     int zoom = W->panel == 2;
     if (!W->press) {
@@ -40,8 +53,9 @@ static int detail11(int x, int y, int down) {
             return 1;
         W->press = 1;
         W->moved = 0;
-        W->x = x;
+        W->x = Q->prev = x;
         W->y = y;
+        Q->carry = 0;
         if (!zoom && y >= 40)
             W->focus = x < 160 ? 2 : 3;
         refresh();
@@ -55,21 +69,23 @@ static int detail11(int x, int y, int down) {
         }
         if (!W->moved && W->x < 48 && dx > 42 && dx > magnitude(dy))
             W->moved = 3;
-        if (W->moved != 2 && W->moved != 3 && magnitude(dy) >= 35 &&
-            magnitude(dy) > magnitude(dx)) {
-            zoom_move(dy > 0 ? 1 : -1);
-            W->y = y;
-            W->moved = 1;
-        } else if ((!W->moved || W->moved == 2) && W->x >= 54 && magnitude(dx) >= 5 &&
-                   magnitude(dx) >= magnitude(dy) + 3) {
+        if (!W->moved && W->x >= 54 && magnitude(dx) >= 5 && magnitude(dx) >= magnitude(dy) + 3) {
             unsigned g = zoom_hit(W->y);
             if (g) {
                 W->sel = g;
                 W->focus = 4;
                 W->moved = 2;
-                int target = (bound(x - 86, 0, 152) * 9 + 76) / 152;
-                change10(target - (int)zoom_choice(g - 1), 0);
+                refresh();
             }
+        }
+        if (W->moved == 2) {
+            int delta = zoom_rel(x, (int)zoom_choice(W->sel - 1));
+            if (delta)
+                change10(delta, 0);
+        } else if (W->moved != 3 && magnitude(dy) >= 35 && magnitude(dy) > magnitude(dx)) {
+            zoom_move(dy > 0 ? 1 : -1);
+            W->y = y;
+            W->moved = 1;
         }
     } else if (magnitude(dy) >= 16 && W->y >= 40) {
         change10(dy / 16, 0);
