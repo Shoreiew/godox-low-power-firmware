@@ -24,7 +24,7 @@ typedef struct {
     union {
         uint8_t flags;
         struct {
-            uint8_t menu : 1, clip : 1, zoom_owned : 1, shortcut : 1;
+            uint8_t menu : 1, clip : 1, zoom_owned : 1, shortcut : 1, gr_shortcut : 1;
         };
     };
     unsigned selected;
@@ -639,16 +639,27 @@ unsigned read_input(unsigned device, Data *d) {
     }
     if (S->shortcut && !U(SCREEN + 2)) {
         S->shortcut = 0;
-        if (grid())
+        if (grid()) {
             event_send(child(WORD(SCREEN + 0x8c), 11), 4, 0);
+            S->gr_shortcut = 1;
+        }
+    }
+    if (S->gr_shortcut) {
+        if (U(SCREEN + 7) != 5 || multi())
+            S->gr_shortcut = 0;
+        else if (!U(SCREEN + 2) && grid() && !(U(WORD(SCREEN + 0x8c) + 28) & 1)) {
+            S->gr_shortcut = 0;
+            navigate(1, 0);
+            return result;
+        }
     }
     if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2) &&
         device == WORD(GROUP - 12)) {
-        if (d->down && d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 387 && !S->owner)
-            S->owner = d->x < 152 ? 6 : d->x >= 267 ? 7 : 2;
+        if (d->down && d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392 && !S->owner)
+            S->owner = d->x < 178 ? 6 : d->x >= 267 ? 7 : 2;
         if (S->owner >= 6) {
             if (!d->down && d->y < 42 &&
-                (S->owner == 6 ? d->x >= 58 && d->x < 152 : d->x >= 267 && d->x < 387)) {
+                (S->owner == 6 ? d->x >= 58 && d->x < 178 : d->x >= 267 && d->x < 392)) {
                 if (S->owner == 6) {
                     THIRD ^= 1;
                     invalid(WORD(SCREEN + 0x68));
@@ -767,7 +778,7 @@ unsigned read_input(unsigned device, Data *d) {
         d->diff = d->down = 0;
     } else if (device == WORD(GROUP - 12)) {
         if (!S->owner && d->down)
-            S->owner = !g && !S->page && (d->x < 13 || d->y < 10) ? 2 : 1;
+            S->owner = !g && S->page != LINK && (d->y < 10 || (!S->page && d->x < 13)) ? 2 : 1;
         if (S->owner == 1) {
             int x = clamp(d->x, 0, 479), y = clamp(d->y, 0, 359);
             // Restore the row immediately after LVGL chose the scroll parent.
@@ -819,7 +830,12 @@ unsigned read_input(unsigned device, Data *d) {
             S->owner = 0;
     }
     if (g && S->page != LINK) {
+        int from_menu = S->menu;
         S->menu = S->owner = S->key = S->down = 0;
+        if (from_menu) {
+            navigate(1, 0);
+            return result;
+        }
         dirty = 1;
     }
     if (dirty)

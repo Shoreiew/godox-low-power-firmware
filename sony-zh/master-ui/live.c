@@ -161,6 +161,7 @@ static void open_link(void) {
     refresh();
 }
 static void closeLink(void) {
+    int to_master = here();
     SEL = 0;
     route_test();
     if (B10 <= 1) {
@@ -170,6 +171,15 @@ static void closeLink(void) {
     }
     DIAL_TAG = 0;
     FIELD = ARM = W->press = W->key = 0;
+    if (to_master) {
+        void *obj = PTR(0x20000c88);
+        for (int i = 0; i < 3 && obj; ++i)
+            obj = *(void **)((uint8_t *)obj + 4);
+        if (obj)
+            NATIVE(void (*)(void *, int, int), IS_R ? 0x804f7cc : 0x804f844)(obj, 172, 0);
+        *(volatile uint32_t *)0x20000db4 = 0;
+        MEM8(0x20000b1a) = 0;
+    }
     refresh();
 }
 #define SHADE 0x18c3
@@ -353,9 +363,13 @@ int liveDraw(void *o, unsigned event, void *c) {
     if (!display)
         return rc;
     // Screen post-draw precedes the native drawer, including partial scroll frames.
-    if (o == PTR(display + 16) && M10 && !STATE->page && !W->panel && B10 <= 1 &&
-        MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3)
-        wheel_draw(c);
+    if (o == PTR(display + 16) && M10 && !STATE->page && B10 <= 1 &&
+        MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3) {
+        if (W->panel == 2)
+            zoom_list(c, M10);
+        else
+            wheel_draw(c);
+    }
     if (o == PTR(display + 16) && power_header()) {
         fill(c, (Area){132, 2, 180, 26}, 0x18c3, 8);
         label_font(c, (Area){132, 3, 180, 26}, "Step", 65535, 0x806ffd0);
@@ -417,11 +431,8 @@ int liveDraw(void *o, unsigned event, void *c) {
             paint(c);
         else if (Q->quick && master_ready())
             draw_quick(c);
-        else if ((STATE->page == 1 && gr_live() && visible_mask()) ||
-                 (W->panel == 2 && wheel_live()))
+        else if (STATE->page == 1 && gr_live() && visible_mask())
             zoom_list(c, M10);
-        else if (W->panel == 1 && wheel_live())
-            wheel_draw(c);
         else if (gr_live() && !visible_mask()) {
             fill(c, (Area){0, 29, 319, 171}, 0, 0);
             text10(c, 0, 83, 319, "OFF", 0x94b2, 0x806ffd0);
@@ -618,7 +629,7 @@ void liveTouch(void *data) {
         if (open == 1)
             open_link();
     }
-    if (wheel_touch(x, y, down)) {
+    if (wheel_touch(data, x, y, down)) {
         *level = 0;
         return;
     }

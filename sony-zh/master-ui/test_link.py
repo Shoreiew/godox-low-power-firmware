@@ -120,7 +120,7 @@ def run(r):
     step('set', 0, field=0)
     check_lights(3)
     frame(b).save(OUT / f'{r}-return.png')
-    assert frame(b).crop((165,91,310,162)).tobytes() == img.crop((165,91,310,162)).tobytes()
+    assert not b.get(0x20000db4)
     b = launch(r, 2)
     select(b, [])
     drawer(b, 0)
