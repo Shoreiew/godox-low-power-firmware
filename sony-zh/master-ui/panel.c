@@ -793,16 +793,19 @@ unsigned read_input(unsigned device, Data *d) {
             int body = !S->page && (S->drag == 1 && !first ||
                                     ((first ? y : S->y) >= 42 && (first ? y : S->y) < 296));
 
-            int prev_field = S->field;
-            int pair = S->page == PAIR;
-            Pulse before = pair ? get_row(S->sel) : (Pulse){0};
+            int prev_field = S->field, prev_page = S->page, prev_sel = S->sel;
+            int prev_pane = E->pane, prev_scope = E->scope;
+            int prev_d = S->field ? E->delta[E->scope][S->field - 1] : 0;
+            unsigned prev_chosen = S->selected;
+            Pulse before = get_row(S->sel);
             touch(x, y, d->down);
-            if (pair) {
-                Pulse after = get_row(S->sel);
-                dirty = S->page != PAIR || prev_field != S->field ||
-                        before.n != after.n || before.h != after.h;
-            } else
-                dirty = !d->down || S->drag == 2;
+            Pulse after = get_row(S->sel);
+            dirty = !d->down || prev_page != S->page || prev_field != S->field ||
+                    prev_sel != S->sel || (first && (y < 42 || y >= 302)) ||
+                    before.p != after.p || before.n != after.n || before.h != after.h ||
+                    before.z != after.z || prev_pane != E->pane || prev_scope != E->scope ||
+                    prev_chosen != S->selected ||
+                    (S->field && prev_d != E->delta[E->scope][S->field - 1]);
             if (body && d->down && (first || !S->drag || S->drag == 1)) {
                 unsigned list = WORD(GR_LIST);
 
@@ -1106,31 +1109,36 @@ static void badge(int x, int y, int i, int c) {
     center(x, y, t, 1, c);
 }
 static void title(void) {
+    int hi = multi() && !S->page && S->down && !S->drag && S->y < 42;
     rect(58, 0, 329, 41, 0);
     if (!S->page)
-        center(106, 20, THIRD ? "1/3" : "1/10", 0, GREY);
+        center(106, 20, THIRD ? "1/3" : "1/10", 0, hi && S->x >= 58 && S->x < 178 ? ORANGE : GREY);
     center(208, 20, multi() ? "Multi" : "Gr", 0, WHITE);
     if (!S->page) {
-        rrect(290, 5, 84, 30, 4, FILL);
-        cn(332, 20, 2, 2, 22, WHITE);
+        int lh = hi && S->x >= 267 && S->x < 392;
+        redge(290, 5, 84, 30, 4, lh ? ORANGE : FILL, FILL);
+        cn(332, 20, 2, 2, 22, lh ? ORANGE : WHITE);
     }
 }
 static void return_button(void) {
+    int hi = S->down && !S->drag && S->y >= 302;
     rect(0, 302, 480, 58, 0);
-    rrect(6, 306, 468, 50, 4, FILL);
-    cn(240, 331, 4, 2, 26, WHITE);
+    redge(6, 306, 468, 50, 4, hi ? ORANGE : FILL, FILL);
+    cn(240, 331, 4, 2, 26, hi ? ORANGE : WHITE);
 }
 static void footer(void) {
     const int top = 304, h = 56, cy = top + h / 2, zoom_width = 156;
+    int hx = S->down && !S->drag && S->y >= 302 ? S->x : -1;
     rect(0, top, zoom_width, h, FILL);
     rect(162, top, 318, h, FILL);
     int z = get_row(S->sel).z;
     cn(28, 317, 10, 2, 18, DIM);
-    zoom(zoom_width / 2 + 6, 342, z, S->field == 4 ? ORANGE : GREY);
-    rect(185, cy - 2, 26, 4, WHITE);
-    rect(311, cy - 10, 20, 20, WHITE);
-    rect(430, cy - 2, 26, 4, WHITE);
-    rect(441, cy - 13, 4, 26, WHITE);
+    zoom(zoom_width / 2 + 6, 342, z, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
+    rect(185, cy - 2, 26, 4, (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);
+    rect(311, cy - 10, 20, 20, (unsigned)(hx - 266) < 108 ? ORANGE : WHITE);
+    unsigned pc = hx >= 374 ? ORANGE : WHITE;
+    rect(430, cy - 2, 26, 4, pc);
+    rect(441, cy - 13, 4, 26, pc);
 }
 static void pair_value(int y, Pulse r, int sel) {
     char a[5], b[5];

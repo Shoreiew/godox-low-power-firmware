@@ -435,6 +435,9 @@ def it(r, folder):
                 text = text.replace(
                     "static void label_font(",
                     "static __attribute__((noinline)) void label_font(",
+                ).replace(
+                    "static void fill(",
+                    "static __attribute__((noinline)) void fill(",
                 )
             if f.name in ("glyph.c", "glyphR.c"):
                 text = text.replace("480-", "768-")

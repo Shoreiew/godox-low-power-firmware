@@ -4,7 +4,7 @@ static void zoom_window(void) {
     if (count_bits(mask) > 2 && next_group(W->top, 1, mask) != W->sel)
         W->top = W->sel;
 }
-static void open_zoom(void) {
+static __attribute__((noinline)) void open_zoom(void) {
     unsigned mask = visible_mask() & ~1u;
     if (!mask)
         return;
@@ -63,9 +63,11 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
         W->y = y;
         Q->carry = 0;
         Q->sample = lv_tick_get();
-        if (!zoom && y >= 40)
+        if (!zoom && y >= 40) {
             W->focus = x < 160 ? 2 : 3;
-        refresh();
+            refresh();
+        } else if (zoom && y >= 30 && ((x >= 50 && x < 96) || x >= 268))
+            refresh_area(48, 30, 319, 171);
     }
     if (W->moved == 4) {
         if (!down)
@@ -112,8 +114,13 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
     }
     if (!down) {
         W->press = 0;
-        if (W->moved == 3)
+        if (W->moved == 3) {
+            if (zoom) {
+                ANIM_DIR = -1;
+                ANIM_T = (uint16_t)lv_tick_get();
+            }
             close11();
+        }
         else if (!W->moved) {
             if (W->y < (zoom ? 30 : 40)) {
                 if (zoom ? (W->x >= 177 && W->x <= 223) : W->x > 251)
@@ -177,6 +184,8 @@ static int wheel_touch(void *data, int x, int y, int down) {
         W->y = y;
         W->moved = Q->carry = 0;
         Q->sample = lv_tick_get();
+        if (y >= 76 && y < 132 && x >= 48 && (x < 114 || x >= 269))
+            refresh_area(62, 76, 319, 132);
         return 1;
     }
     int dx = x - W->x, dy = W->y - y, ax = magnitude(dx), ay = magnitude(dy);
@@ -201,8 +210,13 @@ static int wheel_touch(void *data, int x, int y, int down) {
         power_drag(x);
     if (!down) {
         W->press = 0;
-        if (W->moved == 3 && edge_ok(-dx, dy))
+        if (W->moved == 3 && edge_ok(-dx, dy)) {
+            ANIM_DIR = 1;
+            ANIM_T = (uint16_t)lv_tick_get();
             open_zoom();
+        }
+        else if (W->moved && W->y >= 76 && W->y < 132 && W->x >= 48 && (W->x < 114 || W->x >= 269))
+            refresh_area(62, 76, 319, 132);
         if (!W->moved) {
             if (W->x < 48 || !visible_mask()) {
                 open_quick();

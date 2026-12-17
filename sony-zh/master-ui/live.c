@@ -5,6 +5,15 @@ static void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
+#define ANIM_T (*(volatile uint16_t *)0x1000f71a)
+#define ANIM_DIR (*(volatile int8_t *)0x1000f71c)
+static __attribute__((noinline)) void refresh_area(int x1, int y1, int x2, int y2) {
+    uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
+    if (display && PTR(display + 16)) {
+        Area a = {x1, y1, x2, y2};
+        NATIVE(void (*)(void *, const Area *), IS_R ? 0x804e394 : 0x804e40c)(PTR(display + 16), &a);
+    }
+}
 static __attribute__((noinline)) void refresh(void) {
     uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
     if (display) {
@@ -34,7 +43,7 @@ static int dial_delta(int d, unsigned field, unsigned linked) {
 }
 #include "digits.h"
 static Area zoom_back_bounds(void) { return (Area){177, 1, 223, 28}; }
-static void draw_u_arrow(void *c, Area a, int unused) {
+static __attribute__((noinline)) void draw_u_arrow(void *c, Area a, int unused) {
     a.y1 += (a.y2 - a.y1 - 20) / 2;
     label_font(c, a, "\xee\x9a\x92", 65535, 0x8087910);
 }
@@ -161,7 +170,7 @@ static void open_link(void) {
     MEM8(0x1000f70b) = 0;
     refresh();
 }
-static void closeLink(void) {
+static __attribute__((noinline)) void closeLink(void) {
     int to_master = here();
     SEL = 0;
     route_test();
@@ -209,7 +218,7 @@ static void menu_frame(void *, Area);
 static uint8_t *const nav = (uint8_t *)0x1000f70b;
 static const Area actions[] = {{90, 61, 227, 110}, {228, 66, 314, 105}, {5, 66, 88, 105},
                                {10, 8, 153, 39},   {166, 8, 266, 39},   {267, 8, 309, 39}};
-static void paint(void *c) {
+static __attribute__((noinline)) void paint(void *c) {
     char buf[12];
     unsigned m = enabled();
     fill(c, (Area){0, 0, 319, 171}, 0, 0);
@@ -366,10 +375,37 @@ int liveDraw(void *o, unsigned event, void *c) {
     // Screen post-draw precedes the native drawer, including partial scroll frames.
     if (o == PTR(display + 16) && M10 && !STATE->page && B10 <= 1 &&
         MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3) {
-        if (W->panel == 2)
-            zoom_list(c, M10);
-        else
-            wheel_draw(c);
+        int dir = ANIM_DIR;
+        unsigned dt = dir ? (uint16_t)((uint16_t)lv_tick_get() - ANIM_T) : 128;
+        if (dir && dt < 128 && !W->press && !DRAWER && (visible_mask() & ~1u)) {
+            int split = (dt * 5) >> 1;
+            if (dir > 0)
+                split = 320 - split;
+            const Area **clip = (const Area **)((uint8_t *)c + 8), *saved = *clip;
+            Area a = *saved;
+            if (a.x2 >= split)
+                a.x2 = split - 1;
+            if (a.x1 <= a.x2) {
+                *clip = &a;
+                wheel_draw(c);
+            }
+            a = *saved;
+            if (a.x1 < split)
+                a.x1 = split;
+            if (a.x1 <= a.x2) {
+                *clip = &a;
+                zoom_list(c, 1);
+            }
+            *clip = saved;
+            if (split >= 1 && split < 319)
+                fill(c, (Area){split - 1, 30, split, 171}, 0x6b4d, 0);
+        } else {
+            ANIM_DIR = 0;
+            if (W->panel == 2)
+                zoom_list(c, M10);
+            else
+                wheel_draw(c);
+        }
     }
     if (o == PTR(display + 16) && power_header()) {
         fill(c, (Area){132, 2, 180, 26}, 0x18c3, 8);
@@ -725,6 +761,11 @@ static void drawer_move(void) {
     }
 }
 void liveEncoder(void *d, void *data) {
+    if (ANIM_DIR) {
+        if (W->press || DRAWER || (uint16_t)((uint16_t)lv_tick_get() - ANIM_T) >= 128)
+            ANIM_DIR = 0;
+        refresh_area(0, 30, 319, 171);
+    }
     if (M10 || !master_ready())
         Q->root = 0;
     if (FIELD && !here())

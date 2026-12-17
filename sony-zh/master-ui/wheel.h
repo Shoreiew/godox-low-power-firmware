@@ -28,7 +28,7 @@ static void limit10(Pulse *p) {
         p->count = max;
 }
 static void clamp12(void);
-static void start10(void) {
+static __attribute__((noinline)) void start10(void) {
     if (W->ready && W->origin_cap != 100)
         clamp12();
     W->origin_cap = 100;
@@ -109,13 +109,18 @@ static void change10(int d, int toggle) {
         if (s)
             W->dirty |= 1u << (s - 1);
     }
-    refresh();
+    if (!toggle && !W->panel && f == 1)
+        refresh_area(62, 76, 319, 171);
+    else if (!toggle && W->panel == 2 && f == 4)
+        refresh_area(0, 30, 319, 171);
+    else
+        refresh();
 }
-static void close11(void) {
+static __attribute__((noinline)) void close11(void) {
     if (W->panel == 2)
         W->sel = next_group(W->origin, 0, visible_mask());
     W->panel = W->focus = W->key = W->press = 0;
-    invalidate(top_layer());
+    refresh();
 }
 #include "gesture.h"
 static void text10(void *c, int x, int y, int width, const char *t, unsigned color, unsigned font) {
@@ -247,8 +252,9 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
         char suffix[] = {'+', '0', '.', '0' + extra, 0};
         text10(c, left + width + 2, 102, 39, suffix, col, 0x80651ac);
     }
-    text10(c, 64, 89, 43, "-", 65535, 0x8078024);
-    text10(c, 275, 89, 43, "+", 65535, 0x8078024);
+    int hi = W->press && !W->moved && W->y >= 76 && W->y < 132;
+    text10(c, 64, 89, 43, "-", hi && W->x >= 48 && W->x < 114 ? ACC10 : 65535, 0x8078024);
+    text10(c, 275, 89, 43, "+", hi && W->x >= 269 ? ACC10 : 65535, 0x8078024);
     fill(c, (Area){76, 147, 306, 154}, 0x4208, 4);
     int x = 76 + (100 - raw) * 230 / (100 - 20);
     fill(c, (Area){76, 147, x + 1, 154}, f == 1 ? ACC10 : 0x8410, 4);
