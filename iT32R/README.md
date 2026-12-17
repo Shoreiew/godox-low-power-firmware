@@ -1,12 +1,17 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-**iT32R V1.02 · Multi R10 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r10-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r10-20261216/iT32R_V1.02.bin)
+**iT32R V1.02 · Multi R11 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
-[本机型截图](../screens/iT32R/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
+[本机型截图](../screens/iT32R/) · [源码](source/) · [完整中文说明书](../docs/iT32R-使用说明书.md) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r10-20261216) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r11-20261216) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+
+## Multi R11 更新
+
+- **Gr / Multi 跨模式统一**：联调与预设退出直回主控并可反复下拉进出；Multi 焦距与次数/频率页支持 Gr 一致的边缘速度手势与顶部下拉菜单（焦距页收起菜单自动恢复回焦距页）；功率页支持全宽上下滑切组；左侧快选热区统一为 `x < 48`。
+- **运行优化、轻量动画与盲操按键**：Multi 功率/焦距拖动采用局部脏矩形刷新；边缘左右滑切换功率↔焦距新增 128 ms 零堆横滑揭幕动画；全界面按键补齐按下橙色高亮与功率/焦距极值灰显；联调选部分组时亮起橙色防呆提示点；**长按 SET（≥450 ms）在功率页一键开关当前组（OFF/ON），在焦距/次数频率页直退主控**。
 
 ## Multi R10 更新
 

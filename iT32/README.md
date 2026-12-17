@@ -1,12 +1,17 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R10 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r10-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r10-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi R11 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
-[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Manual.html)
+[本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [完整中文说明书](../docs/iT32-使用说明书.md)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r10-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r11-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+
+## Multi R11 更新
+
+- **Gr / Multi 跨模式统一**：联调与预设退出直回主控并可反复下拉进出；Multi 焦距与次数/频率页支持 Gr 一致的边缘速度手势与顶部下拉菜单（焦距页收起菜单自动恢复回焦距页）；功率页支持全宽上下滑切组；左侧快选热区统一为 `x < 48`。
+- **运行优化、轻量动画与盲操按键**：Multi 功率/焦距拖动采用局部脏矩形刷新；边缘左右滑切换功率↔焦距新增 128 ms 零堆横滑揭幕动画；全界面按键补齐按下橙色高亮与功率/焦距极值灰显；联调选部分组时亮起橙色防呆提示点；**长按 SET（≥450 ms）在功率页一键开关当前组（OFF/ON），在焦距/次数频率页直退主控**。
 
 ## Multi R10 更新
 

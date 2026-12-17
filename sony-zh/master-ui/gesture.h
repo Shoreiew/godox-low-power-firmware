@@ -4,7 +4,7 @@ static void zoom_window(void) {
     if (count_bits(mask) > 2 && next_group(W->top, 1, mask) != W->sel)
         W->top = W->sel;
 }
-static void open_zoom(void) {
+static __attribute__((noinline)) void open_zoom(void) {
     unsigned mask = visible_mask() & ~1u;
     if (!mask)
         return;
@@ -46,7 +46,13 @@ int gr_zoom_drag(unsigned group, int x) {
                        group, (unsigned)(cur + delta))
                  : 0;
 }
-static int detail11(int x, int y, int down) {
+static __attribute__((noinline)) int edge_ok(int forward, int dy) {
+    int ady = magnitude(dy);
+    if (forward < 26 || forward < ady + 12 || forward * 2 < ady * 3)
+        return 0;
+    return forward >= 36 || (uint16_t)(lv_tick_get() - Q->sample) <= 180;
+}
+static __attribute__((noinline)) int detail11(void *data, int x, int y, int down) {
     int zoom = W->panel == 2;
     if (!W->press) {
         if (!down)
@@ -56,19 +62,33 @@ static int detail11(int x, int y, int down) {
         W->x = Q->prev = x;
         W->y = y;
         Q->carry = 0;
-        if (!zoom && y >= 40)
+        Q->sample = lv_tick_get();
+        if (!zoom && y >= 40) {
             W->focus = x < 160 ? 2 : 3;
-        refresh();
+            refresh();
+        } else if (zoom && y >= 30 && ((x >= 50 && x < 96) || x >= 268))
+            refresh_area(48, 30, 319, 171);
+    }
+    if (W->moved == 4) {
+        if (!down)
+            W->press = W->moved = 0;
+        return 0;
     }
     int dy = W->y - y, dx = x - W->x;
+    if (down && !W->moved && W->y < 30 && -dy >= 7 && -dy > magnitude(dx)) {
+        W->moved = 4;
+        ((int16_t *)data)[0] = W->x;
+        ((int16_t *)data)[1] = W->y;
+        return 0;
+    }
+    if (!W->moved && W->x < 48 && edge_ok(dx, dy))
+        W->moved = 3;
     if (zoom) {
         unsigned mask = visible_mask() & ~1u;
         if (!mask) {
             close11();
             return 1;
         }
-        if (!W->moved && W->x < 48 && dx > 42 && dx > magnitude(dy))
-            W->moved = 3;
         if (!W->moved && W->x >= 54 && magnitude(dx) >= 5 && magnitude(dx) >= magnitude(dy) + 3) {
             unsigned g = zoom_hit(W->y);
             if (g) {
@@ -87,15 +107,20 @@ static int detail11(int x, int y, int down) {
             W->y = y;
             W->moved = 1;
         }
-    } else if (magnitude(dy) >= 16 && W->y >= 40) {
+    } else if (W->moved != 3 && magnitude(dy) >= 16 && W->y >= 40) {
         change10(dy / 16, 0);
         W->y = y;
         W->moved = 1;
     }
     if (!down) {
         W->press = 0;
-        if (W->moved == 3)
+        if (W->moved == 3) {
+            if (zoom) {
+                ANIM_DIR = -1;
+                ANIM_T = (uint16_t)lv_tick_get();
+            }
             close11();
+        }
         else if (!W->moved) {
             if (W->y < (zoom ? 30 : 40)) {
                 if (zoom ? (W->x >= 177 && W->x <= 223) : W->x > 251)
@@ -103,7 +128,7 @@ static int detail11(int x, int y, int down) {
                 return 1;
             }
             if (zoom) {
-                if (W->x < 49) {
+                if (W->x < 48) {
                     open_quick();
                     return 1;
                 }
@@ -143,14 +168,14 @@ static void power_drag(int x) {
     if (delta)
         change10(delta, 0);
 }
-static int wheel_touch(int x, int y, int down) {
+static int wheel_touch(void *data, int x, int y, int down) {
     if (!wheel_live()) {
         W->press = 0;
         return 0;
     }
     start10();
     if (W->panel)
-        return detail11(x, y, down);
+        return detail11(data, x, y, down);
     if (!W->press) {
         if (!down || y < 30 || STATE->pressed)
             return 0;
@@ -159,16 +184,18 @@ static int wheel_touch(int x, int y, int down) {
         W->y = y;
         W->moved = Q->carry = 0;
         Q->sample = lv_tick_get();
+        if (y >= 76 && y < 132 && x >= 48 && (x < 114 || x >= 269))
+            refresh_area(62, 76, 319, 132);
         return 1;
     }
     int dx = x - W->x, dy = W->y - y, ax = magnitude(dx), ay = magnitude(dy);
     if (!W->moved && ((ax >= 6 && ax >= ay + 4) || ax >= 9 || ay >= 9)) {
-        if (ax > ay && W->x >= 286 && W->y < 140 && dx < 0)
+        if (ax > ay && W->x >= 280 && W->y < 140 && dx < 0)
             W->moved = 3;
-        else if (ay > ax && W->x < 64) {
+        else if (ay > ax) {
             W->moved = 1;
             W->focus = 0;
-        } else if (ax >= ay + 4 && W->x >= 64 && W->y >= 76) {
+        } else if (ax >= ay + 4 && W->x >= 48 && W->y >= 76) {
             W->moved = 2;
             W->focus = 1;
             refresh();
@@ -183,10 +210,15 @@ static int wheel_touch(int x, int y, int down) {
         power_drag(x);
     if (!down) {
         W->press = 0;
-        if (W->moved == 3 && dx <= -44)
+        if (W->moved == 3 && edge_ok(-dx, dy)) {
+            ANIM_DIR = 1;
+            ANIM_T = (uint16_t)lv_tick_get();
             open_zoom();
+        }
+        else if (W->moved && W->y >= 76 && W->y < 132 && W->x >= 48 && (W->x < 114 || W->x >= 269))
+            refresh_area(62, 76, 319, 132);
         if (!W->moved) {
-            if (W->x < 64 || !visible_mask()) {
+            if (W->x < 48 || !visible_mask()) {
                 open_quick();
                 return 1;
             }
@@ -211,8 +243,25 @@ static int wheel_touch(int x, int y, int down) {
 }
 static void wheel_key(int d, int down) {
     start10();
-    int click = !down && W->key;
-    W->key = down;
+    if (Q->origin) {
+        Q->origin = 0;
+        W->panel = 2;
+        refresh();
+    }
+    int click = !down && W->key == 1;
+    if (down && !W->key) {
+        STATE->set_tick = (uint16_t)lv_tick_get();
+        W->key = 1;
+    } else if (!down) {
+        W->key = 0;
+    } else if (W->key == 1 && (uint16_t)((uint16_t)lv_tick_get() - STATE->set_tick) >= 450) {
+        W->key = 2;
+        if (W->panel)
+            close11();
+        else if (visible_mask())
+            change10(0, 1);
+        return;
+    }
     if (!visible_mask()) {
         if (click)
             open_quick();

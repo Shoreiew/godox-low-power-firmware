@@ -5,7 +5,16 @@ static void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
-static void refresh(void) {
+#define ANIM_T (*(volatile uint16_t *)0x1000f71a)
+#define ANIM_DIR (*(volatile int8_t *)0x1000f71c)
+static __attribute__((noinline)) void refresh_area(int x1, int y1, int x2, int y2) {
+    uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
+    if (display && PTR(display + 16)) {
+        Area a = {x1, y1, x2, y2};
+        NATIVE(void (*)(void *, const Area *), IS_R ? 0x804e394 : 0x804e40c)(PTR(display + 16), &a);
+    }
+}
+static __attribute__((noinline)) void refresh(void) {
     uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
     if (display) {
         invalidate(PTR(display + 16));
@@ -34,7 +43,7 @@ static int dial_delta(int d, unsigned field, unsigned linked) {
 }
 #include "digits.h"
 static Area zoom_back_bounds(void) { return (Area){177, 1, 223, 28}; }
-static void draw_u_arrow(void *c, Area a, int unused) {
+static __attribute__((noinline)) void draw_u_arrow(void *c, Area a, int unused) {
     a.y1 += (a.y2 - a.y1 - 20) / 2;
     label_font(c, a, "\xee\x9a\x92", 65535, 0x8087910);
 }
@@ -150,6 +159,7 @@ static void sync_edit(void) {
 }
 static void open_link(void) {
     start10();
+    Q->origin = 0;
     W->press = W->key = W->panel = 0;
     FIELD = 1;
     SEL = 0;
@@ -160,7 +170,8 @@ static void open_link(void) {
     MEM8(0x1000f70b) = 0;
     refresh();
 }
-static void closeLink(void) {
+static __attribute__((noinline)) void closeLink(void) {
+    int to_master = here();
     SEL = 0;
     route_test();
     if (B10 <= 1) {
@@ -170,12 +181,21 @@ static void closeLink(void) {
     }
     DIAL_TAG = 0;
     FIELD = ARM = W->press = W->key = 0;
+    if (to_master) {
+        void *obj = PTR(0x20000c88);
+        for (int i = 0; i < 3 && obj; ++i)
+            obj = *(void **)((uint8_t *)obj + 4);
+        if (obj)
+            NATIVE(void (*)(void *, int, int), IS_R ? 0x804f7cc : 0x804f844)(obj, 172, 0);
+        *(volatile uint32_t *)0x20000db4 = 0;
+        MEM8(0x20000b1a) = 0;
+    }
     refresh();
 }
 #define SHADE 0x18c3
 #define LIT 0xfd20
 #define BACK "\xee\x9a\x92"
-static void keybox(void *c, int x, int y, int w, int h, const char *t, int on, uint32_t font) {
+static __attribute__((noinline)) void keybox(void *c, int x, int y, int w, int h, const char *t, int on, uint32_t font) {
     Area a = {x, y, x + w - 1, y + h - 1};
     if (on == 1 || on == 2) {
         fill(c, a, on == 1 ? LIT : 0x39e8, 8);
@@ -189,7 +209,7 @@ static void keybox(void *c, int x, int y, int w, int h, const char *t, int on, u
     label_font(c, a, t, on < 0 ? 0x94b2 : on == 1 ? LIT : 65535, font);
 }
 static const char *const fields[] = {"Power", "Count", "Freq", "焦距"};
-static void button(void *c, int x, int y, int w, int h, const char *t, int on) {
+static __attribute__((noinline)) void button(void *c, int x, int y, int w, int h, const char *t, int on) {
     keybox(c, x, y, w, h, t, on, 0x806ffd0);
 }
 static void menu_frame(void *, Area);
@@ -198,7 +218,7 @@ static void menu_frame(void *, Area);
 static uint8_t *const nav = (uint8_t *)0x1000f70b;
 static const Area actions[] = {{90, 61, 227, 110}, {228, 66, 314, 105}, {5, 66, 88, 105},
                                {10, 8, 153, 39},   {166, 8, 266, 39},   {267, 8, 309, 39}};
-static void paint(void *c) {
+static __attribute__((noinline)) void paint(void *c) {
     char buf[12];
     unsigned m = enabled();
     fill(c, (Area){0, 0, 319, 171}, 0, 0);
@@ -216,8 +236,11 @@ static void paint(void *c) {
             if (i == E->cursor)
                 fill(c, (Area){x + 12, y + 36, x + 37, y + 37}, 65535, 0);
         }
-        button(c, 8, 134, 217, 33, fields[FIELD - 1], 0);
-        keybox(c, 232, 134, 80, 33, BACK, 0, 0x8087910);
+        int lhi = W->press && !W->moved && W->y >= 134;
+        button(c, 8, 134, 217, 33, fields[FIELD - 1], lhi && W->x < 228);
+        if ((SEL & m) && (SEL & m) != m)
+            fill(c, (Area){18, 147, 25, 154}, LIT, 3);
+        keybox(c, 232, 134, 80, 33, BACK, lhi && W->x >= 228, 0x8087910);
         if (E->cursor >= 18)
             menu_frame(c, E->cursor == 18 ? (Area){8, 134, 224, 166} : (Area){232, 134, 311, 166});
         for (int k = 0; k < 5; k++)
@@ -230,11 +253,15 @@ static void paint(void *c) {
             button(c, 6 + 158 * (i % 2), 5 + 84 * (i / 2), 150, 78, fields[i], i + 1 == FIELD);
     } else {
         int any = pending(0) || pending(1), scope = E->scope, ok = enabled_field();
+        int lhi = W->press && !W->moved;
         for (int j = 0; j < 2; j++) {
             keybox(c, 10 + j * 156, 8, 144, 32, j ? "Select" : "ALL", scope == j ? 1 : 2,
                    0x8078024);
-            keybox(c, 10 + j * 156, 132, 144, 32, j ? "+" : "-", ok ? 0 : -1, 0x8078024);
+            int pbh = ok && lhi && W->y >= 126 && (j ? W->x >= 160 : W->x < 160);
+            keybox(c, 10 + j * 156, 132, 144, 32, j ? "+" : "-", !ok ? -1 : pbh, 0x8078024);
         }
+        if ((SEL & m) && (SEL & m) != m)
+            fill(c, (Area){174, 20, 181, 27}, LIT, 3);
         for (int k = 0; k < 7; k++)
             fill(c, (Area){283 - k, 21 + k, 283 + k, 21 + k}, 65535, 0);
         fill(c, (Area){5, 66, 88, 105}, SHADE, 7);
@@ -353,9 +380,40 @@ int liveDraw(void *o, unsigned event, void *c) {
     if (!display)
         return rc;
     // Screen post-draw precedes the native drawer, including partial scroll frames.
-    if (o == PTR(display + 16) && M10 && !STATE->page && !W->panel && B10 <= 1 &&
-        MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3)
-        wheel_draw(c);
+    if (o == PTR(display + 16) && M10 && !STATE->page && B10 <= 1 &&
+        MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3) {
+        int dir = ANIM_DIR;
+        unsigned dt = dir ? (uint16_t)((uint16_t)lv_tick_get() - ANIM_T) : 128;
+        if (dir && dt < 128 && !W->press && !DRAWER && (visible_mask() & ~1u)) {
+            int split = (dt * 5) >> 1;
+            if (dir > 0)
+                split = 320 - split;
+            const Area **clip = (const Area **)((uint8_t *)c + 8), *saved = *clip;
+            Area a = *saved;
+            if (a.x2 >= split)
+                a.x2 = split - 1;
+            if (a.x1 <= a.x2) {
+                *clip = &a;
+                wheel_draw(c);
+            }
+            a = *saved;
+            if (a.x1 < split)
+                a.x1 = split;
+            if (a.x1 <= a.x2) {
+                *clip = &a;
+                zoom_list(c, 1);
+            }
+            *clip = saved;
+            if (split >= 1 && split < 319)
+                fill(c, (Area){split - 1, 30, split, 171}, 0x6b4d, 0);
+        } else {
+            ANIM_DIR = 0;
+            if (W->panel == 2)
+                zoom_list(c, M10);
+            else
+                wheel_draw(c);
+        }
+    }
     if (o == PTR(display + 16) && power_header()) {
         fill(c, (Area){132, 2, 180, 26}, 0x18c3, 8);
         label_font(c, (Area){132, 3, 180, 26}, "Step", 65535, 0x806ffd0);
@@ -417,11 +475,8 @@ int liveDraw(void *o, unsigned event, void *c) {
             paint(c);
         else if (Q->quick && master_ready())
             draw_quick(c);
-        else if ((STATE->page == 1 && gr_live() && visible_mask()) ||
-                 (W->panel == 2 && wheel_live()))
+        else if (STATE->page == 1 && gr_live() && visible_mask())
             zoom_list(c, M10);
-        else if (W->panel == 1 && wheel_live())
-            wheel_draw(c);
         else if (gr_live() && !visible_mask()) {
             fill(c, (Area){0, 29, 319, 171}, 0, 0);
             text10(c, 0, 83, 319, "OFF", 0x94b2, 0x806ffd0);
@@ -568,6 +623,8 @@ void liveTouch(void *data) {
             W->x = x;
             W->y = y;
             W->moved = 0;
+            if ((E->pane == PICK && y >= 134) || (E->pane == VALUE && y >= 126))
+                refresh();
         } else if (W->press) {
             int dx = x - W->x, dy = y - W->y;
             if (W->moved != 2 && magnitude(dy) >= 32 && magnitude(dy) > magnitude(dx))
@@ -618,7 +675,7 @@ void liveTouch(void *data) {
         if (open == 1)
             open_link();
     }
-    if (wheel_touch(x, y, down)) {
+    if (wheel_touch(data, x, y, down)) {
         *level = 0;
         return;
     }
@@ -713,6 +770,11 @@ static void drawer_move(void) {
     }
 }
 void liveEncoder(void *d, void *data) {
+    if (ANIM_DIR) {
+        if (W->press || DRAWER || (uint16_t)((uint16_t)lv_tick_get() - ANIM_T) >= 128)
+            ANIM_DIR = 0;
+        refresh_area(0, 30, 319, 171);
+    }
     if (M10 || !master_ready())
         Q->root = 0;
     if (FIELD && !here())
@@ -747,6 +809,10 @@ void liveEncoder(void *d, void *data) {
         *k = 0;
         return;
     }
+    if (!DRAWER || !M10)
+        Q->origin = 0;
+    else if (W->panel == 2)
+        Q->origin = 1;
     W->panel = W->focus = W->key = 0;
     if (Q->hidden) {
         if (*(const volatile uint32_t *)HIDE_BASE == 0xFFFFFFFFu)
