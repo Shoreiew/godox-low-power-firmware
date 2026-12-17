@@ -238,6 +238,8 @@ static __attribute__((noinline)) void paint(void *c) {
         }
         int lhi = W->press && !W->moved && W->y >= 134;
         button(c, 8, 134, 217, 33, fields[FIELD - 1], lhi && W->x < 228);
+        if ((SEL & m) && (SEL & m) != m)
+            fill(c, (Area){18, 147, 25, 154}, LIT, 3);
         keybox(c, 232, 134, 80, 33, BACK, lhi && W->x >= 228, 0x8087910);
         if (E->cursor >= 18)
             menu_frame(c, E->cursor == 18 ? (Area){8, 134, 224, 166} : (Area){232, 134, 311, 166});
@@ -258,6 +260,8 @@ static __attribute__((noinline)) void paint(void *c) {
             int pbh = ok && lhi && W->y >= 126 && (j ? W->x >= 160 : W->x < 160);
             keybox(c, 10 + j * 156, 132, 144, 32, j ? "+" : "-", !ok ? -1 : pbh, 0x8078024);
         }
+        if ((SEL & m) && (SEL & m) != m)
+            fill(c, (Area){174, 20, 181, 27}, LIT, 3);
         for (int k = 0; k < 7; k++)
             fill(c, (Area){283 - k, 21 + k, 283 + k, 21 + k}, 65535, 0);
         fill(c, (Area){5, 66, 88, 105}, SHADE, 7);

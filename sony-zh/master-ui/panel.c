@@ -1135,12 +1135,14 @@ static void footer(void) {
     int hx = S->down && !S->drag && S->y >= 302 ? S->x : -1;
     rect(0, top, zoom_width, h, FILL);
     rect(162, top, 318, h, FILL);
-    int z = get_row(S->sel).z;
+    Pulse r = get_row(S->sel);
+    int lo = S->field == 4 ? !r.z : (r.p == 255 || r.p >= 100);
+    int hi = S->field == 4 ? r.z >= 9 : r.p <= 20;
     cn(28, 317, 10, 2, 18, DIM);
-    zoom(zoom_width / 2 + 6, 342, z, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
-    rect(185, cy - 2, 26, 4, (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);
+    zoom(zoom_width / 2 + 6, 342, r.z, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
+    rect(185, cy - 2, 26, 4, lo ? DIM : (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);
     rect(311, cy - 10, 20, 20, (unsigned)(hx - 266) < 108 ? ORANGE : WHITE);
-    unsigned pc = hx >= 374 ? ORANGE : WHITE;
+    unsigned pc = hi ? DIM : hx >= 374 ? ORANGE : WHITE;
     rect(430, cy - 2, 26, 4, pc);
     rect(441, cy - 13, 4, 26, pc);
 }
@@ -1244,12 +1246,14 @@ static void back_icon(int cx, int cy, int col) {
 }
 static void link_grid(void) {
     char buf[12];
+    unsigned el = ELIGIBLE, selm = S->selected & el;
+    int solo = selm && selm != el;
     rect(0, 0, 480, 360, 0);
     if (E->pane == PICK) {
         for (int j = 0; j < 18; j++) {
             int x = 20 + j % 6 * 75, y = 20 + j / 6 * 73;
-            unsigned bits = pick_bits(j, ELIGIBLE);
-            int live = !!(bits & ELIGIBLE), on = live && (S->selected & bits) == bits;
+            unsigned bits = pick_bits(j, el);
+            int live = !!(bits & el), on = live && (S->selected & bits) == bits;
             int color = !live ? DIM : on ? ORANGE : WHITE;
             if (on)
                 redge(x, y, 70, 66, 5, ORANGE, FILL);
@@ -1266,6 +1270,8 @@ static void link_grid(void) {
         int phi = S->down && !S->drag && S->y >= 262;
         int pf = phi && S->x < 322, pb = phi && S->x >= 322;
         redge(20, 262, 298, 66, 5, pf ? ORANGE : FILL, FILL);
+        if (solo)
+            rect(36, 289, 10, 10, ORANGE);
         field_name(169, 295, S->field, pf ? ORANGE : WHITE);
         redge(327, 262, 138, 66, 5, pb ? ORANGE : FILL, FILL);
         back_icon(396, 295, pb ? ORANGE : WHITE);
@@ -1299,6 +1305,8 @@ static void link_grid(void) {
         int mhi = S->down && !S->drag && S->y >= 150 && S->y < 210;
         int uhi = mhi && S->x < 120 && (pending(0) || pending(1));
         redge(28, 150, 92, 60, 5, uhi ? ORANGE : FILL, FILL);
+        if (solo)
+            rect(258, top - 5, 10, 10, ORANGE);
         for (int k = 0; k < 8; k++)
             rect(415 - k, top - 4 + k, 1 + 2 * k, 1, WHITE);
         back_icon(74, 180, !(pending(0) || pending(1)) ? DIM : uhi ? ORANGE : WHITE);
