@@ -64,7 +64,7 @@ static int row_id(int index) { return index < SHIFT ? LOCAL : index - SHIFT; }
 static int ordinal(int i) { return i == LOCAL ? 0 : i + SHIFT; }
 static int enabled(int i) { return i == LOCAL ? U(POWER) != 255 : (S->live >> i) & 1; }
 static unsigned max_count(unsigned, unsigned);
-static Pulse get_row(int i) {
+static __attribute__((noinline)) Pulse get_row(int i) {
     if (i != LOCAL)
         return S->row[i];
     unsigned p = clamp(U(POWER), 20, 100), h = clamp(U(HZ), 1, 100);
@@ -429,7 +429,7 @@ static void enter_zoom(void) {
     scroll_by(list, 0, -86 * S->top - *(volatile int16_t *)(spec + 18), 0);
     invalid(root);
 }
-static int hit_row(int y) {
+static __attribute__((noinline)) int hit_row(int y) {
     return row_id(clamp(S->top + (y - 42 + S->offset) / 86, 0, 15 + SHIFT));
 }
 static void tap(int x, int y) {
@@ -877,7 +877,7 @@ const uint8_t *decode(void *face, unsigned cp) { return unpack(bitmap(face, cp))
 #define ORANGE 0xfd00
 #define FILL 0x2945
 #define TILE 0x528a
-static void rect(int x, int y, int w, int h, unsigned c) {
+static __attribute__((noinline)) void rect(int x, int y, int w, int h, unsigned c) {
     if (S->clip) {
         int end = clamp(y + h, 42, 296);
         y = clamp(y, 42, 296);
@@ -905,14 +905,14 @@ static void edge(int x, int y, int w, int h, unsigned c) {
     rect(x, y, 2, h, c);
     rect(x + w - 2, y, 2, h, c);
 }
-static void rrect(int x, int y, int w, int h, int r, unsigned c) {
+static __attribute__((noinline)) void rrect(int x, int y, int w, int h, int r, unsigned c) {
     static const uint8_t cut[6] = {4, 2, 1, 1, 0, 0};
     for (int j = 0; j < h; j++) {
         int d = j < r ? cut[j] : j >= h - r ? cut[h - 1 - j] : 0;
         rect(x + d, y + j, w - 2 * d, 1, c);
     }
 }
-static void redge(int x, int y, int w, int h, int r, unsigned c, unsigned bg) {
+static __attribute__((noinline)) void redge(int x, int y, int w, int h, int r, unsigned c, unsigned bg) {
     rrect(x, y, w, h, r, c);
     rrect(x + 2, y + 2, w - 4, h - 4, r > 2 ? r - 2 : 0, bg);
 }
@@ -1037,13 +1037,13 @@ static int glyph(int x, int y, char ch, int sz, int c) {
     }
     return aw;
 }
-static int text(int x, int y, const char *t, int sz, int c) {
+static __attribute__((noinline)) int text(int x, int y, const char *t, int sz, int c) {
     int start = x;
     while (*t)
         x += glyph(x, y, *t++, sz, c);
     return x - start;
 }
-static void center(int x, int y, const char *t, int sz, int c) {
+static __attribute__((noinline)) void center(int x, int y, const char *t, int sz, int c) {
     text(x - text(0, 0, t, sz, -1) / 2, y, t, sz, c);
 }
 static char *num(char *t, unsigned n) {

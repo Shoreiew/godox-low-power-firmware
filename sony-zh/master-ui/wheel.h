@@ -123,7 +123,7 @@ static __attribute__((noinline)) void close11(void) {
     refresh();
 }
 #include "gesture.h"
-static void text10(void *c, int x, int y, int width, const char *t, unsigned color, unsigned font) {
+static __attribute__((noinline)) void text10(void *c, int x, int y, int width, const char *t, unsigned color, unsigned font) {
     label_font(c, (Area){x, y, x + width - 1, y + 49}, t, color, font);
     if (font != GRDIGITS && font != 0x8078da4)
         label_font(c, (Area){x + 1, y, x + width, y + 49}, t, color, font);

@@ -195,7 +195,7 @@ static __attribute__((noinline)) void closeLink(void) {
 #define SHADE 0x18c3
 #define LIT 0xfd20
 #define BACK "\xee\x9a\x92"
-static void keybox(void *c, int x, int y, int w, int h, const char *t, int on, uint32_t font) {
+static __attribute__((noinline)) void keybox(void *c, int x, int y, int w, int h, const char *t, int on, uint32_t font) {
     Area a = {x, y, x + w - 1, y + h - 1};
     if (on == 1 || on == 2) {
         fill(c, a, on == 1 ? LIT : 0x39e8, 8);
@@ -209,7 +209,7 @@ static void keybox(void *c, int x, int y, int w, int h, const char *t, int on, u
     label_font(c, a, t, on < 0 ? 0x94b2 : on == 1 ? LIT : 65535, font);
 }
 static const char *const fields[] = {"Power", "Count", "Freq", "焦距"};
-static void button(void *c, int x, int y, int w, int h, const char *t, int on) {
+static __attribute__((noinline)) void button(void *c, int x, int y, int w, int h, const char *t, int on) {
     keybox(c, x, y, w, h, t, on, 0x806ffd0);
 }
 static void menu_frame(void *, Area);

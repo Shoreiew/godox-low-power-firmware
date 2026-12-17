@@ -124,6 +124,7 @@ def link(img, t, files, defs, entry, inc=()):
         "thumb-freestanding-eabi",
         "-mcpu=cortex_m4",
         "-Oz",
+        "-moutline",
         "-g",
         "-ffreestanding",
         "-fno-builtin",
@@ -438,6 +439,12 @@ def it(r, folder):
                 ).replace(
                     "static void fill(",
                     "static __attribute__((noinline)) void fill(",
+                ).replace(
+                    "static void fill_opa(",
+                    "static __attribute__((noinline)) void fill_opa(",
+                ).replace(
+                    "static void label_font_align(",
+                    "static __attribute__((noinline)) void label_font_align(",
                 )
             if f.name in ("glyph.c", "glyphR.c"):
                 text = text.replace("480-", "768-")
