@@ -21,13 +21,13 @@ static void zoom_row(void *c, int y, unsigned g, int focus, int edit) {
         fill_opa(c, (Area){2, y, 317, y + 68}, 0x4208, 0, 164);
         return;
     }
+    unsigned z = zoom_choice(g - 1), bold = IS_R ? 0x80aa080 : 0x80ab650;
     int zhi = M10 && W->panel == 2 && W->press && !W->moved && g == zoom_hit(W->y);
-    unsigned mc = zhi && W->x >= 50 && W->x < 96 ? 0xfce1 : 65535;
-    unsigned pc = zhi && W->x >= 268 ? 0xfce1 : 65535;
+    unsigned mc = !z ? 0x6b4d : zhi && W->x >= 50 && W->x < 96 ? 0xfce1 : 65535;
+    unsigned pc = z >= 9 ? 0x6b4d : zhi && W->x >= 268 ? 0xfce1 : 65535;
     fill(c, (Area){62, y + 32, 81, y + 36}, mc, 1);
     fill(c, (Area){282, y + 32, 301, y + 36}, pc, 1);
     fill(c, (Area){290, y + 24, 294, y + 43}, pc, 1);
-    unsigned z = zoom_choice(g - 1), bold = IS_R ? 0x80aa080 : 0x80ab650;
     if (!z || z > 9) {
         label_font(c, (Area){126, y + 19, 237, y + 50}, "ZoomAuto", 65535, 0x8078024);
         return;

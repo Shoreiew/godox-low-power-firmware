@@ -16,7 +16,7 @@
 | [V100N · 尼康](V100/) | V1.05 · Multi UI R11 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/V100N-V1.05-Multi-UI-R11.zip) | [V100N_V1.05.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/V100N_V1.05.bin) |
 | [V100O · OM SYSTEM／松下](V100/) | V1.04 · Multi UI R11 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/V100O-V1.04-Multi-UI-R11.zip) | [V100O_V1.04.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/V100O_V1.04.bin) |
 
-[普通 iT32](iT32/) · [iT32R 联动版](iT32R/) · [V100 五卡口](V100/) · [界面图集](screens/) · [源码与重建](sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[普通 iT32](iT32/)（[说明书](docs/iT32-使用说明书.md)） · [iT32R 联动版](iT32R/)（[说明书](docs/iT32R-使用说明书.md)） · [V100 五卡口](V100/)（[说明书](docs/V100-使用说明书.md)） · [界面图集](screens/) · [源码与重建](sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
 
 **12 月 16 日 · iT32 / iT32R · Multi R11**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r11-20261216) · [R10 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r10-20261216) · [R9 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r9-20261216) · [R8 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip)
 
@@ -38,7 +38,9 @@
   - **iT32 / iT32R 局部脏矩形刷新**：Multi 功率拖动仅刷新功率区 `(62, 76, 319, 171)`，Multi 焦距拖动仅刷新内容区 `(0, 30, 319, 171)`，并消除焦距页裸按下触发的无效全屏重绘。
   - **V100 防无效重绘**：在 `read_input()` 中按状态快照比对，仅在数值、选组、联调偏移或顶/底栏按压高亮实际变化时才触发 `480×360` 整屏软件重绘，减少拖动手势卡顿。
   - **iT32 / iT32R 功率 ↔ 焦距 128 ms 轻量横滑揭幕动画**：仅在边缘左右滑切换时触发裁剪揭幕过渡，由输入定时器驱动刷新（零堆分配、不触发 LVGL 渲染重入，触碰或下拉抽屉即刻取消），点按与拨轮保持零延迟瞬切。
-  - **全系即时按压橙色高亮反馈**：iT32 / iT32R 的 Multi 功率与焦距 `+`/`-` 按键、以及 V100 顶栏（`步进`/`联调`）与底栏（`焦距`/`-`/`SET`/`+`/`返回`）在按下瞬间立即橙色高亮，抬手恢复。
+  - **全系即时按压橙色高亮反馈**：iT32 / iT32R 的 Multi 功率、焦距、次数/频率箭头及联调页按钮，以及 V100 顶栏（`步进`/`联调`）、底栏（`焦距`/`-`/`SET`/`+`/`返回`）与联调页按钮在按下瞬间立即高亮，抬手恢复。
+  - **iT32 / iT32R 物理按键盲操与极值灰显**：Multi 功率页**长按 SET（≥450 ms）直接开关当前组（OFF/ON）**，焦距与次数/频率页**长按 SET 直退主控功率页**；功率触及最低/最高档或焦距触及 `Auto`/`200mm` 时对应 `-`/`+` 自动变灰防误判。
+  - **V100 次数/频率页顶栏组标**：顶栏 `Multi` 右侧新增橙色当前组标徽章，多组调节时一眼确认目标组。
 
 七款固件均通过 `verify_master.py`、全部 10 套回归测试（147 项）及手势/动画/按压高亮专项仿真验证；实机手感、动画流畅度、出光与无线通信仍需真机确认。
 

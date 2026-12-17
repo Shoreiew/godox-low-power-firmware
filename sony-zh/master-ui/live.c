@@ -236,8 +236,9 @@ static __attribute__((noinline)) void paint(void *c) {
             if (i == E->cursor)
                 fill(c, (Area){x + 12, y + 36, x + 37, y + 37}, 65535, 0);
         }
-        button(c, 8, 134, 217, 33, fields[FIELD - 1], 0);
-        keybox(c, 232, 134, 80, 33, BACK, 0, 0x8087910);
+        int lhi = W->press && !W->moved && W->y >= 134;
+        button(c, 8, 134, 217, 33, fields[FIELD - 1], lhi && W->x < 228);
+        keybox(c, 232, 134, 80, 33, BACK, lhi && W->x >= 228, 0x8087910);
         if (E->cursor >= 18)
             menu_frame(c, E->cursor == 18 ? (Area){8, 134, 224, 166} : (Area){232, 134, 311, 166});
         for (int k = 0; k < 5; k++)
@@ -250,10 +251,12 @@ static __attribute__((noinline)) void paint(void *c) {
             button(c, 6 + 158 * (i % 2), 5 + 84 * (i / 2), 150, 78, fields[i], i + 1 == FIELD);
     } else {
         int any = pending(0) || pending(1), scope = E->scope, ok = enabled_field();
+        int lhi = W->press && !W->moved;
         for (int j = 0; j < 2; j++) {
             keybox(c, 10 + j * 156, 8, 144, 32, j ? "Select" : "ALL", scope == j ? 1 : 2,
                    0x8078024);
-            keybox(c, 10 + j * 156, 132, 144, 32, j ? "+" : "-", ok ? 0 : -1, 0x8078024);
+            int pbh = ok && lhi && W->y >= 126 && (j ? W->x >= 160 : W->x < 160);
+            keybox(c, 10 + j * 156, 132, 144, 32, j ? "+" : "-", !ok ? -1 : pbh, 0x8078024);
         }
         for (int k = 0; k < 7; k++)
             fill(c, (Area){283 - k, 21 + k, 283 + k, 21 + k}, 65535, 0);
@@ -616,6 +619,8 @@ void liveTouch(void *data) {
             W->x = x;
             W->y = y;
             W->moved = 0;
+            if ((E->pane == PICK && y >= 134) || (E->pane == VALUE && y >= 126))
+                refresh();
         } else if (W->press) {
             int dx = x - W->x, dy = y - W->y;
             if (W->moved != 2 && magnitude(dy) >= 32 && magnitude(dy) > magnitude(dx))

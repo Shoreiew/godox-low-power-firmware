@@ -168,11 +168,15 @@ static __attribute__((noinline)) void detail_draw11(void *c) {
             Pulse *p = W->p + W->sel;
             num10(buf, i ? p->hz : p->count);
             text10(c, x, 90, 108, buf, 65535, GRDIGITS);
-            for (int k = 0; k < 2; k++)
+            for (int k = 0; k < 2; k++) {
+                if (W->press && !W->moved && (W->x < 160) == !i &&
+                    (k ? W->y > 131 : W->y >= 40 && W->y < 81))
+                    fill(c, (Area){x + 26, k ? 135 : 59, x + 82, k ? 153 : 77}, 0x39e8, 5);
                 for (int j = 0; j < 7; j++) {
                     int y = k ? 147 - j : 65 + j;
                     fill(c, (Area){x + 54 - j, y, x + 54 + j, y}, color, 0);
                 }
+            }
         }
     }
 }
@@ -253,8 +257,10 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
         text10(c, left + width + 2, 102, 39, suffix, col, 0x80651ac);
     }
     int hi = W->press && !W->moved && W->y >= 76 && W->y < 132;
-    text10(c, 64, 89, 43, "-", hi && W->x >= 48 && W->x < 114 ? ACC10 : 65535, 0x8078024);
-    text10(c, 275, 89, 43, "+", hi && W->x >= 269 ? ACC10 : 65535, 0x8078024);
+    unsigned mc = raw >= active_cap() ? 0x6b4d : hi && W->x >= 48 && W->x < 114 ? ACC10 : 65535;
+    unsigned pc = raw <= 20 ? 0x6b4d : hi && W->x >= 269 ? ACC10 : 65535;
+    text10(c, 64, 89, 43, "-", mc, 0x8078024);
+    text10(c, 275, 89, 43, "+", pc, 0x8078024);
     fill(c, (Area){76, 147, 306, 154}, 0x4208, 4);
     int x = 76 + (100 - raw) * 230 / (100 - 20);
     fill(c, (Area){76, 147, x + 1, 154}, f == 1 ? ACC10 : 0x8410, 4);

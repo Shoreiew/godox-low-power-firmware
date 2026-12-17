@@ -248,8 +248,20 @@ static void wheel_key(int d, int down) {
         W->panel = 2;
         refresh();
     }
-    int click = !down && W->key;
-    W->key = down;
+    int click = !down && W->key == 1;
+    if (down && !W->key) {
+        STATE->set_tick = (uint16_t)lv_tick_get();
+        W->key = 1;
+    } else if (!down) {
+        W->key = 0;
+    } else if (W->key == 1 && (uint16_t)((uint16_t)lv_tick_get() - STATE->set_tick) >= 450) {
+        W->key = 2;
+        if (W->panel)
+            close11();
+        else if (visible_mask())
+            change10(0, 1);
+        return;
+    }
     if (!visible_mask()) {
         if (click)
             open_quick();

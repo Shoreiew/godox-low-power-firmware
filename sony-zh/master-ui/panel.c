@@ -801,7 +801,7 @@ unsigned read_input(unsigned device, Data *d) {
             touch(x, y, d->down);
             Pulse after = get_row(S->sel);
             dirty = !d->down || prev_page != S->page || prev_field != S->field ||
-                    prev_sel != S->sel || (first && (y < 42 || y >= 302)) ||
+                    prev_sel != S->sel || (first && (y < 42 || y >= 302 || S->page == LINK)) ||
                     before.p != after.p || before.n != after.n || before.h != after.h ||
                     before.z != after.z || prev_pane != E->pane || prev_scope != E->scope ||
                     prev_chosen != S->selected ||
@@ -1114,6 +1114,10 @@ static void title(void) {
     if (!S->page)
         center(106, 20, THIRD ? "1/3" : "1/10", 0, hi && S->x >= 58 && S->x < 178 ? ORANGE : GREY);
     center(208, 20, multi() ? "Multi" : "Gr", 0, WHITE);
+    if (S->page == PAIR) {
+        rrect(260, 6, 36, 28, 4, FILL);
+        badge(278, 20, S->sel, ORANGE);
+    }
     if (!S->page) {
         int lh = hi && S->x >= 267 && S->x < 392;
         redge(290, 5, 84, 30, 4, lh ? ORANGE : FILL, FILL);
@@ -1259,10 +1263,12 @@ static void link_grid(void) {
                     rrect(x + 48, y + 11, 9, 9, 3, on ? ORANGE : WHITE);
             }
         }
-        rrect(20, 262, 298, 66, 5, FILL);
-        field_name(169, 295, S->field, WHITE);
-        rrect(327, 262, 138, 66, 5, FILL);
-        back_icon(396, 295, WHITE);
+        int phi = S->down && !S->drag && S->y >= 262;
+        int pf = phi && S->x < 322, pb = phi && S->x >= 322;
+        redge(20, 262, 298, 66, 5, pf ? ORANGE : FILL, FILL);
+        field_name(169, 295, S->field, pf ? ORANGE : WHITE);
+        redge(327, 262, 138, 66, 5, pb ? ORANGE : FILL, FILL);
+        back_icon(396, 295, pb ? ORANGE : WHITE);
     } else if (E->pane == PARAM) {
         for (int i = 0; i < 4; i++) {
             int x = 12 + i % 2 * 232, y = 12 + i / 2 * 172, on = i + 1 == S->field;
@@ -1282,15 +1288,20 @@ static void link_grid(void) {
                 cn(x + 100, top, 42, 2, 28, s ? ORANGE : GREY);
             else
                 caption(x + 112, top, 26, 72, 28, s ? GREY : ORANGE);
-            rrect(x, 360 - LINK_MARGIN - LINK_HEIGHT, 224, LINK_HEIGHT, 5, FILL);
-            rect(x + 98, bottom - 2, 28, 5, ok ? WHITE : DIM);
+            int bh = ok && S->down && !S->drag && S->y >= 360 - LINK_MARGIN - LINK_HEIGHT &&
+                     (j ? S->x >= 240 : S->x < 240);
+            redge(x, 360 - LINK_MARGIN - LINK_HEIGHT, 224, LINK_HEIGHT, 5, bh ? ORANGE : FILL, FILL);
+            unsigned bc = !ok ? DIM : bh ? ORANGE : WHITE;
+            rect(x + 98, bottom - 2, 28, 5, bc);
             if (j)
-                rect(x + 110, bottom - 13, 5, 27, ok ? WHITE : DIM);
+                rect(x + 110, bottom - 13, 5, 27, bc);
         }
-        rrect(28, 150, 92, 60, 5, FILL);
+        int mhi = S->down && !S->drag && S->y >= 150 && S->y < 210;
+        int uhi = mhi && S->x < 120 && (pending(0) || pending(1));
+        redge(28, 150, 92, 60, 5, uhi ? ORANGE : FILL, FILL);
         for (int k = 0; k < 8; k++)
             rect(415 - k, top - 4 + k, 1 + 2 * k, 1, WHITE);
-        back_icon(74, 180, pending(0) || pending(1) ? WHITE : DIM);
+        back_icon(74, 180, !(pending(0) || pending(1)) ? DIM : uhi ? ORANGE : WHITE);
         const char *t = ok ? edit_text(buf) : "--";
         int w = 0;
         for (int i = 0; t[i]; i++)
@@ -1308,8 +1319,9 @@ static void link_grid(void) {
                     rect(x + 10, 167, 6, 26, col);
                 x += 31;
             }
-        rrect(344, 150, 124, 60, 5, FILL);
-        cn(406, 180, 44, 2, 28, pending(s) ? WHITE : DIM);
+        int chi = mhi && S->x >= 344 && pending(s);
+        redge(344, 150, 124, 60, 5, chi ? ORANGE : FILL, FILL);
+        cn(406, 180, 44, 2, 28, !pending(s) ? DIM : chi ? ORANGE : WHITE);
     }
 }
 typedef void (*Flush)(void *, const int16_t *, uint16_t *);
